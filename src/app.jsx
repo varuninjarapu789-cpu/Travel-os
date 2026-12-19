@@ -148,17 +148,19 @@ function normalize(t){
  t.flights=(t.flights||[]).filter(f=>f&&f.from&&f.to).map(f=>({id:f.id||uid(),airline:String(f.airline||''),num:String(f.num||''),from:String(f.from).toUpperCase().slice(0,4),to:String(f.to).toUpperCase().slice(0,4),dep:parseDT(f.dep)?String(f.dep).slice(0,16):'',arr:parseDT(f.arr)?String(f.arr).slice(0,16):'',code:String(f.code||''),seat:String(f.seat||''),price:num(f.price)})).sort((a,b)=>(a.dep||'z').localeCompare(b.dep||'z'));
  t.stays=(t.stays||[]).filter(s=>s&&s.name).map(s=>({id:s.id||uid(),name:String(s.name),area:String(s.area||''),checkin:parseD(s.checkin)?String(s.checkin).slice(0,10):'',checkout:parseD(s.checkout)?String(s.checkout).slice(0,10):'',nightly:num(s.nightly),code:String(s.code||''),kind:s.kind==='Airbnb'?'Airbnb':'Hotel'})).sort((a,b)=>(a.checkin||'z').localeCompare(b.checkin||'z'));
  t.lens=t.lens&&typeof t.lens==='object'&&!Array.isArray(t.lens)?t.lens:{};
+ const wy=t.ways&&typeof t.ways==='object'&&!Array.isArray(t.ways)?t.ways:{};t.ways={at:num(wy.at),web:!!wy.web,legs:(Array.isArray(wy.legs)?wy.legs:[]).filter(l=>l&&l.key).map(l=>({key:String(l.key),options:(Array.isArray(l.options)?l.options:[]).filter(o=>o&&o.mode).slice(0,8).map(o=>({mode:String(o.mode).toLowerCase(),operator:String(o.operator||''),min:num(o.min||o.durationMin),price:num(o.price||o.priceUSD),per:o.per==='group'||o.per==='car'?'group':'person',freq:String(o.freq||o.frequency||''),notes:String(o.notes||'')}))})),chosen:wy.chosen&&typeof wy.chosen==='object'?wy.chosen:{}};
+ const ev=t.events&&typeof t.events==='object'&&!Array.isArray(t.events)?t.events:{};t.events={at:num(ev.at),web:!!ev.web,checked:String(ev.checked||''),items:(Array.isArray(ev.items)?ev.items:[]).filter(e=>e&&e.name&&parseD(e.date)).slice(0,40).map(e=>({date:String(e.date).slice(0,10),name:String(e.name),cat:String(e.cat||e.category||''),venue:String(e.venue||''),city:String(e.city||''),time:/^\d{1,2}:\d{2}$/.test(String(e.time||'').trim())?fixT(String(e.time).trim()):'',price:String(e.price||''),url:safeUrl(e.url),note:String(e.note||'')}))};
  t.places={};Object.entries(t.places0||{}).forEach(([k,v])=>{if(v&&v.skip)t.places[k]={skip:true};else if(v&&isFinite(+v.lat)&&isFinite(+v.lon))t.places[k]={lat:+v.lat,lon:+v.lon,addr:String(v.addr||''),name:String(v.name||'')}});delete t.places0;
  t.chat=(Array.isArray(t.chat)?t.chat:[]).filter(m=>m&&m.t).slice(-40).map(m=>{const o={r:m.r==='u'?'u':'a',t:String(m.t)};if(Array.isArray(m.steps)&&m.steps.length)o.steps=m.steps.map(String).slice(0,8);return o});
  t.daily=Array.isArray(t.daily)?t.daily.slice(0,t.days).map(d=>({date:String(d&&d.date||''),hi:num(d&&d.hi,NaN),lo:num(d&&d.lo,NaN),cond:String(d&&d.cond||''),rain:num(d&&d.rain,0),kind:d&&d.kind==='forecast'?'forecast':'typical',events:(d&&d.events||[]).filter(e=>e&&e.name).slice(0,4).map(e=>({name:String(e.name),where:String(e.where||''),time:String(e.time||''),note:String(e.note||''),url:safeUrl(e.url)}))})):[];
  t.cap=num(t.cap)||Math.round(sum(spend(t))*1.1);
- ['title','region','blurb','archetype','people'].forEach(k=>t[k]=String(t[k]||''));
+ ['title','region','blurb','archetype','people'].forEach(k=>t[k]=String(t[k]||''));t.tripType=t.tripType==='oneway'?'oneway':'round';
  if(!t.people)t.people='Couple';
  if(!t.title)t.title=t.stops.find(s=>s.kind!=='hub')?.name||t.stops[0].name;
  return t;
 }
 function spend(t){const b={...t.budget};if((t.stays||[]).length)b.stays=t.stays.reduce((a,s)=>a+nightsOf(s)*s.nightly,0);if((t.flights||[]).some(f=>f.price))b.flights=t.flights.reduce((a,f)=>a+f.price,0);return b}
-const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.daily;delete c.places;delete c.chat;return c};
+const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.events;delete c.ways;delete c.daily;delete c.places;delete c.chat;return c};
 function sunsetUTCmin(lat,lon,date){const D=Math.PI/180;const start=new Date(date.getFullYear(),0,0);const doy=Math.floor((date-start)/864e5);const g=2*Math.PI/365*(doy-1);
  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
@@ -175,7 +177,7 @@ async function askJSON(ai,prompt,{ms=90000,web=false}={}){
  finally{clearTimeout(to)}
 }
 const aiErr=e=>e&&e.code==='timeout'?`Claude took longer than ${Math.round((e.ms||90000)/1000)} seconds, so Travel OS stopped waiting. Try again.`:e&&e.code==='not_granted'?'Travel OS needs permission to ask Claude. Allow it when prompted, then try again.':e&&e.code==='rate_limited'?'Claude is rate-limited right now. Wait a minute, then try again.':((e&&e.message)||'The request failed. Try again.');
-const SCHEMA_RULES=`Rules: real places with accurate coordinates. "origin" is the traveller's home given below. "stops" in visiting order; the first is usually the arrival airport (kind "hub", with its IATA "code"); 3 to 7 stops; several cities are fine. "itinerary" has exactly one entry per day; "stop" is a 0-based index into stops. Blocks are [start,end,type,title] in 24h HH:MM within the same day, type one of transit|explore|dine|buffer|stay; include rest buffers. "flights" is an empty array. "stays" are real hotels or apartments covering every night, "checkin"/"checkout" as YYYY-MM-DD, "nightly" in USD, "code" empty. "budget" totals in USD for the whole party (stays 0, it is computed); "cap" is a sensible ceiling. "mood" is one of coastal|alpine|city|desert|forest. "weather" is typical for those dates in °C. "visa.status" is one of domestic|visa-free|evisa|visa-required for the traveller described (passport and any visa or residence they hold), with "label" and "notes" written for them; "passportMonths" is months of validity required beyond the stay. "tz" is the destination UTC offset in hours and "tzName" its IANA zone. "currencyLocal" and "fx" (local units per USD, approximate). 4 or 5 gems with specific, real places. Blurb: one sentence in an editorial magazine voice.`;
+const SCHEMA_RULES=`Rules: real places with accurate coordinates. "origin" is the traveller's home given below. "stops" in visiting order; the first is usually the arrival airport (kind "hub", with its IATA "code"); 3 to 7 stops; several cities are fine. "itinerary" has exactly one entry per day; "stop" is a 0-based index into stops. Blocks are [start,end,type,title] in 24h HH:MM within the same day, type one of transit|explore|dine|buffer|stay; include rest buffers. "flights" is an empty array. "stays" are real hotels or apartments covering every night: one stay per base city for all of its consecutive nights (day trips return to the same hotel), so the traveller only changes hotel when they move to a new city; "checkin"/"checkout" as YYYY-MM-DD, "nightly" in USD, "code" empty. "budget" totals in USD for the whole party (stays 0, it is computed); "cap" is a sensible ceiling. "mood" is one of coastal|alpine|city|desert|forest. "weather" is typical for those dates in °C. "visa.status" is one of domestic|visa-free|evisa|visa-required for the traveller described (passport and any visa or residence they hold), with "label" and "notes" written for them; "passportMonths" is months of validity required beyond the stay. "tz" is the destination UTC offset in hours and "tzName" its IANA zone. "currencyLocal" and "fx" (local units per USD, approximate). 4 or 5 gems with specific, real places. Blurb: one sentence in an editorial magazine voice.`;
 const schemaExample=()=>{const ex=JSON.parse(JSON.stringify(PRESETS[4]));delete ex.id;ex.origin=BOS;ex.itinerary=ex.itinerary.slice(1,3);ex.gems=ex.gems.slice(0,1);ex.flights=[];ex.stays=ex.stays.slice(0,1);return JSON.stringify(ex)};
 
 function findCity(q){const f=fold(q).split(',')[0].trim();if(!f)return null;return CITIES.find(c=>fold(c.name)===f||c.code.toLowerCase()===f)||CITIES.find(c=>fold(c.name).startsWith(f)||(f.length>3&&f.startsWith(fold(c.name))))||null}
@@ -237,11 +239,12 @@ const I={
  x:<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>,
  ext:<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M5 2H2v8h8V7M7 2h3v3M10 2L5.5 6.5"/></svg>,
  qual:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/></svg>,
+ trash:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>,
  search:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
 };
 const MODS=[['discover','Discover','Forge & Anywhere'],['atlas','Atlas','3D globe'],['travel','Flights & Stays','Fares, hotels, bookings'],['itinerary','Itinerary','Day by day'],['lens','Local Lens','Eat, drink, see'],['budget','Budget & Visa','Spend and entry rules']];
 function Kick({children}){return <div className="kick"><i/>{children}</div>}
-function Src({url,label='Source'}){const u=safeUrl(url);return u?<a className="lnk" href={u} target="_blank" rel="noopener">{label} {I.ext}</a>:null}
+function Src({url,label='Source',live=true}){const u=live?safeUrl(url):'';return u?<a className="lnk" href={u} target="_blank" rel="noopener">{label} {I.ext}</a>:null}
 function Busy({secs,limit,text}){return <div className="busy glass"><span className="orb"/><div><div className="bt">{text}</div><div className="note">{secs}s · stops waiting after {limit}s</div></div></div>}
 
 /* ============ custom autocomplete (native datalists don't show in the desktop app) ============ */
@@ -268,28 +271,40 @@ function Suggest({id,value,onChange,placeholder,kind='city',multi=false,classNam
 /* ============ trip creation (shared by hero, switcher, anywhere) ============ */
 function useCreator({ai,home,launch,say}){
  const[busy,setBusy]=useState(false);const secs=useTicker(busy);
- const create=async({dest,start,days,people='Couple',origin,fromName})=>{const org=origin||home;const fname=fromName||home.name;
+ const create=async({dest,start,days,people='Couple',origin,fromName,tripType='round',budget=''})=>{const org=origin||home;const fname=fromName||home.name;
   const q=String(dest||'').trim();if(!q)throw new Error('Type a destination first.');if(!parseD(start))throw new Error('Pick a start date.');
   const D=Math.max(2,Math.min(21,+days||5));const parts=splitDest(q);const known=parts.map(findCity);const offline=known.every(Boolean)?known:null;
-  if(!ai){if(!offline)throw new Error(`“${q}” isn’t in the offline city list and AI isn’t available here. Try a major city, like Lisbon or Tokyo.`);launch(starterTrip(offline,start,D,org,people));return}
+  const starter=()=>{const t=starterTrip(offline,start,D,org,people);t.tripType=tripType;if(tripType==='oneway'){const L=t.itinerary[t.days-1];L.title='Last day in '+t.stops[L.stop].name;L.blocks=[['09:30','11:00','buffer','Slow morning and check-out'],['11:30','14:00','explore','Last wander'],['14:00','15:30','dine','Farewell lunch']];t.budget.flights=Math.round(t.budget.flights/2)}const cap=num(String(budget).replace(/[^\d.]/g,''));if(cap>100)t.cap=cap;return normalize(t)};
+  if(!ai){if(!offline)throw new Error(`“${q}” isn’t in the offline city list and AI isn’t available here. Try a major city, like Lisbon or Tokyo.`);launch(starter());return}
   setBusy(true);
-  try{const r=await askJSON(ai,builderPrompt({q,start,D,people,fname,code:org.code}),{ms:100000});
-   const nt=normalize({...(r&&r.trip),origin:origin||(fromName?(r&&r.trip&&r.trip.origin)||home:home),depart:start,id:'c-'+uid()});nt.visa.for=travKey();launch(nt)}
-  catch(e){if(offline){launch(starterTrip(offline,start,D,org,people));say(aiErr(e)+' Built an offline starter trip instead.',false)}else{setBusy(false);throw new Error(aiErr(e))}}
+  try{const r=await askJSON(ai,builderPrompt({q,start,D,people,fname,code:org.code,tripType,budget}),{ms:100000});
+   const nt=normalize({...(r&&r.trip),origin:origin||(fromName?(r&&r.trip&&r.trip.origin)||home:home),depart:start,id:'c-'+uid(),tripType});nt.visa.for=travKey();launch(nt)}
+  catch(e){if(offline){launch(starter());say(aiErr(e)+' Built an offline starter trip instead.',false)}else{setBusy(false);throw new Error(aiErr(e))}}
   setBusy(false)};
  return{create,busy,secs};
 }
+const BUDGETS=[['Any budget',''],['Lean · under $1.5k','under $1,500'],['Balanced · $1.5k–3.5k','$1,500 to $3,500'],['Comfort · $3.5k–6k','$3,500 to $6,000'],['Splurge · $6k+','$6,000 or more'],['Custom amount…','custom']];
+const budgetText=(k,amt)=>{const o=BUDGETS.find(b=>b[0]===k);if(!o)return'';if(o[1]==='custom'){const n=num(String(amt).replace(/[^\d.]/g,''));return n>0?'$'+Math.round(n).toLocaleString('en-US'):''}return o[1]};
+const daysBetween=(a,b)=>{const x=parseD(a),y=parseD(b);return x&&y?Math.round((y-x)/864e5)+1:0};
 function NewTripForm({creator,compact,onDone,home}){
- const def=()=>{const d=new Date();d.setDate(d.getDate()+42);return ymd(d)};
- const[dest,setDest]=useState('');const[start,setStart]=useState(def);const[days,setDays]=useState(6);const[people,setPeople]=useState('Couple');const[err,setErr]=useState('');
- const go=async e=>{e.preventDefault();setErr('');try{await creator.create({dest,start,days,people});setDest('');onDone&&onDone()}catch(x){setErr(x.message)}};
+ const def=()=>{const d=new Date();d.setDate(d.getDate()+42);return ymd(d)};const P=compact?'sw-':'hero-';
+ const[dest,setDest]=useState('');const[start,setStartS]=useState(def);const[end,setEnd]=useState(()=>addDays(def(),5));const[people,setPeople]=useState('Couple');const[err,setErr]=useState('');
+ const[type,setType]=useState('round');const[bk,setBk]=useState('Any budget');const[amt,setAmt]=useState('');
+ const setStart=v=>{const n=daysBetween(start,end);setStartS(v);if(parseD(v))setEnd(addDays(v,Math.max(1,Math.min(20,(n||6)-1))))};
+ const days=daysBetween(start,end);
+ const go=async e=>{e.preventDefault();setErr('');if(days<2){setErr('The end date must be at least a day after the start.');return}if(days>21){setErr('Trips can be up to 21 days. Pick an earlier end date.');return}
+  try{await creator.create({dest,start,days,people,tripType:type,budget:budgetText(bk,amt)});setDest('');onDone&&onDone()}catch(x){setErr(x.message)}};
  return <form className={'ntf'+(compact?' compact':'')} onSubmit={go}>
-  <div className="ntq">{I.search}<Suggest id={compact?'sw-dest':'hero-dest'} kind="place" multi value={dest} onChange={setDest} placeholder="Anywhere: “Lisbon”, “Tokyo → Kyoto → Seoul”" ariaLabel="Destination" disabled={creator.busy}/></div>
-  <div className="ntr"><label className="fld"><span>Start</span><input id={compact?'sw-start':'hero-start'} className="inp" type="date" value={start} onChange={e=>setStart(e.target.value)} disabled={creator.busy}/></label>
-   <label className="fld"><span>Days</span><input id={compact?'sw-days':'hero-days'} className="inp" type="number" min="2" max="21" value={days} onChange={e=>setDays(e.target.value)} disabled={creator.busy}/></label>
-   <label className="fld"><span>Who</span><select id={compact?'sw-who':'hero-who'} className="inp" value={people} onChange={e=>setPeople(e.target.value)} disabled={creator.busy}>{['Solo','Couple','Family','Friends'].map(p=><option key={p}>{p}</option>)}</select></label>
+  <div className="ntq">{I.search}<Suggest id={P+'dest'} kind="place" multi value={dest} onChange={setDest} placeholder="Anywhere: “Lisbon”, “Tokyo → Kyoto → Seoul”" ariaLabel="Destination" disabled={creator.busy}/></div>
+  <div className="ntr">
+   <label className="fld"><span>From date</span><input id={P+'start'} className="inp" type="date" value={start} onChange={e=>setStart(e.target.value)} disabled={creator.busy}/></label>
+   <label className="fld"><span>To date</span><input id={P+'end'} className="inp" type="date" min={addDays(start,1)} value={end} onChange={e=>setEnd(e.target.value)} disabled={creator.busy}/></label>
+   <label className="fld"><span>Trip</span><select id={P+'type'} className="inp" value={type} onChange={e=>setType(e.target.value)} disabled={creator.busy}><option value="round">Round trip</option><option value="oneway">One way</option></select></label>
+   <label className="fld"><span>Who</span><select id={P+'who'} className="inp" value={people} onChange={e=>setPeople(e.target.value)} disabled={creator.busy}>{['Solo','Couple','Family','Friends'].map(p=><option key={p}>{p}</option>)}</select></label>
+   <label className="fld"><span>Budget</span><select id={P+'budget'} className="inp" value={bk} onChange={e=>setBk(e.target.value)} disabled={creator.busy}>{BUDGETS.map(b=><option key={b[0]}>{b[0]}</option>)}</select></label>
+   {bk==='Custom amount…'&&<label className="fld"><span>Total, USD</span><input id={P+'amt'} className="inp" inputMode="numeric" placeholder="e.g. 2800" value={amt} onChange={e=>setAmt(e.target.value)} disabled={creator.busy} autoFocus/></label>}
    <button className="btn gold" disabled={creator.busy}>{creator.busy?<><span className="orb sm"/>{creator.secs}s</>:'Plan trip'}</button></div>
-  <div className="note">{creator.busy?'Claude is planning the days and stays. This can take up to a minute.':err?<span className="err">{err}</span>:`From ${home.name} (${home.code}). Separate several places with → or +.`}</div>
+  <div className="note">{creator.busy?'Claude is planning the days and stays. This can take up to a minute.':err?<span className="err">{err}</span>:`${days>0?days+' days':'Pick dates'} · ${type==='round'?`round trip from ${home.name} (${home.code}), including the journey home`:`one way from ${home.name} (${home.code})`}. Separate several places with → or +.`}</div>
  </form>;
 }
 
@@ -307,14 +322,17 @@ function HomeChip({home,setHome,ai}){
    {err&&<div className="note err" style={{marginTop:6}}>{err}</div>}</form>
  </div>;
 }
-function Switcher({trip,library,launch,creator,home,clear}){
- const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);
+function Switcher({trip,library,launch,creator,home,clear,delTrip,restore}){
+ const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);const[ask,setAsk]=useState(null);useEffect(()=>{if(!open)setAsk(null)},[open]);
  return <div className={'sw'+(open?' open':'')} ref={ref}>
   <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} aria-haspopup="dialog">{trip?<><span className="sdot" style={{background:MOODS[trip.mood].a1}}/><span className="swt">{trip.title}</span><span className="swr">{trip.region}</span></>:<span className="swt" style={{color:'var(--mute)'}}>Choose a trip</span>}{I.chev}</button>
   <div className="swm" role="dialog" aria-label="Switch trip">
    <NewTripForm creator={creator} compact home={home} onDone={()=>setOpen(false)}/>
    <div className="lab" style={{padding:'12px 8px 6px'}}>Your trips</div>
-   <div className="swl">{library.map((t,i)=><button key={t.id} className={trip&&t.id===trip.id?'on':''} onClick={()=>{launch(t);setOpen(false)}} tabIndex={open?0:-1}><span className="sdot" style={{background:MOODS[t.mood].a1}}/><span style={{flex:1,minWidth:0}}><b>{t.title}</b><span>{t.region} · {t.days} days · {dShort(parseD(t.depart))}</span></span>{trip&&t.id===trip.id&&<em>Active</em>}</button>)}</div>
+   <div className="swl">{[...library.filter(t=>!t.id.startsWith('p-')),...library.filter(t=>t.id.startsWith('p-'))].map((t,i)=>ask===t.id?<div key={t.id} className="swdel" role="alertdialog" aria-label={'Delete '+t.title}><span>Delete <b>{t.title}</b>{t.id.startsWith('p-')?'? You can restore samples later.':'? This removes it from every device and can’t be undone.'}</span><button className="btn sm" onClick={()=>setAsk(null)} tabIndex={open?0:-1}>Keep</button><button className="btn sm danger" onClick={()=>{delTrip(t.id);setAsk(null)}} tabIndex={open?0:-1}>Delete</button></div>
+    :<div key={t.id} className="swi"><button className={trip&&t.id===trip.id?'on':''} onClick={()=>{launch(t);setOpen(false)}} tabIndex={open?0:-1}><span className="sdot" style={{background:MOODS[t.mood].a1}}/><span style={{flex:1,minWidth:0}}><b>{t.title}</b><span>{t.region} · {t.days} days · {dShort(parseD(t.depart))}{t.id.startsWith('p-')?' · sample':''}</span></span>{trip&&t.id===trip.id&&<em>Active</em>}</button><button className="swx" onClick={()=>setAsk(t.id)} aria-label={'Delete '+t.title} title="Delete trip" tabIndex={open?0:-1}>{I.trash}</button></div>)}
+    {!library.length&&<p className="note" style={{padding:'4px 10px'}}>No saved trips. Plan one above.</p>}</div>
+   {restore&&<button className="btn sm" style={{margin:'6px 8px 0'}} onClick={restore} tabIndex={open?0:-1}>Restore sample trips</button>}
    {trip&&<button className="btn sm" style={{margin:'8px 8px 4px'}} onClick={()=>{clear();setOpen(false)}} tabIndex={open?0:-1}>Back to the world view</button>}
   </div>
  </div>;
@@ -348,20 +366,21 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 function resolveOrigin(q,home){const f=fold(q);if(!f||f===fold(home.name)||f===fold(home.code))return home;const c=findCity(q);return c?{name:c.name,code:c.code,lat:c.lat,lon:c.lon}:null}
 const LENS_OPTS=['3–4 days','5–7 days','8–10 days','2 weeks'];
 const lenDays=l=>l.startsWith('3')?4:l.startsWith('5')?6:l.startsWith('8')?9:14;
-function Discover({ai,trip,home,creator,globe,places,setPlaces,library,launch}){
+function Discover({ai,trip,home,creator,globe,places,setPlaces,library,launch,delTrip}){
+ const[askD,setAskD]=useState(null);
  const nm=new Date().getMonth();
  const[from,setFrom]=useState('');const[to,setTo]=useState('');const[month,setMonth]=useState(MONTHS[(nm+2)%12]);const[date,setDate]=useState('');
- const[len,setLen]=useState('5–7 days');const[budget,setBudget]=useState('Balanced, $1.5k–3.5k');const[who,setWho]=useState('Couple');const[vibe,setVibe]=useState('');
+ const[len,setLen]=useState('5–7 days');const[budget,setBudget]=useState('Balanced · $1.5k–3.5k');const[amt,setAmt]=useState('');const[end,setEnd]=useState('');const[ttype,setTtype]=useState('Round trip');const[who,setWho]=useState('Couple');const[vibe,setVibe]=useState('');
  const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');
- const fromName=from.trim()||home.name;const when=date?`starting ${date}`:`in ${month}`;
+ const fromName=from.trim()||home.name;const exact=date&&end&&daysBetween(date,end)>=2;const when=date?`starting ${date}${exact?` and ending ${end}`:''}`:`in ${month}`;const lenTxt=exact?`${daysBetween(date,end)} days`:len;const btxt=budgetText(budget,amt);const oneway=ttype==='One way';
  const run=async e=>{e&&e.preventDefault();setErr('');if(!ai){const c=to.trim()&&findCity(to);if(c){go({name:c.name,country:COUNTRY[c.cc]||''});return}setErr('Exploring needs Claude, and it isn\u2019t available in this view. Type a major city in “To” and press Explore to build an offline starter trip.');return}
   setBusy(true);
-  try{const r=await askJSON(ai,`You are the destination finder in Travel OS. Today is ${ymd(new Date())}. Traveller: ${who.toLowerCase()} trip, ${TRAV_TXT()},${PREFS_TXT()} flying from ${fromName}, ${when}, for ${len}. Budget for the whole party including flights: ${budget}. Vibe: "${vibe||'open to anything'}".
+  try{const r=await askJSON(ai,`You are the destination finder in Travel OS. Today is ${ymd(new Date())}. Traveller: ${who.toLowerCase()} trip, ${TRAV_TXT()},${PREFS_TXT()} flying from ${fromName}, ${when}, for ${lenTxt}, ${oneway?'one way (no return flight)':'round trip'}. Budget for the whole party including flights: ${btxt||'flexible'}. Vibe: "${vibe||'open to anything'}".
 ${to.trim()?`They want to go to "${to.trim()}". If that is one city, the first suggestion must be that city itself, and the rest are nearby places or smart pairings worth combining with it (e.g. "Tokyo + Hakone"). If it is a country or region, suggest the best places within it.`:'Suggest varied places anywhere in the world that are in good season then.'}
-Return JSON only: {"places":[{"name":"place, or places joined with +","country":"","lat":number,"lon":number,"code":"nearest airport IATA","estCost":number (USD total for the party, flights from ${fromName} plus stay),"flightHours":number,"weather":"short phrase for those dates","visa":"one short phrase on entry for this traveller","why":"one vivid sentence","mood":"coastal|alpine|city|desert|forest"}]}, 8 places.`,{ms:100000});
+Return JSON only: {"places":[{"name":"place, or places joined with +","country":"","lat":number,"lon":number,"code":"nearest airport IATA","estCost":number (USD total for the party, ${oneway?'one-way':'return'} flights from ${fromName} plus stay),"flightHours":number,"weather":"short phrase for those dates","visa":"one short phrase on entry for this traveller","why":"one vivid sentence","mood":"coastal|alpine|city|desert|forest"}]}, 8 places.`,{ms:100000});
    const L=(r&&r.places||[]).filter(p=>isFinite(+p.lat)&&isFinite(+p.lon)).map(p=>({...p,lat:+p.lat,lon:+p.lon,estCost:num(p.estCost),flightHours:num(p.flightHours)}));if(!L.length)throw new Error('Nothing came back. Try a different vibe or destination.');setPlaces(L)}catch(x){setErr(aiErr(x))}setBusy(false)};
  const startDate=()=>{if(date)return date;const mi=MONTHS.indexOf(month);const now=new Date();let y=now.getFullYear();if(mi<now.getMonth()||(mi===now.getMonth()&&now.getDate()>10))y++;const d=new Date(y,mi,12);if(d-now<21*864e5)d.setDate(d.getDate()+21);return ymd(d)};
- const go=p=>creator.create({dest:`${p.name}${p.country?', '+p.country:''}`,start:startDate(),days:lenDays(len),people:who,origin:resolveOrigin(fromName,home)||undefined,fromName}).catch(x=>setErr(x.message));
+ const go=p=>creator.create({dest:`${p.name}${p.country?', '+p.country:''}`,start:startDate(),days:exact?Math.min(21,daysBetween(date,end)):lenDays(len),people:who,tripType:oneway?'oneway':'round',budget:btxt,origin:resolveOrigin(fromName,home)||undefined,fromName}).catch(x=>setErr(x.message));
  const has=places.length>0;
  return <div className={'mod wide disc'+(has?' has':'')}>
   <div className="st dhead" style={{'--i':0}}><h1 className="hh">{has?(to.trim()?`Around ${to.trim()}`:'Places worth going'):'Where to next?'}</h1>{!has&&<p className="lede">Tell Travel OS where you’re leaving from and roughly when. Add a destination if you have one. Everything else appears once you search.</p>}</div>
@@ -373,9 +392,12 @@ Return JSON only: {"places":[{"name":"place, or places joined with +","country":
    </div>
    <div className="crow r2">
     <Pill label="When" value={date?'Exact date':month} options={MONTHS} onChange={v=>{setMonth(v);setDate('')}}/>
-    <label className="pill fromp"><span className="pl">or date</span><input id="d-date" type="date" value={date} onChange={e=>setDate(e.target.value)} style={{width:150}} aria-label="Exact start date"/></label>
-    <Pill label="Length" value={len} options={LENS_OPTS} onChange={setLen}/>
-    <Pill label="Budget" value={budget} options={['Lean, under $1.5k','Balanced, $1.5k–3.5k','Splurge, $4k+']} onChange={setBudget}/>
+    <label className="pill fromp"><span className="pl">From date</span><input id="d-date" type="date" value={date} onChange={e=>{const v=e.target.value;setDate(v);if(v&&(!end||end<=v))setEnd(addDays(v,lenDays(len)-1))}} style={{width:150}} aria-label="Start date"/></label>
+    <label className="pill fromp"><span className="pl">To date</span><input id="d-end" type="date" value={end} min={date?addDays(date,1):undefined} onChange={e=>setEnd(e.target.value)} style={{width:150}} aria-label="End date"/></label>
+    {!exact&&<Pill label="Length" value={len} options={LENS_OPTS} onChange={setLen}/>}
+    <Pill label="Trip" value={ttype} options={['Round trip','One way']} onChange={setTtype}/>
+    <Pill label="Budget" value={budget} options={BUDGETS.map(b=>b[0])} onChange={setBudget}/>
+    {budget==='Custom amount…'&&<label className="pill fromp"><span className="pl">Total $</span><input id="d-amt" inputMode="numeric" value={amt} onChange={e=>setAmt(e.target.value)} placeholder="e.g. 2800" style={{width:90}} aria-label="Custom budget in US dollars" autoFocus/></label>}
     <Pill label="Who" value={who} options={['Solo','Couple','Family','Friends']} onChange={setWho}/>
    </div>
    <div className="crow r3"><input id="d-vibe" className="vin" value={vibe} onChange={e=>setVibe(e.target.value)} placeholder="Optional: the vibe, e.g. “warm, walkable, great food, no long drives”" aria-label="Vibe"/>
@@ -385,7 +407,7 @@ Return JSON only: {"places":[{"name":"place, or places joined with +","country":
   {creator.busy&&<Busy secs={creator.secs} limit={100} text="Planning that trip: days, stays and local picks"/>}
   {err&&<div className="panel glass err" role="alert">{err}</div>}
   {has?<>
-   <div className="rhead st" style={{'--i':2}}><span className="lab">{places.length} ideas from {fromName} · {date||month} · {len} · {who}</span><button className="btn sm" onClick={()=>setPlaces([])}>Clear</button></div>
+   <div className="rhead st" style={{'--i':2}}><span className="lab">{places.length} ideas from {fromName} · {date||month} · {lenTxt} · {ttype.toLowerCase()} · {btxt||'any budget'} · {who}</span><button className="btn sm" onClick={()=>setPlaces([])}>Clear</button></div>
    <div className="anyg">{places.map((p,i)=><Tilt key={p.name+i} className={'ap glass st'+(i===0&&to.trim()?' lead':'')} style={{'--i':i+2}} onMouseEnter={()=>{globe.current?.flyTo(p.lat,p.lon);globe.current?.setActive(i+1)}}>
     <div className="aph"><span className="sdot" style={{background:(MOODS[p.mood]||MOODS.coastal).a1}}/><span className="lab">{p.country}</span><span className="lab" style={{marginLeft:'auto'}}>{p.flightHours?`~${p.flightHours}h flying`:''}</span></div>
     <h3>{p.name}</h3><p>{p.why}</p>
@@ -394,7 +416,7 @@ Return JSON only: {"places":[{"name":"place, or places joined with +","country":
    </Tilt>)}</div>
    <p className="note">Costs are Claude’s rough estimates, not live prices. Once you plan a trip, Fare Finder checks real fares.</p>
   </>:<div className="samples st" style={{'--i':2}}><span className="lab">Or open a sample trip</span><div className="chipsr">{library.filter(t=>t.id.startsWith('p-')).map(t=><button key={t.id} className="tchip" onClick={()=>launch(t)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button>)}</div>
-   {library.some(t=>!t.id.startsWith('p-'))&&<><span className="lab" style={{marginTop:12,display:'block'}}>Your trips</span><div className="chipsr">{library.filter(t=>!t.id.startsWith('p-')).map(t=><button key={t.id} className="tchip" onClick={()=>launch(t)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button>)}</div></>}</div>}
+   {library.some(t=>!t.id.startsWith('p-'))&&<><span className="lab" style={{marginTop:12,display:'block'}}>Your trips</span><div className="chipsr">{library.filter(t=>!t.id.startsWith('p-')).map(t=><span key={t.id} className="tchip tdel"><button className="tcb" onClick={()=>launch(t)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button>{delTrip&&<button className="tcx" onClick={()=>setAskD(t.id)} aria-label={'Delete '+t.title} title="Delete trip">{I.x}</button>}{askD===t.id&&<span className="askin">Delete? <button className="btn sm danger" onClick={()=>{delTrip(t.id);setAskD(null)}}>Delete</button><button className="btn sm" onClick={()=>setAskD(null)}>Keep</button></span>}</span>)}</div></>}</div>}
  </div>;
 }
 function Traveller({trav,setTrav}){
@@ -447,7 +469,10 @@ Confirmation number: 77421903
 Check-in 13 Jun 2027 for 4 nights, $240 per night`;
 const fmtT=s=>{const d=parseDT(s);return d?pad(d.getHours())+':'+pad(d.getMinutes()):'—'};
 const durTxt=m=>m==null?'':`${Math.floor(m/60)}h ${pad(m%60)}m`;
-const gFlights=(a,b,d,r)=>`https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${a} to ${b}${d?' on '+d:''}${r?' returning '+r:''}`)}`;
+const gFlights=(a,b,d,r,al)=>`https://www.google.com/travel/flights?q=${encodeURIComponent(`${al?al+' ':''}flights to ${b} from ${a}${d?' on '+d:''}${r?' through '+r:' one way'}`)}&curr=USD`;
+const iata=x=>{x=String(x||'').trim();if(/^[A-Za-z]{3}$/.test(x))return x.toUpperCase();const m=/\(([A-Z]{3})\)/.exec(x);if(m)return m[1];const c=findCity(x);return c?c.code:''};
+const gSearch=q=>`https://www.google.com/search?q=${encodeURIComponent(q)}`;
+const r2r=(a,b)=>`https://www.rome2rio.com/map/${encodeURIComponent(a)}/${encodeURIComponent(b)}`;
 const skyUrl=(a,b,d,r)=>{const f=s=>s?s.slice(2).replace(/-/g,''):'';return`https://www.skyscanner.com/transport/flights/${a.toLowerCase()}/${b.toLowerCase()}/${f(d)}/${r?f(r)+'/':''}`};
 const kayakUrl=(a,b,d,r)=>`https://www.kayak.com/flights/${a}-${b}/${d}${r?'/'+r:''}`;
 const bookingUrl=(q,ci,co,n)=>`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}${ci?'&checkin='+ci:''}${co?'&checkout='+co:''}&group_adults=${n||2}`;
@@ -466,11 +491,12 @@ function Layover({a,b}){
  const k=m<60?'r':m<90?'g':'';const msg=m<60?'Tight connection: under an hour to change planes':m<90?'Short layover: no time to leave the airport':'Layover';
  return <div className={'lay '+k}><span className={'chip '+(k||'')}>{durTxt(m)}</span><span>{msg} in {a.to}</span></div>;
 }
+const stayClash=(a,b)=>a.id!==b.id&&a.checkin&&a.checkout&&b.checkin&&b.checkout&&a.checkin<b.checkout&&b.checkin<a.checkout;
 function StayCard({s,i,onDel,trip}){
- const n=nightsOf(s);
+ const n=nightsOf(s);const clash=trip.stays.filter(x=>stayClash(s,x));
  return <article className="stay glass" style={{'--i':i}}>
   <button className="del" onClick={onDel} aria-label={`Remove ${s.name}`}>{I.x}</button>
-  <div className="ty">{s.kind} · {s.area||trip.stops.find(x=>x.kind!=='hub')?.name}</div><h3>{s.name}</h3>
+  <div className="ty">{s.kind} · {s.area||trip.stops.find(x=>x.kind!=='hub')?.name}</div><h3>{s.name}</h3>{clash.length>0&&<div className="clash" role="note">Same nights as {clash.map(x=>x.name).join(', ')}. Keep one and remove the other{clash.length>1?'s':''}, or the budget counts both.</div>}
   <div className="sdates"><div><span className="lab">Check-in</span>{dShort(parseD(s.checkin))}</div><span className="nts">{n} night{n===1?'':'s'}</span><div style={{textAlign:'right'}}><span className="lab">Check-out</span>{dShort(parseD(s.checkout))}</div></div>
   <div className="sfoot"><div><span className="lab">Rate</span>{s.nightly?fmtMoney(s.nightly)+' × '+n:'—'}</div><div><span className="lab">Total</span><b>{fmtMoney(s.nightly*n)}</b></div><div><span className="lab">Confirmation</span><span className="code sm">{s.code||'Not booked yet'}</span></div></div>
   <a className="lnk" href={(s.kind==='Airbnb'?airbnbUrl:bookingUrl)(`${s.name} ${s.area}`,s.checkin,s.checkout,pax(trip))} target="_blank" rel="noopener">{s.kind==='Airbnb'?'Search on Airbnb':'Check rates on Booking.com'} {I.ext}</a>
@@ -478,13 +504,13 @@ function StayCard({s,i,onDel,trip}){
 }
 function FareFinder({trip,ai,web,update}){
  const lastD=addDays(trip.depart,trip.days-1);const hub=trip.stops.find(s=>s.code)||trip.stops[0];const lastHub=[...trip.stops].reverse().find(s=>s.code)||hub;
- const[from,setFrom]=useState(trip.origin.code||trip.origin.name);const[to,setTo]=useState(hub.code||hub.name);const[dep,setDep]=useState(trip.depart);const[ret,setRet]=useState(lastD);
+ const[from,setFrom]=useState(trip.origin.code||trip.origin.name);const[to,setTo]=useState(hub.code||hub.name);const[dep,setDep]=useState(trip.depart);const[ret,setRet]=useState(lastD);const[ow,setOw]=useState(trip.tripType==='oneway');const rr=ow?'':ret;
  const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[res,setRes]=useState(null);const[err,setErr]=useState('');const n=pax(trip);const[done,setDone]=useState({});
  const run=async e=>{e.preventDefault();if(!ai){setErr('Fare search needs Claude, and it isn\u2019t available in this view. The links below still open live searches.');return}setBusy(true);setErr('');setRes(null);
-  try{const r=await askJSON(ai,`Find the cheapest current economy round-trip fares from ${from} to ${to}, departing ${dep} and returning ${ret}, for 1 adult. ${web?'Use web search for current published prices (Google Flights, Kayak, Skyscanner, airline sites, fare news).':'You cannot browse, so give typical prices and say so in "summary".'} Also estimate the cheapest fare for each departure date from 3 days before to 3 days after ${dep}, keeping the same trip length. Return JSON only: {"summary":"one sentence with the cheapest option and any tip, e.g. cheaper airport or day","checked":"what you looked at and when","options":[{"airline":"","route":"e.g. ${from} → ${to} via XXX","stops":number,"duration":"e.g. 7h 10m","depTime":"HH:MM or empty","arrTime":"HH:MM or empty","price":number (USD per person, round trip),"url":"https source link or empty"}],"grid":[{"date":"YYYY-MM-DD","price":number}]}. 3 to 5 options, cheapest first.`,{ms:150000,web});
+  try{const r=await askJSON(ai,`Find the cheapest current economy ${ow?'one-way':'round-trip'} fares from ${from} to ${to}, departing ${dep}${ow?'':` and returning ${ret}`}, for 1 adult.${!ow&&lastHub.code&&lastHub.code!==hub.code?` The trip ends in ${lastHub.name} (${lastHub.code}), so also price an open-jaw ticket: out to ${to}, home from ${lastHub.code}.`:''} ${web?'Use web search for current published prices (Google Flights, Kayak, Skyscanner, airline sites, fare news).':'You cannot browse, so give typical prices and say so in "summary".'} Also estimate the cheapest fare for each departure date from 3 days before to 3 days after ${dep}${ow?'':', keeping the same trip length'}. Return JSON only: {"summary":"one sentence with the cheapest option and any tip, e.g. cheaper airport or day","checked":"what you looked at and when","options":[{"airline":"","route":"e.g. ${from} → ${to} via XXX","stops":number,"duration":"e.g. 7h 10m","depTime":"HH:MM or empty","arrTime":"HH:MM or empty","price":number (USD per person, ${ow?'one way':'round trip'}),"url":"https source link or empty"}],"grid":[{"date":"YYYY-MM-DD","price":number}]}. 3 to 5 options, cheapest first.`,{ms:150000,web});
    setRes({summary:String(r?.summary||''),checked:String(r?.checked||''),options:(r?.options||[]).filter(o=>o&&num(o.price)>0).map(o=>({...o,price:num(o.price),stops:num(o.stops)})),grid:(r?.grid||[]).filter(g=>parseD(g.date)&&num(g.price)>0).map(g=>({date:g.date,price:num(g.price)})).sort((a,b)=>a.date.localeCompare(b.date))})}
   catch(x){setErr(aiErr(x))}setBusy(false)};
- const add=o=>{const code=x=>/^[A-Za-z]{3}$/.test(x)?x.toUpperCase():x.slice(0,3).toUpperCase();update(t=>({...t,flights:[...t.flights,{airline:o.airline,num:'',from:code(from),to:code(to),dep:dep+'T'+(/^\d{1,2}:\d{2}$/.test(o.depTime||'')?fixT(o.depTime):'09:00'),arr:/^\d{1,2}:\d{2}$/.test(o.arrTime||'')?dep+'T'+fixT(o.arrTime):'',code:'',seat:'',price:o.price*n},{airline:o.airline,num:'',from:code(to),to:code(from),dep:ret+'T12:00',arr:'',code:'',seat:'',price:0}]}));setDone(d=>({...d,[o.airline+o.price]:1}))};
+ const add=o=>{const code=x=>/^[A-Za-z]{3}$/.test(x)?x.toUpperCase():x.slice(0,3).toUpperCase();update(t=>({...t,flights:[...t.flights,{airline:String(o.airline||'').split('(')[0].trim(),num:'',from:code(from),to:code(to),dep:dep+'T'+(/^\d{1,2}:\d{2}$/.test(o.depTime||'')?fixT(o.depTime):'09:00'),arr:/^\d{1,2}:\d{2}$/.test(o.arrTime||'')?dep+'T'+fixT(o.arrTime):'',code:'',seat:'',price:o.price*n},...(ow?[]:[{airline:String(o.airline||'').split('(')[0].trim(),num:'',from:lastHub.code&&lastHub.code!==hub.code?lastHub.code:code(to),to:code(from),dep:ret+'T12:00',arr:'',code:'',seat:'',price:0}])]}));setDone(d=>({...d,[o.airline+o.price]:1}))};
  const gmax=res&&res.grid.length?Math.max(...res.grid.map(g=>g.price)):1;const gmin=res&&res.grid.length?Math.min(...res.grid.map(g=>g.price)):0;
  return <section className="finder glass st" style={{'--i':1}}>
   <div className="sech"><div><h2>Fare Finder</h2><div className="note">{web?'Searches the web for current published fares.':'Live search isn\u2019t available here, so prices are typical estimates.'}</div></div></div>
@@ -492,16 +518,17 @@ function FareFinder({trip,ai,web,update}){
    <label className="fld"><span>From</span><input id="ff-from" className="inp" value={from} onChange={e=>setFrom(e.target.value)}/></label>
    <label className="fld"><span>To</span><input id="ff-to" className="inp" value={to} onChange={e=>setTo(e.target.value)}/></label>
    <label className="fld"><span>Depart</span><input id="ff-dep" className="inp" type="date" value={dep} onChange={e=>setDep(e.target.value)}/></label>
-   <label className="fld"><span>Return</span><input id="ff-ret" className="inp" type="date" value={ret} onChange={e=>setRet(e.target.value)}/></label>
+   <label className="fld"><span>Trip</span><select id="ff-type" className="inp" value={ow?'oneway':'round'} onChange={e=>setOw(e.target.value==='oneway')}><option value="round">Round trip</option><option value="oneway">One way</option></select></label>
+   {!ow&&<label className="fld"><span>Return</span><input id="ff-ret" className="inp" type="date" value={ret} onChange={e=>setRet(e.target.value)}/></label>}
    <button className="btn gold" disabled={busy}>{busy?`Searching ${secs}s`:'Find fares'}</button>
   </form>
-  <div className="links"><span className="note">Open live search:</span><a className="lnk" href={gFlights(from,to,dep,ret)} target="_blank" rel="noopener">Google Flights {I.ext}</a><a className="lnk" href={skyUrl(from.slice(0,3),to.slice(0,3),dep,ret)} target="_blank" rel="noopener">Skyscanner {I.ext}</a><a className="lnk" href={kayakUrl(from.slice(0,3).toUpperCase(),to.slice(0,3).toUpperCase(),dep,ret)} target="_blank" rel="noopener">Kayak {I.ext}</a></div>
+  <div className="links"><span className="note">Open live search:</span><a className="lnk" href={gFlights(iata(from)||from,iata(to)||to,dep,rr)} target="_blank" rel="noopener">Google Flights {I.ext}</a>{iata(from)&&iata(to)?<><a className="lnk" href={skyUrl(iata(from),iata(to),dep,rr)} target="_blank" rel="noopener">Skyscanner {I.ext}</a><a className="lnk" href={kayakUrl(iata(from),iata(to),dep,rr)} target="_blank" rel="noopener">Kayak {I.ext}</a></>:<span className="note">Use airport codes (e.g. BOS) for Skyscanner and Kayak links.</span>}</div>
   {busy&&<Busy secs={secs} limit={150} text={web?'Checking fares across the web':'Estimating fares'}/>}
   {err&&<div className="note err" role="alert" style={{marginTop:8}}>{err}</div>}
   {res&&<div className="ffres">
    {res.summary&&<p className="sum">{res.summary}</p>}
    {res.grid.length>1&&<div className="fgridc" role="img" aria-label="Cheapest fare by departure date">{res.grid.map(g=>{const best=g.price===gmin;return <button key={g.date} className={'gbar'+(best?' best':'')+(g.date===dep?' cur':'')} onClick={()=>{setDep(g.date);const L=Math.round((parseD(ret)-parseD(dep))/864e5);setRet(addDays(g.date,L))}} title={`Depart ${g.date}`}><span className="gv">{fmtMoney(g.price)}</span><i style={{height:(20+80*(g.price-gmin*.85)/Math.max(1,gmax-gmin*.85))+'%'}}/><span className="gd">{parseD(g.date).toLocaleDateString('en-US',{weekday:'short',day:'numeric'})}</span></button>})}</div>}
-   {res.options.map((o,i)=><div key={i} className={'fo'+(i===0?' top':'')}><div style={{flex:1,minWidth:0}}><b>{o.airline||'Airline'}</b><span className="note">{o.route} · {o.stops?`${o.stops} stop${o.stops>1?'s':''}`:'Nonstop'}{o.duration?' · '+o.duration:''}</span></div><div className="fp"><b>{fmtMoney(o.price)}</b><span className="note">per person</span></div><div className="fa">{done[o.airline+o.price]?<span className="chip e">{I.check} Added to Your flights</span>:<button className="btn sm gold" onClick={()=>add(o)}>Add to trip</button>}<Src url={o.url}/></div></div>)}
+   {res.options.map((o,i)=><div key={i} className={'fo'+(i===0?' top':'')}><div style={{flex:1,minWidth:0}}><b>{o.airline||'Airline'}</b><span className="note">{o.route} · {o.stops?`${o.stops} stop${o.stops>1?'s':''}`:'Nonstop'}{o.duration?' · '+o.duration:''}</span></div><div className="fp"><b>{fmtMoney(o.price)}</b><span className="note">per person</span></div><div className="fa">{done[o.airline+o.price]?<span className="chip e">{I.check} Added to Your flights</span>:<button className="btn sm gold" onClick={()=>add(o)}>Add to trip</button>}<a className="lnk" href={gFlights(iata(from)||from,iata(to)||to,dep,rr,String(o.airline||'').split('(')[0].trim())} target="_blank" rel="noopener">Check on Google Flights {I.ext}</a><Src url={o.url} live={web}/></div></div>)}
    <p className="note">{res.checked||'Prices'} · Fares change often. Confirm on the booking site before you pay. “Add to trip” adds the round trip for {n} traveller{n>1?'s':''}.</p>
   </div>}
  </section>;
@@ -513,7 +540,7 @@ function StayFinder({trip,ai,web,update}){
  const run=async e=>{e.preventDefault();if(!ai){setErr('Stay search needs Claude, and it isn\u2019t available in this view. The links below still work.');return}setBusy(true);setErr('');setRes(null);
   try{const r=await askJSON(ai,`Recommend 5 places to stay in ${st.s.name} (${trip.region}) from ${ci} to ${co} for ${n} people.${PREFS_TXT()} Nightly budget ${band} USD. Type: ${kind==='Either'?'hotel or apartment':kind}. ${web?'Use web search for current options and typical nightly rates.':'Give typical rates.'} Prefer well-reviewed places in good neighbourhoods for a first visit and say why each area works. Return JSON only: {"tip":"one sentence on which neighbourhood to base yourself in","options":[{"name":"","area":"neighbourhood","kind":"Hotel|Airbnb","nightly":number (USD),"why":"one short sentence","url":"https source link or empty"}]}.`,{ms:120000,web});
    setRes({tip:String(r?.tip||''),options:(r?.options||[]).filter(o=>o&&o.name).map(o=>({...o,nightly:num(o.nightly),kind:/airbnb|apartment/i.test(o.kind||'')?'Airbnb':'Hotel'}))})}catch(x){setErr(aiErr(x))}setBusy(false)};
- const[done,setDone]=useState({});const add=o=>{update(t=>({...t,stays:[...t.stays,{name:o.name,area:o.area,checkin:ci,checkout:co,nightly:o.nightly,code:'',kind:o.kind}]}));setDone(d=>({...d,[o.name]:1}))};
+ const[done,setDone]=useState({});const add=o=>{const nw={id:uid(),name:o.name,area:o.area,checkin:ci,checkout:co,nightly:o.nightly,code:'',kind:o.kind};const gone=trip.stays.filter(x=>!x.code&&stayClash(nw,x));update(t=>({...t,stays:[...t.stays.filter(x=>x.code||!stayClash(nw,x)),nw]}));setDone({[o.name]:gone.length?'Replaced '+gone.map(x=>x.name).join(', '):'Added to Your stays'})};
  if(!st)return null;
  return <section className="finder glass st" style={{'--i':2}}>
   <div className="sech"><div><h2>Stay Finder</h2><div className="note">{dShort(parseD(ci))} → {dShort(parseD(co))} in {st.s.name}</div></div></div>
@@ -527,7 +554,7 @@ function StayFinder({trip,ai,web,update}){
   {busy&&<Busy secs={secs} limit={120} text={`Looking for stays in ${st.s.name}`}/>}
   {err&&<div className="note err" role="alert" style={{marginTop:8}}>{err}</div>}
   {res&&<div className="ffres">{res.tip&&<p className="sum">{res.tip}</p>}
-   {res.options.map((o,i)=><div key={i} className="fo"><div style={{flex:1,minWidth:0}}><b>{o.name}</b><span className="note">{o.kind} · {o.area}</span><span className="why">{o.why}</span></div><div className="fp"><b>{o.nightly?fmtMoney(o.nightly):'—'}</b><span className="note">per night</span></div><div className="fa">{done[o.name]?<span className="chip e">{I.check} Added to Your stays</span>:<button className="btn sm gold" onClick={()=>add(o)}>Add to trip</button>}<Src url={o.url}/></div></div>)}
+   {res.options.map((o,i)=><div key={i} className="fo"><div style={{flex:1,minWidth:0}}><b>{o.name}</b><span className="note">{o.kind} · {o.area}</span><span className="why">{o.why}</span></div><div className="fp"><b>{o.nightly?fmtMoney(o.nightly):'—'}</b><span className="note">per night</span></div><div className="fa">{done[o.name]?<span className="chip e">{I.check} {done[o.name]}</span>:<button className="btn sm gold" onClick={()=>add(o)}>{Object.keys(done).length?'Choose this instead':'Choose this hotel'}</button>}<a className="lnk" href={(o.kind==='Airbnb'?airbnbUrl:bookingUrl)(`${o.name} ${o.area||st.s.name}`,ci,co,n)} target="_blank" rel="noopener">{o.kind==='Airbnb'?'Airbnb':'Booking.com'} {I.ext}</a><Src url={o.url} live={web}/></div></div>)}
    <p className="note">Rates are what Claude found or typical figures. Check live prices before you book.</p></div>}
  </section>;
 }
@@ -556,7 +583,7 @@ Return JSON only: {"days":[{"date":"YYYY-MM-DD","hi":number,"lo":number,"cond":"
    :!busy&&<p className="note" style={{margin:'4px 0 0'}}>See the weather {web?'and what’s on ':''}for every day of the trip. Dates more than 10 days away show typical weather.</p>}
   {busy&&<Busy secs={secs} limit={150} text="Checking weather and events for each day"/>}
   {err&&<div className="note err" role="alert">{err}</div>}
-  {dd&&dd.events&&dd.events.length>0&&<div className="evs"><div className="lab" style={{margin:'10px 0 4px'}}>Happening that day</div>{dd.events.map((ev,i)=><div key={i} className="ev"><div style={{flex:1,minWidth:0}}><b>{ev.name}</b><span className="note">{[ev.where,ev.time].filter(Boolean).join(' · ')}</span>{ev.note&&<span className="why">{ev.note}</span>}</div><div className="fa">{added[ev.name]?<span className="chip e">Added {added[ev.name]}</span>:<button className="btn sm" onClick={()=>addEv(ev)}>Add</button>}<Src url={ev.url}/></div></div>)}</div>}
+  {dd&&dd.events&&dd.events.length>0&&<div className="evs"><div className="lab" style={{margin:'10px 0 4px'}}>Happening that day</div>{dd.events.map((ev,i)=><div key={i} className="ev"><div style={{flex:1,minWidth:0}}><b>{ev.name}</b><span className="note">{[ev.where,ev.time].filter(Boolean).join(' · ')}</span>{ev.note&&<span className="why">{ev.note}</span>}</div><div className="fa">{added[ev.name]?<span className="chip e">Added {added[ev.name]}</span>:<button className="btn sm" onClick={()=>addEv(ev)}>Add</button>}{web&&safeUrl(ev.url)?<Src url={ev.url}/>:<a className="lnk" href={gSearch(`${ev.name} ${ev.where||''} ${addDays(trip.depart,day)}`)} target="_blank" rel="noopener">Search {I.ext}</a>}</div></div>)}</div>}
   {dd&&isFinite(dd.hi)&&(!dd.events||!dd.events.length)&&<p className="note" style={{margin:'8px 0 0'}}>No notable events found for this day.</p>}
  </div>;
 }
@@ -675,13 +702,27 @@ function Lens({trip,day,ai,web,update}){
     <div className="aph"><span className="ty">{it.area}</span>{it.price&&<span className="chip">{it.price}</span>}</div>
     <h3>{it.name}</h3><p>{it.why}</p>
     {it.bestTime&&<div className="note">Best: {it.bestTime}</div>}
-    <div className="la">{added[it.name]?<span className="chip e">Added · {added[it.name]}</span>:<button type="button" className="btn sm gold" onClick={()=>addTo(it,si,c)}>Add to plan</button>}{added['g'+it.name]?<span className="chip">Saved</span>:<button type="button" className="btn sm" onClick={()=>gem(it,si,c)}>Save as gem</button>}{isFinite(it.lat)&&<a className="lnk" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.name+' '+(it.addr||trip.stops[si].name))}`} target="_blank" rel="noopener">Map {I.ext}</a>}<Src url={it.url}/></div>
+    <div className="la">{added[it.name]?<span className="chip e">Added · {added[it.name]}</span>:<button type="button" className="btn sm gold" onClick={()=>addTo(it,si,c)}>Add to plan</button>}{added['g'+it.name]?<span className="chip">Saved</span>:<button type="button" className="btn sm" onClick={()=>gem(it,si,c)}>Save as gem</button>}{isFinite(it.lat)&&<a className="lnk" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.name+' '+(it.addr||trip.stops[si].name))}`} target="_blank" rel="noopener">Map {I.ext}</a>}<Src url={it.url} live={web}/></div>
    </Tilt>)}</div>}</section>}):!busy&&<div className="empty glass st" style={{'--i':3}}><p>Pick a stop and a category, or type a search, then press Search.</p></div>}
  </div>;
 }
 
 /* ============ budget & visa ============ */
-function BudgetVisa({trip,rates,refreshRates,ratesBusy,ai,checkVisa,visaBusy,setTrav}){
+const CAPS=[1500,2500,3500,5000,7500,10000];
+function BudgetEdit({trip,update}){
+ const B=spend(trip);const preset=CAPS.includes(Math.round(trip.cap));const[custom,setCustom]=useState(!preset);const[cv,setCv]=useState(String(Math.round(trip.cap)));
+ const setCap=v=>{const n=num(String(v).replace(/[^\d.]/g,''));if(n>0)update(t=>({...t,cap:Math.round(n)}))};
+ const synced=k=>(k==='stays'&&trip.stays.length)||(k==='flights'&&trip.flights.some(f=>f.price));
+ return <div className="bedit">
+  <div className="mrow"><label className="fld"><span>Budget ceiling, USD</span><select id="be-cap" className="inp" value={custom?'custom':String(Math.round(trip.cap))} onChange={e=>{if(e.target.value==='custom'){setCustom(true);setCv(String(Math.round(trip.cap)))}else{setCustom(false);setCap(e.target.value)}}}>{CAPS.map(c=><option key={c} value={c}>${c.toLocaleString('en-US')}</option>)}<option value="custom">Custom amount…</option></select></label>
+   {custom&&<label className="fld"><span>Your amount</span><input id="be-custom" className="inp" inputMode="numeric" value={cv} onChange={e=>setCv(e.target.value)} onBlur={()=>setCap(cv)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();setCap(cv)}}}/></label>}</div>
+  <div className="lab" style={{margin:'10px 0 4px'}}>Category estimates, USD for the whole trip</div>
+  <div className="begrid">{[['Flights','flights'],['Stays','stays'],['Food','food'],['Experiences','experiences'],['Transit','transit']].map(([n,k])=><label key={k} className="fld"><span>{n}{synced(k)?' · from bookings':''}</span><input id={'be-'+k} className="inp" inputMode="numeric" disabled={!!synced(k)} defaultValue={Math.round(B[k])} key={k+Math.round(B[k])} onBlur={e=>{const n=num(e.target.value.replace(/[^\d.]/g,''));if(n!==Math.round(B[k]))update(t=>({...t,budget:{...t.budget,[k]:n}}))}}/></label>)}</div>
+  <p className="note">Flights and stays follow your saved bookings once they have prices.</p>
+ </div>;
+}
+function BudgetVisa({trip,rates,refreshRates,ratesBusy,ai,checkVisa,visaBusy,setTrav,update}){
+ const[edit,setEdit]=useState(false);
  const now=useNow();const[exp,setExpS]=useState(()=>TRAV.pexp||'');const setExp=v=>{setExpS(v);setTrav&&setTrav({...TRAV,pexp:v})};
  const B=spend(trip);const total=sum(B);const pct=Math.min(1,total/trip.cap);const over=total>trip.cap;
  const R=76,C=2*Math.PI*R;const sym=curSym(CUR.code);const cv=v=>Math.round(v*CUR.rate);
@@ -696,7 +737,8 @@ function BudgetVisa({trip,rates,refreshRates,ratesBusy,ai,checkVisa,visaBusy,set
   <div className="st" style={{'--i':0}}><Kick>Budget & Visa</Kick><h1 className="h">{over?`Over budget by ${fmtMoney(total-trip.cap)}`:`${Math.round(total/trip.cap*100)}% of budget planned · ${V[1]}`}</h1><p className="lede">{trip.people}, {trip.days} days, ceiling {fmtMoney(trip.cap)}. Switch dollars, euros or rupees in the top bar.</p></div>
   <div className="bv">
    <section className="glass panel st" style={{'--i':1}}>
-    <div className="sech"><span className="lab">Burn rate in {CUR.code}</span></div>
+    <div className="sech"><span className="lab">Burn rate in {CUR.code}</span>{update&&<button className="btn sm" onClick={()=>setEdit(x=>!x)} aria-expanded={edit}>{edit?'Done':'Edit budget'}</button>}</div>
+    {edit&&update&&<BudgetEdit trip={trip} update={update}/>}
     <div className="gauge"><div className="gc"><svg viewBox="0 0 180 180"><g transform="rotate(135 90 90)"><circle cx="90" cy="90" r={R} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="10" strokeDasharray={`${C*.75} ${C}`} strokeLinecap="round"/><circle cx="90" cy="90" r={R} fill="none" stroke={over?'#F2766B':'url(#gg)'} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${C*.75*pct} ${C}`} style={{transition:'stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)',filter:'drop-shadow(0 0 6px rgba(229,169,109,.6))'}}/></g><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stopColor="#8E5A2E"/><stop offset="1" stopColor="#F2C48F"/></linearGradient></defs></svg>
       <div className="mid"><div><div className="lab">Planned</div><div className="big"><Roll v={cv(total)} pre={sym}/></div><div className="note">of {fmtMoney(trip.cap)}</div></div></div></div>
      <div className="stats"><div><span className="lab">Per day</span><b><Roll v={cv(total/trip.days)} pre={sym}/></b></div><div><span className="lab">Per person</span><b><Roll v={cv(total/pax(trip))} pre={sym}/></b></div><div><span className="lab">Headroom</span><b style={{color:over?'var(--red)':'var(--em)'}}><Roll v={cv(Math.abs(trip.cap-total))} pre={(over?'−':'')+sym}/></b></div></div></div>
@@ -741,11 +783,11 @@ async function exportPDF(trip,say){
   const line=(txt,size=10,style='normal',col=[35,35,40],gap=4)=>{doc.setFont(style==='serif'?'times':'helvetica',style==='serif'?'bold':style);doc.setFontSize(size);doc.setTextColor(...col);doc.splitTextToSize(latin(txt),W).forEach(p=>{if(y>742){doc.addPage();y=64}doc.text(p,L,y);y+=size+gap})};
   const rule=()=>{doc.setDrawColor(229,169,109);doc.setLineWidth(1);doc.line(L,y,L+W,y);y+=16};
   const B=spend(trip),tot=sum(B),end=addDays(trip.depart,trip.days-1);
-  line(trip.title.toUpperCase(),22,'serif',[20,20,24],6);line(`${trip.region} - ${trip.days} days - ${trip.depart} to ${end} - ${trip.people} - Est. ${fmtMoney(tot,'USD')}`,10,'normal',[110,110,118]);y+=6;rule();
-  trip.itinerary.forEach((d,k)=>{line(`Day ${k+1} - ${d.title}`,13,'bold',[20,20,24],5);const w=trip.daily[k];line(`${parseD(addDays(trip.depart,k)).toDateString()} - ${trip.stops[d.stop].name}${w&&isFinite(w.hi)?` - ${Math.round(w.hi)}/${Math.round(w.lo)} C, ${w.cond}`:''}`,9,'normal',[120,120,128]);
-   d.blocks.forEach(b=>line(`${b[0]}-${b[1]}   ${b[3]}`,10));(w&&w.events||[]).forEach(e=>line(`Event: ${e.name}${e.time?' ('+e.time+')':''}`,9,'italic',[150,100,50]));y+=8});
-  if(trip.stays.length){rule();line('Where to stay',13,'bold');trip.stays.forEach(s=>line(`${s.name}, ${s.area} - ${s.checkin} to ${s.checkout} - ${fmtMoney(s.nightly,'USD')}/night${s.code?' - Conf. '+s.code:''}`,10))}
-  if(trip.flights.length){y+=6;line('Flights',13,'bold');trip.flights.forEach(f=>line(`${f.from} to ${f.to} ${f.airline} ${f.num} - departs ${f.dep.replace('T',' ')}${f.code?' - Conf. '+f.code:''}`,10))}
+  line(trip.title.toUpperCase(),22,'serif',[20,20,24],6);line(`${trip.region} - ${trip.days} days - ${trip.depart} to ${end} - ${trip.tripType==='oneway'?'One way':'Round trip'} - ${trip.people} - Est. ${fmtMoney(tot,'USD')}`,10,'normal',[110,110,118]);y+=6;rule();
+  trip.itinerary.forEach((d,k)=>{line(`Day ${k+1} - ${d.title}`,13,'bold',[20,20,24],5);const w=trip.daily[k];line(`${parseD(addDays(trip.depart,k)).toDateString()} - ${trip.stops[d.stop].name}${w&&isFinite(w.hi)?` - ${tmp(w.hi)}/${tmp(w.lo)}, ${w.cond}`:''}${(()=>{const st=stayOn(trip,k);return st?` - ${st.checkin===addDays(trip.depart,k)?'Check in':'Stay'}: ${st.name}`:''})()}`,9,'normal',[120,120,128]);
+   d.blocks.forEach(b=>line(`${b[0]}-${b[1]}   ${b[3]}`,10));const evs=[...(w&&w.events||[]).map(e=>({name:e.name,time:e.time})),...trip.events.items.filter(e=>e.date===addDays(trip.depart,k)&&!(w&&w.events||[]).some(x=>fold(x.name)===fold(e.name))).map(e=>({name:e.name+(e.venue?', '+e.venue:''),time:e.time}))];evs.forEach(e=>{const tm=String(e.time||'').replace(/[()]/g,'').trim();line(`Event: ${e.name}${tm?' - '+tm:''}`,9,'italic',[150,100,50])});y+=8});
+  if(trip.stays.length){rule();line('Where to stay',13,'bold');trip.stays.forEach(s=>line(`${s.name}, ${s.area} - ${s.checkin} to ${s.checkout} (${nightsOf(s)} night${nightsOf(s)===1?'':'s'}) - ${fmtMoney(s.nightly,'USD')}/night${s.code?' - Conf. '+s.code:' - not booked'}${trip.stays.some(x=>stayClash(s,x))?' - OVERLAPS another stay':''}`,10))}
+  if(trip.flights.length){y+=6;line('Flights',13,'bold');trip.flights.forEach(f=>line(`${f.from} to ${f.to} ${f.airline} ${f.num} - departs ${f.dep.replace('T',' ')}${f.arr?', arrives '+f.arr.replace('T',' '):''}${f.code?' - Conf. '+f.code:' - not booked'}`,10))}
   y+=6;rule();line('Budget',13,'bold');Object.entries(B).forEach(([k,v])=>line(`${k[0].toUpperCase()+k.slice(1)}: ${fmtMoney(v,'USD')}`,10));line(`Total: ${fmtMoney(tot,'USD')} of ${fmtMoney(trip.cap,'USD')}`,10,'bold');
   y+=6;line('Entry and safety',13,'bold');line(`${trip.visa.label}. ${trip.visa.notes}`,10);line(`Emergency: ${trip.emergency.general} (police ${trip.emergency.police}, medical ${trip.emergency.ambulance})`,10);
   if(trip.gems.length){y+=6;line('Local gems',13,'bold');trip.gems.forEach(g=>line(`${g.name} (${trip.stops[g.stop].name}): ${g.note}`,10))}
@@ -777,7 +819,7 @@ function bookStat(t){const need=Math.max(0,t.days-1);const covered=Math.min(need
 function BookStat({trip,setTab}){const b=bookStat(trip);const pct=(a,n)=>n?Math.round(a/n*100):0;
  return <div className="bstat st" style={{'--i':0}}>
   <button onClick={()=>setTab('stay')} title="Open Where to Stay"><span className="bl">Nights</span><span className="bb"><i style={{width:pct(b.covered,b.need)+'%'}}/><i className="c" style={{width:pct(b.conf,b.need)+'%'}}/></span><span className="bv">{b.covered}/{b.need} planned · {b.conf} booked</span></button>
-  <button onClick={()=>setTab('transit')} title="Open Flights & Layovers"><span className="bl">Flights</span><span className="bb"><i style={{width:b.fl?'100%':'0%'}}/><i className="c" style={{width:pct(b.flc,b.fl)+'%'}}/></span><span className="bv">{b.fl?`${b.fl} added · ${b.flc} booked`:'none yet'}</span></button>
+  <button onClick={()=>setTab('transit')} title="Open Transport"><span className="bl">Flights</span><span className="bb"><i style={{width:b.fl?'100%':'0%'}}/><i className="c" style={{width:pct(b.flc,b.fl)+'%'}}/></span><span className="bv">{b.fl?`${b.fl} added · ${b.flc} booked`:'none yet'}</span></button>
  </div>}
 function SyncChip({sync,onClick}){const M={local:['This browser only','Saved in this browser. Sign in to Claude to sync across devices.'],loading:['Syncing…','Loading your trips from your account'],synced:['Synced','Trips are saved privately to your Claude account'],saving:['Saving…','Saving to your account'],error:['Sync paused','Couldn\u2019t reach your account; changes stay in this browser']}[sync]||['',''];
  return <button className={'syncc '+sync} onClick={onClick} title={M[1]}><span className="sd"/><span className="tl">{M[0]}</span></button>}
@@ -803,14 +845,17 @@ function Onboarding({home,setHome,trav,setTrav,cur,setCur,units,setUnits,ai,onDo
 }
 const KEYS=[['⌘K','Talk to the AI agent'],['⌘Z','Undo last change'],['⌘S','Save'],['⌘E','Export menu'],['1–5','Switch tabs'],['← →','Previous / next day'],['N','New trip'],['C','Compare trips'],['H','Trip check'],['Q','AI quality scorecard'],['?','Show shortcuts'],['Esc','Close panels']];
 function Shortcuts({onClose}){return <div className="modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={onClose}><div className="mcard glass" onClick={e=>e.stopPropagation()} style={{maxWidth:440}}><Kick>Keyboard</Kick><h2>Shortcuts</h2><div className="keys">{KEYS.map(([k,d])=><div key={k}><kbd>{k}</kbd><span>{d}</span></div>)}</div><p className="note">On Windows, use Ctrl instead of ⌘. Letter keys work when you’re not typing in a field.</p><div className="mact"><button className="btn gold" onClick={onClose}>Got it</button></div></div></div>}
-function Compare({library,launch,home}){
- const[sel,setSel]=useState(()=>library.slice(0,3).map(t=>t.id));const tog=id=>setSel(s=>s.includes(id)?s.filter(x=>x!==id):s.length>=3?[...s.slice(1),id]:[...s,id]);
+function Compare({library,launch,home,delTrip}){
+ const own=library.filter(t=>!t.id.startsWith('p-')),smp=library.filter(t=>t.id.startsWith('p-'));const ordered=[...own,...smp];const[ask,setAsk]=useState(null);
+ const[sel,setSel]=useState(()=>ordered.slice(0,3).map(t=>t.id));const tog=id=>setSel(s=>s.includes(id)?s.filter(x=>x!==id):s.length>=3?[...s.slice(1),id]:[...s,id]);
  const ts=sel.map(id=>library.find(t=>t.id===id)).filter(Boolean);
  const M=ts.map(t=>{const B=spend(t),tot=sum(B),b=bookStat(t);const first=t.stops.find(s=>s.kind!=='hub')||t.stops[0];const km=hav(home,first);const V={domestic:0,'visa-free':0,evisa:1,'visa-required':2,check:1}[t.visa.status];return{t,tot,perDay:tot/t.days,perP:tot/pax(t),km,hrs:km/780+1.2,temp:t.weather.temp,cond:t.weather.cond,visa:t.visa.label,ve:V,stops:t.stops.length,days:t.days,b}});
  const rows=[['Length',m=>`${m.days} days`,m=>m.days,'max'],['Estimated total',m=>fmtMoney(m.tot),m=>m.tot,'min'],['Per day',m=>fmtMoney(m.perDay),m=>m.perDay,'min'],['Per person',m=>fmtMoney(m.perP),m=>m.perP,'min'],['Flying from '+home.code,m=>`~${Math.round(m.hrs)}h · ${Math.round(FAHR?m.km*.621:m.km).toLocaleString()} ${FAHR?'mi':'km'}`,m=>m.hrs,'min'],['Weather',m=>`${tmp(m.temp)} · ${m.cond}`,m=>Math.abs(m.temp-23),'min'],['Entry for you',m=>m.visa,m=>m.ve,'min'],['Stops',m=>`${m.stops}`,m=>m.stops,'max'],['Booked',m=>`${m.b.covered}/${m.b.need} nights · ${m.b.fl} flights`,m=>m.b.covered/Math.max(1,m.b.need),'max']];
  return <div className="mod wide">
   <div className="st" style={{'--i':0}}><Kick>Compare</Kick><h1 className="h">Which trip wins?</h1><p className="lede">Pick up to three trips. The best value in each row is highlighted.</p></div>
-  <div className="chipsr st" style={{'--i':1,marginBottom:14}}>{library.map(t=><button key={t.id} className={'tchip'+(sel.includes(t.id)?' on':'')} aria-pressed={sel.includes(t.id)} onClick={()=>tog(t.id)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button>)}</div>
+  {[['Your trips',own],['Sample trips',smp]].map(([h,L])=>L.length>0&&<div key={h} className="cgrp st" style={{'--i':1}}><span className="lab">{h}</span><div className="chipsr">{L.map(t=>ask===t.id?<span key={t.id} className="tchip askd">Delete {t.title}? <button className="btn sm danger" onClick={()=>{delTrip(t.id);setSel(s=>s.filter(x=>x!==t.id));setAsk(null)}}>Delete</button><button className="btn sm" onClick={()=>setAsk(null)}>Keep</button></span>
+    :<span key={t.id} className={'tchip tdel'+(sel.includes(t.id)?' on':'')}><button className="tcb" aria-pressed={sel.includes(t.id)} onClick={()=>tog(t.id)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button><button className="tcx" onClick={()=>setAsk(t.id)} aria-label={'Delete '+t.title} title="Delete trip">{I.x}</button></span>)}</div></div>)}
+  {!own.length&&<p className="note">Trips you plan appear here under Your trips.</p>}
   {ts.length<2?<div className="empty glass"><p>Pick at least two trips to compare.</p></div>:
   <div className="cmp glass st" style={{'--i':2,'--n':ts.length}}>
    <div className="cr ch"><span/>{M.map(m=><div key={m.t.id}><b>{m.t.title}</b><span className="note">{m.t.region}</span></div>)}</div>
@@ -824,9 +869,9 @@ let PREFS='';
 const PREFS_TXT=()=>PREFS.trim()?` Their standing preferences, always respect them: ${PREFS.trim().slice(0,400)}.`:'';
 const PROMPT_V='v10.0';
 const PREF_CHIPS=['Vegetarian','Nothing before 9am','Walkable neighbourhoods','Kid-friendly','Avoid long drives','Boutique hotels','Budget-conscious','Museums over nightlife'];
-function builderPrompt({q,start,D,people,fname,code,prefs}){
+function builderPrompt({q,start,D,people,fname,code,prefs,tripType,budget}){
  const P=prefs!=null?(prefs?` Their standing preferences, always respect them: ${prefs}.`:''):PREFS_TXT();
- return `You are Travel OS's trip builder. Today is ${ymd(new Date())}. Build one trip to "${q}" for ${people.toLowerCase()} travellers flying from ${fname}${code?' ('+code+')':''}. Traveller: ${TRAV_TXT()}.${P} If the destination names several places, visit them all in a sensible order. It starts on ${start} and lasts exactly ${D} days ("depart" must be ${start}, itinerary length ${D}). Return JSON only: {"trip": trip}, where trip follows this example's schema exactly:\n${schemaExample()}\n${SCHEMA_RULES} Set "archetype" to "Custom trip" and "people" to "${people}".`}
+ return `You are Travel OS's trip builder. Today is ${ymd(new Date())}. Build one trip to "${q}" for ${people.toLowerCase()} travellers flying from ${fname}${code?' ('+code+')':''}. Traveller: ${TRAV_TXT()}.${P} If the destination names several places, visit them all in a sensible order.${tripType==='oneway'?' One-way trip: it ends at the final destination with no journey home; the last day ends with check-out or onward travel, and the budget has only the outbound flight.':` Round trip: the last day ends with the journey back to ${fname}: check-out, the transfer to the departure airport and the flight home, so keep that day light and near the airport. The flights budget covers both directions.`}${budget?` Total budget for the whole party, including flights: ${budget}. Set "cap" to that ceiling and keep the estimate within it.`:''} It starts on ${start} and lasts exactly ${D} days ("depart" must be ${start}, itinerary length ${D}). Return JSON only: {"trip": trip}, where trip follows this example's schema exactly:\n${schemaExample()}\n${SCHEMA_RULES} Set "archetype" to "Custom trip" and "people" to "${people}".`}
 
 /* agent: one call that plans in steps and proposes changes for review */
 function agentContext(trip){
@@ -836,7 +881,7 @@ function agentContext(trip){
 async function agentCall(ai,trip,text,{prefs}={}){
  const P=prefs!=null?(prefs?` Their standing preferences, always respect them: ${prefs}.`:''):PREFS_TXT();
  const r=await askJSON(ai,`You are the AI travel agent inside Travel OS. Traveller: ${TRAV_TXT()}.${P} Work through the request step by step using the context below, then return JSON only: {"steps": ["<3 to 6 short past-tense steps you took, e.g. Checked Day 3 weather: 80% rain>"], "trip": <the complete updated trip, same schema and field names as the input>, "summary": "<one or two friendly sentences in first person saying exactly what you changed, with numbers>"}.
-Keep everything not affected unchanged, including "id", "origin" and bookings with confirmation codes. Only change the days the request is about. Hotel costs come from "stays" (nightly × nights): for hotel budget changes, swap to real hotels that fit and update nightly rates. If you add or move places, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay, never overlapping. If the request is only a question, answer it in "summary" and return the trip unchanged.
+Keep everything not affected unchanged, including "id", "origin" and bookings with confirmation codes. Only change the days the request is about. Hotel costs come from "stays" (nightly × nights); keep one stay per base city rather than splitting by night. For hotel budget changes, swap to real hotels that fit and update nightly rates. If you add or move places, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay, never overlapping. If the request is only a question, answer it in "summary" and return the trip unchanged.
 Context: ${agentContext(trip)}
 Recent conversation: ${JSON.stringify(trip.chat.slice(-6).map(m=>({r:m.r,t:m.t})))}
 Request: "${text}"
@@ -901,6 +946,13 @@ function healthCheck(trip){
   const nx=trip.itinerary[i+1];if(nx&&d.blocks.length&&nx.blocks.length){const late=mins(d.blocks[d.blocks.length-1][1]),early=mins(nx.blocks[0][0]);if(late>=23*60&&early<8*60)add('info','sl'+i,`Short night after Day ${i+1}`,`Day ${i+1} ends at ${d.blocks[d.blocks.length-1][1]} and Day ${i+2} starts at ${nx.blocks[0][0]}.`,{kind:'agent',label:'Ask agent to fix',text:`Day ${i+1} ends late and Day ${i+2} starts early. Give me at least 8 hours between them.`})}
  });
  const tot=sum(spend(trip));if(tot>trip.cap*1.001){const over=Math.ceil((tot-trip.cap)/50)*50;add('warn','bud',`Over budget by ${fmtMoney(tot-trip.cap)}`,`Estimate ${fmtMoney(tot)} against a ${fmtMoney(trip.cap)} ceiling.`,{kind:'agent',label:`Ask agent to cut ${fmtMoney(over)}`,text:`Cut $${over} from this trip so the total fits my $${Math.round(trip.cap)} ceiling. Start with hotels, then paid activities. Tell me what you cut.`})}
+ const clashes=[];trip.stays.forEach((a,i)=>trip.stays.slice(i+1).forEach(b=>{if(stayClash(a,b))clashes.push([a,b])}));
+ if(clashes.length){const ex=clashes.reduce((m,[a,b])=>m+Math.min(a.nightly,b.nightly)*Math.max(0,daysBetween(a.checkin>b.checkin?a.checkin:b.checkin,a.checkout<b.checkout?a.checkout:b.checkout)-1),0);
+  add('warn','dbl',`${clashes.length===1?'Two hotels':'Several hotels'} on the same nights`,`${clashes[0][0].name} and ${clashes[0][1].name} overlap${clashes.length>1?`, plus ${clashes.length-1} more`:''}. The budget is counting about ${fmtMoney(ex)} twice.`,{kind:'nav',label:'Open Where to Stay',tab:'stay'})}
+ const SS=trip.stays.filter(x=>x.checkin&&x.checkout).slice().sort((x,y)=>x.checkin.localeCompare(y.checkin));let hops=0;const hopN=[];
+ for(let j=1;j<SS.length;j++){const k=daysBetween(trip.depart,SS[j].checkin)-1;if(k>0&&k<trip.days&&SS[j].checkin===SS[j-1].checkout&&fold(SS[j].name)!==fold(SS[j-1].name)&&trip.itinerary[k].stop===trip.itinerary[k-1].stop){hops++;hopN.push(SS[j].name)}}
+ if(hops)add('warn','hops',`Hotel changes ${hops} time${hops>1?'s':''} without moving city`,`You switch to ${hopN.slice(0,2).join(', ')}${hopN.length>2?'…':''} while staying in the same place. One hotel per base is easier.`,{kind:'agent',label:'Ask agent to consolidate',text:'Consolidate my stays: one hotel per base city for all its nights, only changing hotel when I move to a new city. Keep any booked stays with confirmation codes.'});
+ const L=trip.itinerary[trip.days-1];if(trip.tripType==='round'&&trip.days>1&&L&&!L.blocks.some(x=>x[2]==='transit'))add('info','home','No journey home on the last day',`This is a round trip, but Day ${trip.days} has no travel back to ${trip.origin.name}.`,{kind:'agent',label:'Ask agent to add it',text:`This is a round trip. Add the journey home to ${trip.origin.name} on the last day: check-out, transfer to the airport and the flight, and trim that day's plans to fit.`});
  const b=bookStat(trip);if(b.covered<b.need)add('warn','nights',`${b.need-b.covered} night${b.need-b.covered>1?'s':''} without a place to stay`,`${b.covered} of ${b.need} nights are covered.`,{kind:'nav',label:'Open Where to Stay',tab:'stay'});
  for(let i=1;i<trip.flights.length;i++){const a=trip.flights[i-1],c=trip.flights[i];if(a.arr&&c.dep&&a.to===c.from){const m=Math.round((parseDT(c.dep)-parseDT(a.arr))/6e4);if(m>=0&&m<60)add('warn','lay'+i,`Tight connection in ${a.to}`,`Only ${durTxt(m)} between ${a.num||a.from+'→'+a.to} and ${c.num||c.from+'→'+c.to}. Most airports need 60–90 minutes.`,{kind:'nav',label:'Open Flights',tab:'transit'})}}
  const ret=parseD(addDays(trip.depart,trip.days-1));const need=new Date(ret);need.setMonth(need.getMonth()+trip.visa.passportMonths);const pe=parseD(TRAV.pexp||'');
@@ -1073,7 +1125,7 @@ function Quality({ai,runs,setRuns,say}){
  </div>;
 }
 
-function Toolbar({trip,newTrip,save,say,install,home,setHome,ai,trav,setTrav,library,launch,creator,clear,cur,undo,canUndo,sync,openSettings,openKeys,compare,quality,view}){
+function Toolbar({trip,newTrip,save,say,install,home,setHome,ai,trav,setTrav,library,launch,creator,clear,delTrip,restore,cur,undo,canUndo,sync,openSettings,openKeys,compare,quality,view}){
  return <header className="tb">
   <div className="mark">Travel <b>OS</b></div>
   <button className="tbtn" onClick={newTrip} title="New trip (N)"><span className="pl">+</span><span className="tl">New Trip</span></button>
@@ -1083,7 +1135,7 @@ function Toolbar({trip,newTrip,save,say,install,home,setHome,ai,trav,setTrav,lib
   <button className={'tbtn opt'+(view==='compare'?' act':'')} onClick={compare} disabled={library.length<2} title="Compare trips (C)">{I.cmp}<span className="tl">Compare</span></button>
   <button className={'tbtn opt'+(view==='quality'?' act':'')} onClick={quality} title="AI quality scorecard (Q)">{I.qual}<span className="tl">Quality</span></button>
   <span className="tsep"/>
-  <Switcher trip={trip} library={library} launch={launch} creator={creator} home={home} clear={clear}/>
+  <Switcher trip={trip} library={library} launch={launch} creator={creator} home={home} clear={clear} delTrip={delTrip} restore={restore}/>
   <span style={{flex:1}}/>
   <SyncChip sync={sync} onClick={save}/>
   <HomeChip home={home} setHome={setHome} ai={ai}/>
@@ -1157,7 +1209,7 @@ function ItinTab({trip,day,goDay,update,ai,web}){
   return <article key={k} ref={el=>refs.current[k]=el} className={'dc'+(open?' on':'')} style={{'--i':k}}>
    <button className={'dch'+(over===k?' over':'')} onClick={()=>goDay(k)} aria-expanded={open} onDragOver={e=>{if(DRAG&&DRAG.day!==k){e.preventDefault();e.dataTransfer.dropEffect='move';setOver(k)}}} onDragLeave={()=>setOver(-1)} onDrop={e=>{e.preventDefault();if(DRAG&&DRAG.day!==k){moveBlock(update,DRAG.day,DRAG.k,k,null);DRAG=null}setOver(-1)}}>
     <div className="dct"><b>DAY {k+1}</b><span className="dot">•</span>{d.title}</div>
-    <div className="dcs">{summ||'Free day'}{st?` • Stay: ${st.name} ${fmtMoney(st.nightly)}/night`:''}<span className="est"> Est: {fmtMoney(est)}</span></div>
+    <div className="dcs">{summ||'Free day'}{st?(st.checkin===addDays(trip.depart,k)?` • Check in: ${st.name} ${fmtMoney(st.nightly)}/night`:` • Same hotel: ${st.name} (night ${daysBetween(st.checkin,addDays(trip.depart,k))} of ${nightsOf(st)})`):k===trip.days-1?(trip.tripType==='round'?' • Check out and head home':' • Check out'):''}<span className="est"> Est: {fmtMoney(est)}</span></div>
     <div className="dcm"><span>{parseD(addDays(trip.depart,k)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · {trip.stops[d.stop].name}</span>{w&&isFinite(w.hi)&&<span className="dwx2"><Wx c={w.cond} size={13}/>{tmp(w.hi)}</span>}{w&&w.events&&w.events.length>0&&<span className="evc">{w.events.length} event{w.events.length>1?'s':''}</span>}</div>
     <span className="chev">{I.chev}</span>
    </button>
@@ -1176,12 +1228,63 @@ function StaysTab({trip,update,ai,web}){
   {trip.stays.length?trip.stays.map((s,i)=><StayCard key={s.id} s={s} i={i} trip={trip} onDel={()=>update(t=>({...t,stays:t.stays.filter(x=>x.id!==s.id)}))}/>):<div className="empty glass"><p>Use Stay Finder above, or add a stay you’ve booked.</p></div>}
  </div>;
 }
+/* ways to travel: every mode for each leg, with time and cost */
+const MODE={flight:['✈','Flight'],train:['🚆','Train'],bus:['🚌','Bus'],ferry:['⛴','Ferry'],car:['🚗','Drive'],taxi:['🚕','Taxi / rideshare'],walk:['🚶','Walk']};
+function tripLegs(trip){const L=[];const seq=[];trip.itinerary.forEach((d,k)=>{if(!seq.length||seq[seq.length-1].si!==d.stop)seq.push({si:d.stop,k})});
+ const P=i=>trip.stops[i];const first=seq[0];
+ L.push({key:'out',a:trip.origin,b:P(first.si),k:0,label:'Getting there'});
+ for(let i=1;i<seq.length;i++){const x=P(seq[i-1].si),y=P(seq[i].si);if(hav(x,y)>2)L.push({key:`m${seq[i-1].si}-${seq[i].si}-${seq[i].k}`,a:x,b:y,k:seq[i].k,label:'Moving on'})}
+ if(trip.tripType==='round'){const last=P(seq[seq.length-1].si);L.push({key:'home',a:last,b:trip.origin,k:trip.days-1,label:'Going home'})}
+ return L.map(l=>({...l,km:hav(l.a,l.b)}))}
+const legName=p=>p.code&&p.kind==='hub'?`${p.name} (${p.code})`:p.name;
+function Ways({trip,ai,web,update}){
+ const legs=tripLegs(trip);const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');const[sort,setSort]=useState('price');
+ const W=trip.ways;const n=pax(trip);
+ const run=async()=>{if(!ai){setErr('Comparing ways to travel needs Claude, and it isn\u2019t available in this view. The route links below still work.');return}setBusy(true);setErr('');
+  const list=legs.map(l=>`${l.key}: ${legName(l.a)} to ${legName(l.b)} on ${addDays(trip.depart,l.k)} (${Math.round(l.km)} km)`).join('\n');
+  try{const r=await askJSON(ai,`You are the route planner in Travel OS. Today is ${ymd(new Date())}. For ${n} traveller${n>1?'s':''} (${trip.people.toLowerCase()}), list every sensible way to make each journey below: flight, train, bus, ferry, drive (rental car), taxi or rideshare. Skip modes that don't exist for that route (no train where there is no line, no flight under about 250 km unless it's an island).
+${list}
+${web?'Use web search for current schedules and typical fares (operators\' sites, Rome2rio, Google Flights, Omio, FlixBus, Amtrak, rail operators).':'You cannot browse, so give typical durations and prices and keep them realistic.'} Duration is door to door in minutes, including check-in for flights. Price in USD: per person for public transport, per vehicle for drive and taxi (fuel, tolls and one day of rental). Never invent operators; use the real main operator or leave it empty.${PREFS_TXT()}
+Return JSON only: {"legs":[{"key":"leg key from the list","options":[{"mode":"flight|train|bus|ferry|car|taxi","operator":"","min":number,"price":number,"per":"person|group","freq":"e.g. hourly, 3 a day","notes":"one short tip, e.g. book 2 weeks ahead"}]}]}`,{ms:150000,web});
+   const got=(r&&r.legs||[]).filter(l=>l&&l.key);if(!got.length)throw new Error('No routes came back. Try again.');
+   update(t=>({...t,ways:{at:Date.now(),web,legs:got,chosen:t.ways.chosen}}),true)}catch(x){setErr(aiErr(x))}setBusy(false)};
+ const cost=o=>o.per==='group'?o.price:o.price*n;
+ const choose=(l,o)=>{const title=`${MODE[o.mode]?MODE[o.mode][1]:o.mode}${o.operator?' ('+o.operator+')':''}: ${l.a.name} to ${l.b.name}`;
+  update(t=>{const d=t.itinerary[l.k];const bl=d.blocks;const dur=Math.max(30,Math.min(16*60,o.min||120));
+   let i=bl.findIndex(b=>b[2]==='transit'&&(fold(b[3]).includes(fold(l.b.name).split(' ')[0])||fold(b[3]).includes(fold(l.a.name).split(' ')[0])||/fly|flight|train|bus|drive|ferry|transfer/i.test(b[3])));
+   if(i>=0){const s0=mins(bl[i][0]);bl[i]=[bl[i][0],toHM(Math.min(24*60-1,s0+dur)),'transit',title]}
+   else{const pref=l.key==='home'?[12*60,15*60]:l.key==='out'?[8*60]:[9*60,10*60];const sl=slot(bl,dur,pref)||[9*60,9*60+dur];bl.push([toHM(sl[0]),toHM(Math.min(24*60-1,sl[1])),'transit',title])}
+   const prev=t.ways.chosen[l.key];const bk=m=>m==='flight'?'flights':'transit';
+   if(prev)t.budget[bk(prev.mode)]=Math.max(0,t.budget[bk(prev.mode)]-num(prev.price));t.budget[bk(o.mode)]+=cost(o);
+   t.ways={...t.ways,chosen:{...t.ways.chosen,[l.key]:{mode:o.mode,operator:o.operator,price:cost(o),min:o.min}}};return t})};
+ const chosenTotal=Object.values(W.chosen).reduce((a,c)=>a+num(c.price),0);
+ return <section className="ways glass st" style={{'--i':1}}>
+  <div className="sech"><div><h2>Ways to travel</h2><div className="note">Flights, trains, buses, ferries and driving for every leg, with rough door-to-door time and cost for {n} {n>1?'people':'person'}.</div></div><button className="btn sm gold" onClick={run} disabled={busy}>{busy?`Comparing ${secs}s`:W.at?'Compare again':'Compare all legs'}</button></div>
+  {W.at>0&&<div className="wsort"><span className="note">Sort by</span><div className="seg qseg" role="group">{[['price','Cheapest'],['min','Fastest']].map(([k,l])=><button key={k} className={sort===k?'on':''} aria-pressed={sort===k} onClick={()=>setSort(k)}>{l}</button>)}</div>{chosenTotal>0&&<span className="note" style={{marginLeft:'auto'}}>Chosen so far: {fmtMoney(chosenTotal)}</span>}</div>}
+  {busy&&<Busy secs={secs} limit={150} text={`Comparing ${legs.length} legs by plane, train, bus and road`}/>}
+  {err&&<div className="note err" role="alert">{err}</div>}
+  {legs.map(l=>{const got=W.legs.find(x=>x.key===l.key);const ops=got?got.options.slice().sort((x,y)=>sort==='price'?cost(x)-cost(y):(x.min||9e9)-(y.min||9e9)):[];
+   const cheap=ops.length?Math.min(...ops.map(cost)):0;const fast=ops.length?Math.min(...ops.map(o=>o.min||9e9)):0;const ch=W.chosen[l.key];
+   return <div key={l.key} className="leg2">
+    <div className="legh"><div><span className="lab">{l.label} · Day {l.k+1}, {dShort(parseD(addDays(trip.depart,l.k)))}</span><b>{l.a.name} → {l.b.name}</b><span className="note">{Math.round(FAHR?l.km*.621:l.km).toLocaleString()} {FAHR?'mi':'km'}</span></div>
+     <div className="legl"><a className="lnk" href={r2r(l.a.name,l.b.name)} target="_blank" rel="noopener">All options on Rome2rio {I.ext}</a><a className="lnk" href={gDir([l.a,l.b],l.km>600?'driving':'transit')} target="_blank" rel="noopener">Google Maps {I.ext}</a>{l.km>250&&<a className="lnk" href={gFlights(iata(l.a.code||l.a.name)||l.a.name,iata(l.b.code||l.b.name)||l.b.name,addDays(trip.depart,l.k))} target="_blank" rel="noopener">Flights {I.ext}</a>}</div></div>
+    {ops.length>0?<div className="wopts">{ops.map((o,i)=>{const c=cost(o);const isC=c===cheap,isF=(o.min||9e9)===fast;const on=ch&&ch.mode===o.mode&&ch.operator===o.operator;
+     return <div key={i} className={'wo'+(on?' on':'')}><span className="wm" aria-hidden="true">{(MODE[o.mode]||['•'])[0]}</span><div className="wb"><b>{(MODE[o.mode]||[0,o.mode])[1]}{o.operator?` · ${o.operator}`:''}</b><span className="note">{o.min?durTxt(o.min):'time unknown'}{o.freq?` · ${o.freq}`:''}{o.notes?` · ${o.notes}`:''}</span></div>
+      <div className="wtags">{isC&&<i className="c">Cheapest</i>}{isF&&<i className="f">Fastest</i>}</div>
+      <div className="wp"><b>{c?fmtMoney(c):'—'}</b><span className="note">{o.per==='group'?'per vehicle':`${n>1?n+' people':'1 person'}`}</span></div>
+      {on?<span className="chip e">{I.check} In Day {l.k+1}</span>:<button className="btn sm" onClick={()=>choose(l,o)}>Use this</button>}</div>})}</div>
+    :<p className="note" style={{margin:'6px 0 0'}}>{W.at?'No options came back for this leg. Use the links above.':'Compare to see every way to make this journey.'}</p>}
+   </div>})}
+  {W.at>0&&<p className="note">Times and prices are {W.web?'from a live search':'typical estimates'}, not quotes. “Use this” puts the journey in that day and the cost in your budget.</p>}
+ </section>;
+}
 function TransitTab({trip,update,ai,web}){
  const[add,setAdd]=useState(false);const[paste,setPaste]=useState(false);const[txt,setTxt]=useState('');const[msg,setMsg]=useState('');
  const hub=trip.stops.find(s=>s.code)||trip.stops[0];const blank={airline:'',num:'',from:trip.origin.code||'',to:hub.code||'',dep:trip.depart+'T09:00',arr:trip.depart+'T13:00',code:'',seat:'',price:''};const[nf,setNf]=useState(blank);
  const F=(k,l,p={})=><label className="fld"><span>{l}</span><input id={'nf-'+k} className="inp" value={nf[k]} onChange={e=>setNf({...nf,[k]:e.target.value})} {...p}/></label>;
  const save=e=>{e.preventDefault();if(!nf.from||!nf.to)return;update(t=>({...t,flights:[...t.flights,{...nf,price:num(nf.price)}]}));setNf(blank);setAdd(false)};
   return <div>
+  <Ways trip={trip} ai={ai} web={web} update={update}/>
   <FareFinder trip={trip} ai={ai} web={web} update={update}/>
   <div className="sech"><h2>Your flights</h2><div style={{display:'flex',gap:6}}><button className="btn sm" onClick={()=>setPaste(p=>!p)} aria-expanded={paste}>Booking inbox</button><button className="btn sm" onClick={()=>setAdd(a=>!a)} aria-expanded={add}>{add?'Cancel':'+ Add flight'}</button></div></div>
   <div className={'fold'+(paste?' on':'')}><div><Inbox trip={trip} update={update} ai={ai}/></div></div>
@@ -1189,9 +1292,48 @@ function TransitTab({trip,update,ai,web}){
   {trip.flights.length?trip.flights.map((f,i)=><React.Fragment key={f.id}>{i>0&&<Layover a={trip.flights[i-1]} b={f}/>}<FlightCard f={f} i={i} onDel={()=>update(t=>({...t,flights:t.flights.filter(x=>x.id!==f.id)}))}/></React.Fragment>):<div className="empty glass"><p>Find a fare above, add a flight, or paste a confirmation email.</p></div>}
  </div>;
 }
-function GemsTab({trip,day,ai,web,update}){
+const EV_CATS=['Concerts','Festivals','Sports','Theatre & shows','Exhibitions','Markets','Nightlife','Food & drink'];
+const AUTOEV=new Set();
+function Events({trip,ai,web,update,goDay}){
+ const[cats,setCats]=useState(()=>trip.events.at?[]:['Concerts','Festivals','Sports','Theatre & shows','Exhibitions']);const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');const[added,setAdded]=useState({});const[filter,setFilter]=useState('All');
+ const E=trip.events;const pick=cats.length?cats:['Concerts','Festivals','Sports','Theatre & shows','Exhibitions'];
+ const run=async()=>{if(!ai){setErr('Finding events needs Claude, and it isn\u2019t available in this view.');return}setBusy(true);setErr('');
+  const list=trip.itinerary.map((d,k)=>`${addDays(trip.depart,k)}: ${trip.stops[d.stop].name} (${trip.region})`).join('\n');
+  try{const r=await askJSON(ai,`You are the events finder in Travel OS. Today is ${ymd(new Date())}. Find real events happening where the traveller is on each date:
+${list}
+Categories wanted: ${pick.join(', ')}. ${web?'Use web search (venue calendars, ticketing sites, tourism boards, team fixtures) to confirm each date and venue, and give the page you used as "url".':'You cannot browse, so include only recurring events you are sure fall on these exact dates (annual festivals, holidays, regular weekly markets), and say so in "note".'} Never invent events or guess dates. Up to 15 events, the best first.${PREFS_TXT()}
+Return JSON only: {"checked":"what you searched and when","events":[{"date":"YYYY-MM-DD","name":"","category":"one of: ${EV_CATS.join(', ')}","venue":"","city":"","time":"HH:MM start or empty","price":"e.g. $40–120, Free, or empty","url":"https link or empty","note":"one short sentence on why it's worth it"}]}`,{ms:150000,web});
+   const items=(r&&r.events||[]).filter(e=>e&&e.name&&parseD(e.date));
+   update(t=>({...t,events:{at:Date.now(),web,checked:String(r&&r.checked||''),items}}),true);if(!items.length)setErr('No events found for these dates and places.')}catch(x){setErr(aiErr(x))}setBusy(false)};
+ useEffect(()=>{if(ai&&!trip.events.at&&!AUTOEV.has(trip.id)){AUTOEV.add(trip.id);run()}},[ai,trip.id]);
+ const dayOf=e=>daysBetween(trip.depart,e.date)-1;
+ const add=e=>{const k=dayOf(e);if(k<0||k>=trip.days)return;const bl=trip.itinerary[k].blocks;const dur=/concert|show|theatre|sport|match|game/i.test(e.cat+e.name)?150:120;let st;
+  if(e.time)st=mins(e.time);else{const sl=slot(bl,dur,[19*60,15*60,11*60]);if(!sl){setErr(`No free ${dur/60}-hour slot on Day ${k+1}.`);return}st=sl[0]}
+  const clash=bl.some(b=>st<mins(b[1])&&mins(b[0])<st+dur);
+  update(t=>{t.itinerary[k].blocks.push([toHM(st),toHM(Math.min(24*60-1,st+dur)),'explore',`${e.name}${e.venue?' at '+e.venue:''}`]);return t});
+  setAdded(a=>({...a,[e.name+e.date]:`Day ${k+1}, ${toHM(st)}${clash?' (overlaps a plan)':''}`}))};
+ const items=E.items.filter(e=>dayOf(e)>=0&&dayOf(e)<trip.days&&(filter==='All'||e.cat===filter));
+ const catsIn=['All',...new Set(E.items.map(e=>e.cat).filter(Boolean))];
+ const byDay={};items.forEach(e=>{const k=dayOf(e);(byDay[k]=byDay[k]||[]).push(e)});
+ const tog=c=>setCats(x=>x.includes(c)?x.filter(y=>y!==c):[...x,c]);
+ return <section className="events glass st" style={{'--i':1}}>
+  <div className="sech"><div><h2>Events & concerts</h2><div className="note">{web?'Searched live for your dates and places.':'Live search isn\u2019t available here, so only well-known recurring events are listed.'}</div></div><button className="btn sm gold" onClick={run} disabled={busy}>{busy?`Searching ${secs}s`:E.at?'Search again':'Find events'}</button></div>
+  <div className="evcats" role="group" aria-label="Event types">{EV_CATS.map(c=><button key={c} className={'tchip'+(pick.includes(c)?' on':'')} aria-pressed={pick.includes(c)} onClick={()=>tog(c)}>{c}</button>)}</div>
+  {busy&&<Busy secs={secs} limit={150} text={`Looking for ${pick.slice(0,3).join(', ').toLowerCase()}${pick.length>3?' and more':''} on your dates`}/>}
+  {err&&<div className="note err" role="alert">{err}</div>}
+  {E.at>0&&E.items.length>0&&<>
+   <div className="evf">{catsIn.length>2&&catsIn.map(c=><button key={c} className={filter===c?'on':''} onClick={()=>setFilter(c)} aria-pressed={filter===c}>{c}</button>)}<span className="note" style={{marginLeft:'auto'}}>{E.items.length} found · {new Date(E.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>
+   {Object.keys(byDay).sort((a,b)=>a-b).map(k=><div key={k} className="evday"><button className="evdh" onClick={()=>goDay&&goDay(+k)}>Day {+k+1} · {parseD(addDays(trip.depart,+k)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · {trip.stops[trip.itinerary[k].stop].name}</button>
+    {byDay[k].map((e,i)=><div key={i} className="evi"><div style={{flex:1,minWidth:0}}><span className="evk">{e.cat}</span><b>{e.name}</b><span className="note">{[e.venue,e.city,e.time,e.price].filter(Boolean).join(' · ')}</span>{e.note&&<span className="why">{e.note}</span>}</div>
+     <div className="fa">{added[e.name+e.date]?<span className="chip e">Added {added[e.name+e.date]}</span>:<button className="btn sm" onClick={()=>add(e)}>Add to Day {+k+1}</button>}{E.web&&e.url?<a className="lnk" href={e.url} target="_blank" rel="noopener">{/ticket/i.test(e.url)?'Tickets':'Details'} {I.ext}</a>:<a className="lnk" href={gSearch(`${e.name} ${e.venue} ${e.date} tickets`)} target="_blank" rel="noopener">Find tickets {I.ext}</a>}</div></div>)}</div>)}
+   {!items.length&&<p className="note">Nothing in this category.</p>}
+   <p className="note">Check dates and tickets on the event’s own page before you book.{E.checked?' Searched: '+E.checked:''}</p>
+  </>}
+ </section>;
+}
+function GemsTab({trip,day,ai,web,update,goDay}){
  const T={view:'The view',food:'At the table',hidden:'Off the map'};
- return <div><Lens trip={trip} day={day} ai={ai} web={web} update={update}/>
+ return <div><Events trip={trip} ai={ai} web={web} update={update} goDay={goDay}/><Lens trip={trip} day={day} ai={ai} web={web} update={update}/>
   {trip.gems.length>0&&<><div className="sech" style={{marginTop:18}}><h2>Saved gems</h2></div><div className="gemg">{trip.gems.map((x,i)=><article key={x.name+i} className="gem glass"><button className="del" onClick={()=>update(t=>({...t,gems:t.gems.filter((_,j)=>j!==i)}))} aria-label={'Remove '+x.name}>{I.x}</button><div className="ty">{T[x.type]} · {trip.stops[x.stop].name}</div><h3>{x.name}</h3><p>{x.note}</p></article>)}</div></>}
  </div>;
 }
@@ -1236,7 +1378,7 @@ function Agent({ai,trip,update,open,setOpen,undo,canUndo,ask,clearAsk,onHealth})
   <form className="agf" onSubmit={e=>{e.preventDefault();run()}}><input id="agent-q" value={q} onChange={e=>setQ(e.target.value)} onFocus={()=>setOpen(true)} placeholder={trip?'Ask agent to modify route, swap hotels, adjust budget…':'Load a trip to use the agent'} disabled={!trip} aria-label="Message the travel agent"/><button className="go" disabled={!trip||busy||!q.trim()} aria-label="Send">{I.send}</button></form>
  </div>;
 }
-const TABS=[['itin','Itinerary'],['stay','Where to Stay'],['gems','Local Gems'],['transit','Flights & Layovers'],['visa','Budget & Visa']];
+const TABS=[['itin','Itinerary'],['stay','Where to Stay'],['gems','Gems & Events'],['transit','Transport'],['visa','Budget & Visa']];
 
 /* ============ app ============ */
 const PRESETS_N=PRESETS.map(p=>{const n=normalize(p);n.visa.for='united states|';return n});
@@ -1251,7 +1393,7 @@ function App({boot}){
  TRAV=trav;PREFS=trav.prefs||'';
  const[healthOpen,setHealthOpen]=useState(false);const[agentAsk,setAgentAsk]=useState(null);
  const[runs,setRunsS]=useState(()=>store.get('evals',[]));const setRuns=f=>setRunsS(R=>{const n=typeof f==='function'?f(R):f;store.set('evals',n);return n});
- const loadLib=()=>{const saved=store.get('library',null);const L=PRESETS_N.slice();if(Array.isArray(saved))saved.forEach(x=>{try{const n=normalize(x);const i=L.findIndex(y=>y.id===n.id);if(i>=0)L[i]=n;else L.push(n)}catch(e){}});return L};
+ const loadLib=()=>{const saved=store.get('library',null);const gone=store.get('deleted',[]);const L=PRESETS_N.filter(p=>!gone.includes(p.id));if(Array.isArray(saved))saved.forEach(x=>{try{const n=normalize(x);if(gone.includes(n.id))return;const i=L.findIndex(y=>y.id===n.id);if(i>=0)L[i]=n;else L.push(n)}catch(e){}});return L};
  const[library,setLibrary]=useState(()=>safe(()=>boot.library&&boot.library.length&&boot.library[0].chat?boot.library.map(normalize):loadLib(),PRESETS_N));
  const[trip,setTrip]=useState(()=>safe(()=>boot.trip&&boot.trip.chat?normalize(boot.trip):null,null));
  const[view,setView]=useState(()=>boot.view||(boot.trip?'trip':'discover'));const[tab,setTab]=useState(boot.tab2||'itin');const[day,setDay]=useState(boot.day||0);
@@ -1281,9 +1423,17 @@ function App({boot}){
  const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);setView('trip');setTab('itin');const si=trip.itinerary[k].stop,s=trip.stops[si];const g=globe.current;if(g){g.flyTo(s.lat,s.lon,false,Math.max(.2,g.fitAlt*.85));g.setActive(si+1)}},[trip]);
  const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setView('trip');setTab('itin');say(`${t.title} is loaded. Flying there now.`)};
  const clear=()=>{setTrip(null);setView('discover')};
+ const tripDoc=id=>'data/users/'+dbr.current.uid+'/trip_'+id.replace(/[^\w-]/g,'_');
+ const delTrip=id=>{const t=libRef.current.find(x=>x.id===id);const D=[...new Set([...store.get('deleted',[]),id])];store.set('deleted',D);
+  setLibrary(L=>L.filter(x=>x.id!==id));delete hist.current[id];if(trip&&trip.id===id)clear();
+  const R=dbr.current;if(R.db&&R.loaded){R.saved[id]='deleted';R.db.doc(tripDoc(id)).set({kind:'deleted',id,updatedAt:Date.now()}).catch(()=>setSync('error'))}
+  say(`Deleted ${t?t.title:'the trip'}.`)};
+ const restore=()=>{const D=store.get('deleted',[]);const back=PRESETS_N.filter(p=>D.includes(p.id));store.set('deleted',D.filter(x=>!x.startsWith('p-')));
+  setLibrary(L=>[...back.filter(p=>!L.some(x=>x.id===p.id)),...L]);const R=dbr.current;if(R.db&&R.loaded)back.forEach(p=>{delete R.saved[p.id];R.db.doc(tripDoc(p.id)).set({kind:'restored',id:p.id,updatedAt:Date.now()}).catch(()=>{})});
+  say(`Restored ${back.length} sample trip${back.length===1?'':'s'}.`)};
  const creator=useCreator({ai,home,launch,say});
  useEffect(()=>{if(trip)setLibrary(L=>L.some(x=>x.id===trip.id)?L.map(x=>x.id===trip.id?trip:x):L)},[trip]);
- useEffect(()=>{const id=setTimeout(()=>store.set('library',library.filter(t=>!t.id.startsWith('p-')||t.chat.length||Object.keys(t.lens).length||t.flights.length)),800);return()=>clearTimeout(id)},[library]);
+ useEffect(()=>{const id=setTimeout(()=>store.set('library',library.filter(t=>!t.id.startsWith('p-')||t.updatedAt||t.chat.length||Object.keys(t.lens).length||t.flights.length)),800);return()=>clearTimeout(id)},[library]);
  const hist=useRef({});const[,setHistN]=useState(0);
  const update=(fn,quiet)=>setTrip(prev=>{if(!prev)return prev;try{const nt=normalize(fn(JSON.parse(JSON.stringify(prev))));nt.updatedAt=Date.now();if(!quiet){const h=hist.current[prev.id]||(hist.current[prev.id]=[]);h.push(prev);if(h.length>30)h.shift();setTimeout(()=>setHistN(n=>n+1),0)}return nt}catch(e){setTimeout(()=>say(e.message,false),0);return prev}});
  const canUndo=!!(trip&&hist.current[trip.id]&&hist.current[trip.id].length);
@@ -1292,8 +1442,9 @@ function App({boot}){
  const[sync,setSync]=useState('local');const dbr=useRef({db:null,uid:null,loaded:false,saved:{},busy:false,settings:''});
  useEffect(()=>{const c=window.claude;if(!c||!c.use)return;let dead=false;(async()=>{try{const db=await c.use('db');const u=await c.use('user');if(!db||!u||dead)return;const uid=await u.id();if(!uid)return;dbr.current.db=db;dbr.current.uid=uid;setSync('loading');
    const snap=await Promise.race([db.collection('data/users/'+uid).get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
-   const got=[];let st=null;(snap.docs||[]).forEach(d=>{const v=d.data()||{};if(v.kind==='evals'&&v.json){try{const er=JSON.parse(v.json);if(Array.isArray(er)){dbr.current.evals=v.json;setRunsS(R=>{const M=[...R];er.forEach(x=>{if(!M.some(y=>y.id===x.id))M.push(x)});M.sort((a,b)=>b.at-a.at);store.set('evals',M.slice(0,20));return M.slice(0,20)})}}catch(e){}}else if(v.kind==='settings')st=v;else if(v.kind==='trip'&&v.json){try{const t=normalize(JSON.parse(v.json));t.updatedAt=num(v.updatedAt,0);got.push(t);dbr.current.saved[t.id]=v.json}catch(e){}}});
-   if(got.length)setLibrary(L=>{const M=L.slice();got.forEach(t=>{const i=M.findIndex(x=>x.id===t.id);if(i<0)M.push(t);else if(num(t.updatedAt)>=num(M[i].updatedAt))M[i]=t});return M});
+   const got=[];let st=null;const gone=[];(snap.docs||[]).forEach(d=>{const v=d.data()||{};if(v.kind==='evals'&&v.json){try{const er=JSON.parse(v.json);if(Array.isArray(er)){dbr.current.evals=v.json;setRunsS(R=>{const M=[...R];er.forEach(x=>{if(!M.some(y=>y.id===x.id))M.push(x)});M.sort((a,b)=>b.at-a.at);store.set('evals',M.slice(0,20));return M.slice(0,20)})}}catch(e){}}else if(v.kind==='deleted'&&v.id){gone.push(String(v.id));dbr.current.saved[v.id]='deleted'}else if(v.kind==='settings')st=v;else if(v.kind==='trip'&&v.json){try{const t=normalize(JSON.parse(v.json));t.updatedAt=num(v.updatedAt,0);got.push(t);dbr.current.saved[t.id]=v.json}catch(e){}}});
+   if(gone.length){const D=[...new Set([...store.get('deleted',[]),...gone])];store.set('deleted',D);setLibrary(L=>L.filter(x=>!D.includes(x.id)));setTrip(t=>t&&D.includes(t.id)?null:t)}
+   if(got.length)setLibrary(L=>{const M=L.slice();const D=store.get('deleted',[]);got.forEach(t=>{if(D.includes(t.id))return;const i=M.findIndex(x=>x.id===t.id);if(i<0)M.push(t);else if(num(t.updatedAt)>=num(M[i].updatedAt))M[i]=t});return M});
    if(st){if(st.home&&isFinite(+st.home.lat)){setHomeS(st.home);store.set('home',st.home)}if(st.trav&&st.trav.passport){setTravS(st.trav);store.set('trav',st.trav)}if(st.cur){setCurCodeS(st.cur);store.set('cur',st.cur)}if(st.units){setUnitsS(st.units);store.set('units',st.units)}if(st.onboarded){store.set('onboarded',true);setObOpen(false)}dbr.current.settings=JSON.stringify([st.home,st.trav,st.cur,st.units,!!st.onboarded])}
    dbr.current.loaded=true;setSync('synced')}catch(e){setSync(dbr.current.db?'error':'local')}})();return()=>{dead=true}},[]);
  const pushSync=async(force)=>{const R=dbr.current;if(!R.loaded||!R.db||R.busy)return false;R.busy=true;let wrote=false;try{
@@ -1329,17 +1480,17 @@ function App({boot}){
  const B=trip?spend(trip):null;const end=trip?parseD(addDays(trip.depart,trip.days-1)):null;const fmtD=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
  let panel;
  if(view==='quality')panel=<div className="rscroll"><Quality ai={ai} runs={runs} setRuns={setRuns} say={say}/></div>;
- else if(view==='compare')panel=<div className="rscroll"><Compare library={library} launch={launch} home={home}/></div>;
- else if(view==='discover'||!trip)panel=<div className="rscroll"><Discover ai={ai} trip={trip} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces} library={library} launch={launch}/></div>;
+ else if(view==='compare')panel=<div className="rscroll"><Compare library={library} launch={launch} home={home} delTrip={delTrip}/></div>;
+ else if(view==='discover'||!trip)panel=<div className="rscroll"><Discover ai={ai} trip={trip} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces} library={library} launch={launch} delTrip={delTrip}/></div>;
  else panel=<div className="rscroll" key={trip.id}>
-  <div className="thead st" style={{'--i':0}}><h1>{trip.title}</h1><p>{trip.days}-Day Curated Route · {fmtD(parseD(trip.depart))}–{fmtD(end)}, {end.getFullYear()} · Est: {fmtMoney(sum(B))}</p><BookStat trip={trip} setTab={setTab}/></div>
+  <div className="thead st" style={{'--i':0}}><h1>{trip.title}</h1><p>{trip.days}-Day Curated Route · {fmtD(parseD(trip.depart))}–{fmtD(end)}, {end.getFullYear()} · {trip.tripType==='oneway'?'One way':'Round trip'} · Est: {fmtMoney(sum(B))}</p><BookStat trip={trip} setTab={setTab}/></div>
   <nav className="tabs2 st" style={{'--i':1}} role="tablist">{TABS.map(([k,n])=><button key={k} role="tab" aria-selected={tab===k} className={tab===k?'on':''} onClick={()=>setTab(k)}>{n}</button>)}</nav>
-  <div className="tabc" key={tab}>{tab==='itin'?<ItinTab trip={trip} day={day} goDay={goDay} update={update} ai={ai} web={web}/>:tab==='stay'?<StaysTab trip={trip} update={update} ai={ai} web={web}/>:tab==='gems'?<GemsTab trip={trip} day={day} ai={ai} web={web} update={update}/>:tab==='transit'?<TransitTab trip={trip} update={update} ai={ai} web={web}/>:<BudgetVisa setTrav={setTrav} trip={trip} rates={rates} refreshRates={refreshRates} ratesBusy={ratesBusy} ai={ai} checkVisa={checkVisa} visaBusy={visaBusy}/>}</div>
+  <div className="tabc" key={tab}>{tab==='itin'?<ItinTab trip={trip} day={day} goDay={goDay} update={update} ai={ai} web={web}/>:tab==='stay'?<StaysTab trip={trip} update={update} ai={ai} web={web}/>:tab==='gems'?<GemsTab trip={trip} day={day} ai={ai} web={web} update={update} goDay={goDay}/>:tab==='transit'?<TransitTab trip={trip} update={update} ai={ai} web={web}/>:<BudgetVisa setTrav={setTrav} update={update} trip={trip} rates={rates} refreshRates={refreshRates} ratesBusy={ratesBusy} ai={ai} checkVisa={checkVisa} visaBusy={visaBusy}/>}</div>
  </div>;
  return <>
   <div className="aura"/>
   <div className="app2">
-   <Toolbar trip={trip} newTrip={newTrip} save={save} say={say} undo={undo} canUndo={canUndo} sync={sync} openSettings={()=>{setObFirst(false);setObOpen(true)}} openKeys={()=>setKeysOpen(true)} compare={openCompare} quality={openQuality} view={view} install={install} home={home} setHome={setHome} ai={ai} trav={trav} setTrav={setTrav} library={library} launch={launch} creator={creator} clear={clear} cur={{code:effCur,setCode:setCurCode,opts:curOpts}}/>
+   <Toolbar trip={trip} newTrip={newTrip} save={save} say={say} undo={undo} canUndo={canUndo} sync={sync} openSettings={()=>{setObFirst(false);setObOpen(true)}} openKeys={()=>setKeysOpen(true)} compare={openCompare} quality={openQuality} view={view} install={install} home={home} setHome={setHome} ai={ai} trav={trav} setTrav={setTrav} library={library} launch={launch} creator={creator} clear={clear} delTrip={delTrip} restore={PRESETS_N.some(p=>!library.some(t=>t.id===p.id))?restore:null} cur={{code:effCur,setCode:setCurCode,opts:curOpts}}/>
    <div className="split">
     <GlobePane canvas={canvas} labels={labels} trip={view==='trip'?trip:null} day={day} goDay={goDay} globe={globe} explore={explore} places={places} home={home}/>
     <section className={'right'+(agentOpen?' agopen':'')}>
