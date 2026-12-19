@@ -518,7 +518,7 @@ select.inp{appearance:none;background:rgba(0,0,0,.25)}
 @media(max-width:720px){.lrow{grid-template-columns:1fr}.lrow.foot{grid-template-columns:1fr}}
 .skel{min-height:180px;background:linear-gradient(100deg,rgba(255,255,255,.02) 30%,rgba(255,255,255,.07) 50%,rgba(255,255,255,.02) 70%) 0 0/200% 100%,rgba(13,16,23,.68);animation:shim 1.4s linear infinite}
 @keyframes shim{to{background-position:-200% 0,0 0}}
-.seg.vt{margin-bottom:10px}.seg.vt button{min-width:130px}
+.seg.vt{margin-bottom:10px;display:inline-grid;grid-template-columns:1fr 1fr;justify-self:start;width:280px;max-width:100%}.seg.vt button{min-width:0}
 .daymap{display:grid;gap:12px;animation:rise .6s var(--ease) both}
 .mapbox{overflow:hidden;border-radius:18px;padding:0;background:radial-gradient(120% 100% at 50% 0%,rgba(30,34,46,.9),rgba(10,12,18,.92));min-height:320px}
 .mapbox svg{display:block}
@@ -680,6 +680,23 @@ body{background:#07090D}
 .left.close #gl{filter:contrast(1.06) saturate(1.08)}
 #gl{transition:filter 1.2s var(--ease)}
 @media (prefers-reduced-motion:reduce){.tiltfx{display:none}}
+</style>
+<style>
+/* autocomplete */
+.sugw{position:relative;display:block;width:100%}
+.cf .sugw input{width:100%;background:none;border:0;font-family:var(--serif);font-size:22px;font-weight:600;min-height:34px;padding:0;color:inherit}
+.cf .sugw input:focus{outline:none}
+.ntq .sugw{flex:1}.ntq .sugw input{width:100%;background:none;border:0;font-family:var(--serif);font-size:19px;min-height:48px;color:inherit}.ntq .sugw input:focus{outline:none}.ntq .sugw input::placeholder{color:var(--dim);font-style:italic}
+.ntf.compact .ntq .sugw input{font-size:17px;min-height:42px}
+.sugm{position:absolute;left:-6px;right:-6px;top:calc(100% + 8px);z-index:60;list-style:none;margin:0;padding:6px;border-radius:14px;background:rgba(17,20,28,.98);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 60px -10px rgba(0,0,0,.85);max-height:320px;overflow:auto;animation:sugin .22s var(--ease) both;min-width:240px}
+@keyframes sugin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.sugm li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:9px;cursor:pointer;min-height:40px}
+.sugm li b{font-family:var(--serif);font-size:17px;font-weight:600;color:#F0EAE0}
+.sugm li span{font-size:11px;color:var(--mute);white-space:nowrap}
+.sugm li.on{background:rgba(229,169,109,.12)}.sugm li.on b{color:var(--gold)}
+.sugm .sugh{font-size:10.5px;color:var(--dim);min-height:0;padding:4px 12px;cursor:default}
+.console{overflow:visible}.crow.r1{position:relative;z-index:7}
+.cf{position:relative}
 </style>
 <style>
 /* copilot */
@@ -1092,6 +1109,27 @@ function Kick({children}){return <div className="kick"><i/>{children}</div>}
 function Src({url,label='Source'}){const u=safeUrl(url);return u?<a className="lnk" href={u} target="_blank" rel="noopener">{label} {I.ext}</a>:null}
 function Busy({secs,limit,text}){return <div className="busy glass"><span className="orb"/><div><div className="bt">{text}</div><div className="note">{secs}s · stops waiting after {limit}s</div></div></div>}
 
+/* ============ custom autocomplete (native datalists don't show in the desktop app) ============ */
+const REGIONS=['Southeast Asia','Europe','Western Europe','Scandinavia','Mediterranean','Caribbean','Central America','South America','Patagonia','East Africa','Southern Africa','Middle East','Balkans','Japan','Hawaii','Pacific Northwest','New England','Alps','Amalfi Coast','Greek Islands','Bali','Iceland','Morocco','Rajasthan','Kerala','Tuscany','Provence','Scottish Highlands'];
+const POP=['London','Paris','Tokyo','Lisbon','New York','Rome','Bali','Barcelona','Cancun','Dubai','Reykjavik','Cape Town'];
+const STATUSES=['US H-1B visa','US F-1 visa','US green card','US B1/B2 visa','US L-1 visa','Valid Schengen visa','UK residence permit','UK BRP','Canada PR','UAE residence visa','Singapore EP'];
+let SUGS=null;
+function sugOpts(kind){if(!SUGS){const city=CITIES.map(c=>({v:c.name,s:`${COUNTRY[c.cc]||c.cc} · ${c.code}`}));const ctry=[...new Set(Object.values(COUNTRY))].map(v=>({v,s:'Country'}));
+ SUGS={city,place:[...city,...ctry,...REGIONS.map(v=>({v,s:'Region'}))],country:PASSPORTS.map(v=>({v,s:'Passport'})),status:STATUSES.map(v=>({v,s:'Visa or residence'})),pop:POP.map(n=>city.find(c=>c.v===n)).filter(Boolean)}}return SUGS[kind]||SUGS.city}
+function Suggest({id,value,onChange,placeholder,kind='city',multi=false,className,disabled,tabIndex,ariaLabel,autoFocus}){
+ const[open,setOpen]=useState(false);const[hi,setHi]=useState(0);const wrap=useRef();
+ const parts=multi?String(value).split(/(\s*(?:→|->|\+)\s*)/):[String(value)];const last=parts[parts.length-1]||'';const q=fold(last);
+ const all=sugOpts(kind);
+ const list=q?[...all.filter(o=>fold(o.v).startsWith(q)),...all.filter(o=>!fold(o.v).startsWith(q)&&(fold(o.v).includes(q)||fold(o.s).includes(q)))].slice(0,8):(kind==='city'||kind==='place'?sugOpts('pop'):all).slice(0,8);
+ const show=open&&list.length>0&&!(list.length===1&&fold(list[0].v)===q);
+ useEffect(()=>{setHi(0)},[q]);
+ const pick=o=>{const p=parts.slice();p[p.length-1]=o.v;onChange(p.join(''));setOpen(false)};
+ const key=e=>{if(!show){if(e.key==='ArrowDown'){setOpen(true);e.preventDefault()}return}if(e.key==='ArrowDown'){setHi(h=>(h+1)%list.length);e.preventDefault()}else if(e.key==='ArrowUp'){setHi(h=>(h-1+list.length)%list.length);e.preventDefault()}else if(e.key==='Enter'&&list[hi]&&q&&fold(list[hi].v)!==q){pick(list[hi]);e.preventDefault()}else if(e.key==='Escape'||e.key==='Tab')setOpen(false)};
+ return <span className="sugw" ref={wrap}>
+  <input id={id} className={className} value={value} onChange={e=>{onChange(e.target.value);setOpen(true)}} onFocus={()=>setOpen(true)} onBlur={()=>setTimeout(()=>setOpen(false),120)} onKeyDown={key} placeholder={placeholder} disabled={disabled} tabIndex={tabIndex} aria-label={ariaLabel} autoComplete="off" role="combobox" aria-expanded={show} aria-controls={id+'-list'} aria-autocomplete="list" autoFocus={autoFocus}/>
+  {show&&<ul className="sugm" id={id+'-list'} role="listbox">{!q&&<li className="sugh">Popular</li>}{list.map((o,i)=><li key={o.v+i} role="option" aria-selected={i===hi} className={i===hi?'on':''} onMouseDown={e=>{e.preventDefault();pick(o)}} onMouseEnter={()=>setHi(i)}><b>{o.v}</b><span>{o.s}</span></li>)}</ul>}
+ </span>;
+}
 /* ============ trip creation (shared by hero, switcher, anywhere) ============ */
 function useCreator({ai,home,launch,say}){
  const[busy,setBusy]=useState(false);const secs=useTicker(busy);
@@ -1111,7 +1149,7 @@ function NewTripForm({creator,compact,onDone,home}){
  const[dest,setDest]=useState('');const[start,setStart]=useState(def);const[days,setDays]=useState(6);const[people,setPeople]=useState('Couple');const[err,setErr]=useState('');
  const go=async e=>{e.preventDefault();setErr('');try{await creator.create({dest,start,days,people});setDest('');onDone&&onDone()}catch(x){setErr(x.message)}};
  return <form className={'ntf'+(compact?' compact':'')} onSubmit={go}>
-  <div className="ntq">{I.search}<input id={compact?'sw-dest':'hero-dest'} value={dest} onChange={e=>setDest(e.target.value)} list="cities" placeholder="Anywhere: “Lisbon”, “Tokyo → Kyoto → Seoul”" aria-label="Destination" disabled={creator.busy}/></div>
+  <div className="ntq">{I.search}<Suggest id={compact?'sw-dest':'hero-dest'} kind="place" multi value={dest} onChange={setDest} placeholder="Anywhere: “Lisbon”, “Tokyo → Kyoto → Seoul”" ariaLabel="Destination" disabled={creator.busy}/></div>
   <div className="ntr"><label className="fld"><span>Start</span><input id={compact?'sw-start':'hero-start'} className="inp" type="date" value={start} onChange={e=>setStart(e.target.value)} disabled={creator.busy}/></label>
    <label className="fld"><span>Days</span><input id={compact?'sw-days':'hero-days'} className="inp" type="number" min="2" max="21" value={days} onChange={e=>setDays(e.target.value)} disabled={creator.busy}/></label>
    <label className="fld"><span>Who</span><select id={compact?'sw-who':'hero-who'} className="inp" value={people} onChange={e=>setPeople(e.target.value)} disabled={creator.busy}>{['Solo','Couple','Family','Friends'].map(p=><option key={p}>{p}</option>)}</select></label>
@@ -1129,7 +1167,7 @@ function HomeChip({home,setHome,ai}){
  return <div className={'sw home'+(open?' open':'')} ref={ref}>
   <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} title="Home airport">{I.home}<span>{home.code||home.name}</span>{I.chev}</button>
   <form className="swm" onSubmit={save} style={{width:300}}><div className="lab" style={{padding:'2px 4px 8px'}}>Home airport · every trip and fare search starts here</div>
-   <input id="home-city" className="inp" value={q} onChange={e=>setQ(e.target.value)} placeholder={`${home.name} (${home.code})`} list="cities" disabled={busy} tabIndex={open?0:-1}/>
+   <Suggest id="home-city" className="inp" kind="city" value={q} onChange={setQ} placeholder={`${home.name} (${home.code})`} disabled={busy} tabIndex={open?0:-1} ariaLabel="Home city"/>
    <button className="btn gold" style={{width:'100%',marginTop:8}} disabled={busy||!q.trim()} tabIndex={open?0:-1}>{busy?'Looking it up…':'Set home'}</button>
    {err&&<div className="note err" style={{marginTop:6}}>{err}</div>}</form>
  </div>;
@@ -1194,9 +1232,9 @@ Return JSON only: {"places":[{"name":"place, or places joined with +","country":
   <div className="st dhead" style={{'--i':0}}><h1 className="hh">{has?(to.trim()?`Around ${to.trim()}`:'Places worth going'):'Where to next?'}</h1>{!has&&<p className="lede">Tell Travel OS where you’re leaving from and roughly when. Add a destination if you have one. Everything else appears once you search.</p>}</div>
   <form className="console glass st" style={{'--i':1}} onSubmit={run}>
    <div className="crow r1">
-    <label className="cf"><span>From</span><input id="d-from" value={from} onChange={e=>setFrom(e.target.value)} list="cities" placeholder={`${home.name} (${home.code})`}/></label>
+    <label className="cf"><span>From</span><Suggest id="d-from" kind="city" value={from} onChange={setFrom} placeholder={`${home.name} (${home.code})`} ariaLabel="From"/></label>
     <span className="cswap" aria-hidden="true">{I.plane}</span>
-    <label className="cf"><span>To</span><input id="d-to" value={to} onChange={e=>setTo(e.target.value)} list="cities" placeholder="Anywhere"/></label>
+    <label className="cf"><span>To</span><Suggest id="d-to" kind="place" value={to} onChange={setTo} placeholder="Anywhere" ariaLabel="To"/></label>
    </div>
    <div className="crow r2">
     <Pill label="When" value={date?'Exact date':month} options={MONTHS} onChange={v=>{setMonth(v);setDate('')}}/>
@@ -1232,8 +1270,8 @@ function Traveller({trav,setTrav}){
   <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} title="Passport and visa">{I.passport}<span>{shortPass(trav.passport)}{trav.status?' · '+trav.status.slice(0,14):''}</span>{I.chev}</button>
   <form className="swm" onSubmit={save} style={{width:330}}>
    <div className="lab" style={{padding:'2px 4px 8px'}}>Your travel documents. Visa rules and suggestions use these. Kept in this browser only.</div>
-   <label className="fld"><span>Passport</span><input id="tr-pass" className="inp" list="countries" value={p} onChange={e=>setP(e.target.value)} placeholder="e.g. India" tabIndex={open?0:-1}/></label>
-   <label className="fld" style={{marginTop:8}}><span>Visa or residence you hold (optional)</span><input id="tr-status" className="inp" list="statuses" value={s} onChange={e=>setS(e.target.value)} placeholder="e.g. US H-1B, US green card, Schengen visa" tabIndex={open?0:-1}/></label>
+   <label className="fld"><span>Passport</span><Suggest id="tr-pass" className="inp" kind="country" value={p} onChange={setP} placeholder="e.g. India" tabIndex={open?0:-1} ariaLabel="Passport country"/></label>
+   <label className="fld" style={{marginTop:8}}><span>Visa or residence you hold (optional)</span><Suggest id="tr-status" className="inp" kind="status" value={s} onChange={setS} placeholder="e.g. US H-1B, US green card, Schengen visa" tabIndex={open?0:-1} ariaLabel="Visa or residence"/></label>
    <datalist id="statuses">{['US H-1B visa','US F-1 visa','US green card','US B1/B2 visa','Valid Schengen visa','UK residence permit','Canada PR','UAE residence visa'].map(x=><option key={x} value={x}/>)}</datalist>
    <button className="btn gold" style={{width:'100%',marginTop:10}} tabIndex={open?0:-1}>Save</button>
    <p className="note" style={{margin:'8px 2px 0'}}>Trips you open re-check entry rules for these documents.</p>
@@ -1600,7 +1638,7 @@ function Toolbar({trip,newTrip,save,exportIt,install,home,setHome,ai,trav,setTra
 }
 
 function TripHud({trip,day,goDay}){
- const now=useNow();const[open,setOpen]=useState(true);const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);const ms=Math.max(0,d0-now);
+ const now=useNow();const[open,setOpen]=useState(()=>window.innerWidth>1400);const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);const ms=Math.max(0,d0-now);
  const w=trip.daily[day];
  return <div className="hud glass">
   <div className="hudt"><span className="live"/><span className="lab">Departs in</span><b><Roll v={Math.floor(ms/864e5)}/>d</b><span className="hm">{hms(ms%864e5)}</span></div>
