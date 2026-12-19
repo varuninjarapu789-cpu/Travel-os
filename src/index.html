@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Travel OS</title>
-<meta name="claude:search" content="Travel OS is a dark, desktop-style trip planner built around an interactive 3D globe with glowing flight arcs and beacon pins. You switch or create trips from the top bar, forge ideas with AI, track flights and hotel stays as boarding-pass cards, read a daily schedule with local gems, and check budget burn rate and visa rules. It resembles a travel cockpit or itinerary dashboard with an AI copilot command bar.">
+<meta name="claude:search" content="Travel OS is a dark, desktop-style travel planner built around an interactive 3D globe with glowing flight arcs and pins. You set a home airport, plan trips anywhere in the world, explore destinations by month and budget, search current fares and hotels, pick restaurants and sights with Local Lens, and check budget and visa rules. It resembles a travel cockpit or trip planning dashboard with an AI copilot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -391,6 +391,97 @@ select.inp{appearance:none;background:rgba(0,0,0,.25)}
 @media(max-width:720px){.os{grid-template-columns:1fr}.copi,.toast{margin-left:0}.tog{padding:6px 10px}.mark{display:none}}
 </style>
 <style>
+/* v3: world view, finders, local lens, polish */
+.stage.atlas select,.stage.atlas a,.stage.atlas textarea{pointer-events:auto}
+#gl.world{opacity:1}
+.sw.home .swb{gap:7px;padding:0 10px;color:#CFC9BE}.sw.home .swb svg:first-child{color:var(--gold)}
+.swm .ntf{padding:4px 4px 0}
+/* hero */
+.hero{position:absolute;inset:0;display:flex;align-items:center;padding:24px 28px 110px;pointer-events:none}
+.hero-c{pointer-events:auto;width:min(560px,100%);padding:26px 28px 24px;border-radius:24px}
+.hh{font-size:clamp(44px,5vw,68px);line-height:.98;margin:2px 0 10px;letter-spacing:-.02em;background:linear-gradient(180deg,#FFF4E6,#E8C9A3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-or{display:flex;align-items:center;gap:12px;margin:18px 0 10px;color:var(--dim);font-size:11.5px}
+.hero-or::before,.hero-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.chipsr{display:flex;flex-wrap:wrap;gap:8px}
+.tchip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:var(--serif);font-size:16px;font-weight:600;transition:.3s var(--ease)}
+.tchip:hover{border-color:rgba(229,169,109,.45);background:rgba(229,169,109,.08);transform:translateY(-1px)}
+.ntf{display:grid;gap:10px}
+.ntq{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-radius:14px;border:1px solid rgba(229,169,109,.3);background:rgba(0,0,0,.3);transition:box-shadow .3s,border-color .3s}
+.ntq:focus-within{border-color:rgba(229,169,109,.6);box-shadow:0 0 0 4px rgba(229,169,109,.1),0 0 40px -10px rgba(229,169,109,.5)}
+.ntq svg{color:var(--gold);flex:none}
+.ntq input{flex:1;background:none;border:0;font-family:var(--serif);font-size:19px;min-height:48px}.ntq input:focus{outline:none}.ntq input::placeholder{color:var(--dim);font-style:italic}
+.ntr{display:grid;grid-template-columns:minmax(0,1.4fr) 76px minmax(0,1fr) auto;gap:8px;align-items:end}
+.ntf.compact .ntq{min-height:46px}.ntf.compact .ntq input{font-size:17px;min-height:42px}
+.ntf.compact .ntr{grid-template-columns:minmax(0,1.3fr) 64px minmax(0,1fr)}.ntf.compact .ntr .btn{grid-column:1/-1}
+@media(max-width:520px){.ntr{grid-template-columns:1fr 1fr}.ntr .btn{grid-column:1/-1}}
+/* discover tabs + anywhere */
+.seg.tabs{margin-bottom:14px}.seg.tabs button{min-width:110px}
+.vin{flex:1 1 220px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-family:var(--serif);font-style:italic;font-size:16px}
+.vin:focus{outline:none;border-color:rgba(229,169,109,.5)}
+.forge{align-items:center}
+.anyg,.lensg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;perspective:1200px;margin-bottom:10px}
+.ap,.li{--rx:0deg;--ry:0deg;--mx:50%;--my:30%;position:relative;padding:16px 18px;border-radius:18px;display:flex;flex-direction:column;gap:8px;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s var(--ease),box-shadow .5s;overflow:hidden}
+.ap:hover,.li:hover{transition:transform .12s linear,box-shadow .5s;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 60px -30px #000,0 0 0 1px rgba(229,169,109,.2)}
+.ap::before,.li::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(360px circle at var(--mx) var(--my),rgba(255,236,210,.11),transparent 45%);opacity:0;transition:opacity .4s;pointer-events:none}
+.ap:hover::before,.li:hover::before{opacity:1}
+.aph{display:flex;align-items:center;gap:8px}
+.ap h3,.li h3{font-size:25px}
+.ap p,.li p{font-family:var(--serif);font-size:16px;line-height:1.42;color:#C9C3B8;margin:0;flex:1}
+.ap .btn{align-self:flex-start}
+.li .ty{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:15px;flex:1}
+.la{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
+/* busy */
+.busy{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;margin:10px 0}
+.busy .bt{font-family:var(--serif);font-size:18px}
+/* finders */
+.finder{padding:16px 18px;margin-bottom:16px;border-radius:18px}
+.finder h2{font-size:24px}
+.ffr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.finder:nth-child(1) .ffr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ffr .btn{grid-column:1/-1}
+.links{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px}
+.ffres{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;animation:rise .6s var(--ease) both}
+.sum{font-family:var(--serif);font-size:17px;line-height:1.4;margin:0 0 10px;color:#E9E1D3}
+.fgridc{display:flex;gap:6px;align-items:flex-end;height:130px;margin-bottom:12px}
+.gbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;border-radius:8px;padding:2px 0;transition:background .2s}
+.gbar:hover{background:rgba(255,255,255,.04)}
+.gbar i{display:block;width:70%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,rgba(229,169,109,.55),rgba(229,169,109,.15));animation:growy .9s var(--ease) both}
+@keyframes growy{from{transform:scaleY(0);transform-origin:bottom}}
+.gbar.best i{background:linear-gradient(180deg,#6EE7B7,rgba(52,211,153,.3));box-shadow:0 0 16px rgba(52,211,153,.5)}
+.gbar.cur{outline:1px solid rgba(229,169,109,.4)}
+.gv{font-size:10.5px;color:#CFC9BE}.gbar.best .gv{color:var(--em)}
+.gd{font-size:10px;color:var(--dim)}
+.fo{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fo b{font-family:var(--serif);font-size:18px;font-weight:600;display:block;line-height:1.15}
+.fo .note{display:block}
+.fo .why{display:block;font-family:var(--serif);font-size:15px;color:#C9C3B8;margin-top:2px}
+.fo.top .fp b{color:var(--em)}
+.fp{text-align:right}.fp b{font-family:var(--mono);font-size:18px;font-weight:500}
+.fa{display:flex;gap:8px;align-items:center}
+@media(max-width:560px){.fo{align-items:flex-start}.fp{text-align:left}}
+/* lens */
+.lensbar{display:grid;gap:10px;padding:12px;border-radius:18px;margin-bottom:12px}
+.segw{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.lchip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-family:var(--serif);font-size:16px;font-weight:600;transition:.25s var(--ease);white-space:nowrap}
+.lchip.lc2{font-family:var(--mono);font-size:12.5px;font-weight:400}
+.lchip:hover{border-color:rgba(255,255,255,.18)}
+.lchip.on{border-color:rgba(229,169,109,.55);background:rgba(229,169,109,.12);color:#F6D7B5}
+.lensact{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.fld.inline{display:flex;align-items:center;gap:8px}.fld.inline .inp{min-width:240px}
+/* itinerary block delete */
+.bdel{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:rgba(255,255,255,.5);opacity:0;transition:opacity .2s,background .2s}
+.blk:hover .bdel,.bdel:focus-visible{opacity:1}.bdel:hover{background:rgba(0,0,0,.35);color:#fff}
+.stats{gap:12px}.stats b{font-size:22px}
+/* polish */
+.glass{border-radius:18px}
+.h{letter-spacing:-.015em}
+.mark{font-size:20px}
+.bar{gap:10px}
+.dk svg{width:21px;height:21px}
+@media(max-width:900px){.sw.home{display:none}}
+@media(max-width:720px){.hero{padding:16px 12px 140px;align-items:flex-start}.hero-c{padding:20px}}
+</style>
+<style>
 /* copilot */
 .copi{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(700px,calc(100% - 120px));z-index:7;margin-left:39px}
 .copi form{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;transition:box-shadow .4s}
@@ -472,16 +563,16 @@ class Globe{
  }
  bind(){
   const c=this.canvas;let down=false,px=0,py=0,lt=0;
-  c.addEventListener('pointerdown',e=>{if(this.mode!=='atlas')return;down=true;px=e.clientX;py=e.clientY;lt=performance.now();this.vel.x=this.vel.y=0;c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
+  c.addEventListener('pointerdown',e=>{if(this.mode==='bg')return;down=true;px=e.clientX;py=e.clientY;lt=performance.now();this.vel.x=this.vel.y=0;c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
   c.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;const now=performance.now(),dt=Math.max((now-lt)/1000,.008);lt=now;const k=.0042*(this.cur.dist/3);this.tgt.ry+=dx*k;this.tgt.rx=Math.max(-1.25,Math.min(1.25,this.tgt.rx+dy*k));this.cur.ry=this.tgt.ry;this.cur.rx=this.tgt.rx;this.vel.y=dx*k/dt;this.vel.x=dy*k/dt;this.liftT=9});
   const up=()=>{down=false;c.style.cursor=''};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
-  c.addEventListener('wheel',e=>{if(this.mode!=='atlas')return;e.preventDefault();this.zoom(e.deltaY*.0016)},{passive:false});
+  c.addEventListener('wheel',e=>{if(this.mode==='bg')return;e.preventDefault();this.zoom(e.deltaY*.0016)},{passive:false});
  }
  zoom(d){this.zoomBias=Math.max(-2.3,Math.min(2.4,this.zoomBias+d));this.applyMode()}
  resetZoom(){this.zoomBias=0;this.applyMode()}
  resize(){const w=this.canvas.clientWidth,h=this.canvas.clientHeight;if(!w||!h)return;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.w=w;this.h=h;this.applyMode()}
  setMode(m){this.mode=m;this.applyMode()}
- applyMode(){const wide=(this.w||1200)>900;if(this.mode==='atlas'){this.tgt.hx=wide?.22:0;this.tgt.dist=3.9+this.zoomBias}else{this.tgt.hx=wide?1.15*(this.cam.aspect/1.6):0;this.tgt.dist=wide?4.6:5.6}}
+ applyMode(){const wide=(this.w||1200)>900;if(this.mode==='world'){this.tgt.hx=wide?.95*(this.cam.aspect/1.6):0;this.tgt.dist=(wide?3.9:4.8)+this.zoomBias}else if(this.mode==='atlas'){this.tgt.hx=wide?.22:0;this.tgt.dist=3.9+this.zoomBias}else{this.tgt.hx=wide?1.15*(this.cam.aspect/1.6):0;this.tgt.dist=wide?4.6:5.6}}
  setMood(hex){this.rimT=new THREE.Color(hex)}
  flyTo(lat,lon,quick){let ry=-lon*D2R,rx=lat*D2R;const d=((ry-this.cur.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;ry=this.cur.ry+d;const far=Math.abs(d)+Math.abs(rx-this.cur.rx);this.tgt.ry=ry;this.tgt.rx=Math.max(-1.25,Math.min(1.25,rx));this.vel.x=this.vel.y=0;if(!quick&&far>.25){this.lift=Math.min(1.1,.25+far*.45);this.liftT=0}}
  setTrip(trip){
@@ -498,7 +589,7 @@ class Globe{
    this.route.add(stem,head,ring,ring2);this.pins.push({n,stem,head,ring,ring2,base:col,ph:i*.37});
   });
   for(let i=0;i<pts.length-1;i++){
-   const a=v3(pts[i].lat,pts[i].lon).normalize(),b=v3(pts[i+1].lat,pts[i+1].lon).normalize();const ang=a.angleTo(b);if(ang<1e-4)continue;
+   const A=trip.fan?pts[0]:pts[i];const a=v3(A.lat,A.lon).normalize(),b=v3(pts[i+1].lat,pts[i+1].lon).normalize();const ang=a.angleTo(b);if(ang<1e-4)continue;
    const N=Math.max(24,Math.round(ang*90)),h=.03+ang*.32,pos=[],at=[],P=[];
    for(let k=0;k<=N;k++){const t=k/N;const v=a.clone().multiplyScalar(Math.sin((1-t)*ang)/Math.sin(ang)).add(b.clone().multiplyScalar(Math.sin(t*ang)/Math.sin(ang))).normalize().multiplyScalar(1.006+h*Math.sin(Math.PI*t));pos.push(v.x,v.y,v.z);at.push(t);P.push(v)}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aT',new THREE.Float32BufferAttribute(at,1));
@@ -517,7 +608,7 @@ class Globe{
   const dt=Math.min((now-this.last)/1000,.05);this.last=now;const T=now/1000;this.u.uTime.value=T;
   const a=1-Math.exp(-dt*2.6),c=this.cur,t=this.tgt;
   if(Math.abs(this.vel.y)+Math.abs(this.vel.x)>.001){t.ry+=this.vel.y*dt;t.rx=Math.max(-1.25,Math.min(1.25,t.rx+this.vel.x*dt));const f=Math.exp(-dt*3.2);this.vel.x*=f;this.vel.y*=f}
-  if(this.mode!=='atlas')t.ry+=dt*.012;
+  if(this.mode!=='atlas')t.ry+=dt*(this.mode==='world'?.03:.012);
   c.rx+=(t.rx-c.rx)*a;c.ry+=(t.ry-c.ry)*a;c.dist+=(t.dist-c.dist)*a;c.hx+=(t.hx-c.hx)*(1-Math.exp(-dt*2));
   this.liftT+=dt;const L=this.liftT<1.6?this.lift*Math.sin(Math.PI*this.liftT/1.6):0;
   this.world.rotation.x=c.rx;this.world.rotation.y=c.ry;this.holder.position.x=c.hx;
@@ -554,77 +645,101 @@ const MOODS={
  forest:{rim:'#6FE3B4',a1:'#34D399',a2:'#1D5B70',label:'Rainforest green'}
 };
 const TYPES=['transit','explore','dine','buffer','stay'];
-const BOS={name:'Boston',code:'BOS',lat:42.364,lon:-71.005};
+const BOS={name:'Boston',code:'BOS',lat:42.364,lon:-71.005,tzName:'America/New_York'};
+const SCHENGEN={status:'visa-free',label:'Schengen, visa-free up to 90 days',notes:'US passport holders: an ETIAS travel authorisation may be required once it launches. Check before you fly.',passportMonths:3};
 const PRESETS=[
-{id:'p-amalfi',archetype:'The Classic',title:'Amalfi, Slowly',region:'Campania, Italy',mood:'coastal',people:'Couple',depart:'2027-05-14',
- blurb:'Lemon groves, cliff villages and a boat day to Capri, paced so every afternoon ends with an aperitivo above the water.',
- weather:{temp:23,cond:'Clear',hi:25,lo:15},
- visa:{status:'visa-free',label:'Schengen, visa-free up to 90 days',notes:'US passport holders: an ETIAS travel authorisation may be required once it launches. Check before you fly.',passportMonths:3},
- origin:BOS,
- stops:[{name:'Rome Fiumicino',code:'FCO',lat:41.800,lon:12.250,kind:'hub'},{name:'Positano',lat:40.628,lon:14.485,kind:'stay'},{name:'Capri',lat:40.551,lon:14.243,kind:'day'},{name:'Ravello',lat:40.649,lon:14.611,kind:'day'},{name:'Naples',lat:40.852,lon:14.268,kind:'stay'}],
+{id:'p-kyoto',archetype:'Sample · Asia',title:'Kyoto in Maple Season',region:'Kansai, Japan',mood:'city',people:'Couple',depart:'2027-11-12',
+ blurb:'Temple gardens on fire with maples, a bamboo dawn in Arashiyama, deer in Nara and a last night of neon in Osaka.',
+ weather:{temp:15,cond:'Crisp and clear',hi:18,lo:8},visa:{status:'visa-free',label:'Visa-free up to 90 days',notes:'Register on Visit Japan Web before you fly to speed up immigration and customs.',passportMonths:0},
+ stops:[{name:'Kansai Airport',code:'KIX',lat:34.427,lon:135.244,kind:'hub'},{name:'Kyoto',lat:35.0116,lon:135.7681,kind:'stay'},{name:'Arashiyama',lat:35.0094,lon:135.6668,kind:'day'},{name:'Nara',lat:34.6851,lon:135.8048,kind:'day'},{name:'Osaka',lat:34.6937,lon:135.5023,kind:'stay'}],
  itinerary:[
-  {title:'Wheels up',stop:0,blocks:[['16:00','17:30','buffer','Airport buffer at Logan'],['18:05','23:30','transit','Overnight flight BOS to FCO']]},
+  {title:'Arrive in Kansai',stop:0,blocks:[['15:00','16:00','transit','Land at Kansai'],['16:00','17:30','transit','Haruka express to Kyoto'],['17:30','18:30','buffer','Check-in buffer'],['19:00','21:00','dine','Dinner in Pontocho alley']]},
+  {title:'Eastern Kyoto',stop:1,blocks:[['06:30','08:30','explore','Fushimi Inari before the crowds'],['09:30','12:00','explore','Kiyomizu-dera and Sannenzaka'],['12:30','13:30','dine','Yudofu lunch near Nanzen-ji'],['14:00','16:30','explore','Philosopher\u2019s Path'],['19:00','21:00','dine','Kaiseki in Gion']]},
+  {title:'Bamboo and moss',stop:2,blocks:[['07:00','08:00','transit','JR to Saga-Arashiyama'],['08:00','10:00','explore','Bamboo grove and Okochi Sanso'],['10:30','12:00','explore','Tenryu-ji garden'],['12:00','13:00','dine','Soba by the Katsura river'],['15:00','16:30','buffer','Onsen and rest']]},
+  {title:'Deer and temples',stop:3,blocks:[['08:30','09:30','transit','Kintetsu line to Nara'],['09:30','12:30','explore','Todai-ji and Nara Park'],['13:00','14:00','dine','Kakinoha-zushi lunch'],['14:30','16:00','explore','Isuien garden'],['17:00','18:00','transit','Back to Kyoto']]},
+  {title:'Osaka after dark',stop:4,blocks:[['10:00','11:00','transit','Train to Osaka'],['11:30','13:00','dine','Grazing in Kuromon market'],['14:00','16:30','explore','Nakazakicho caf\u00e9s and vintage shops'],['18:30','21:30','dine','Dotonbori and an izakaya crawl']]},
+  {title:'Homeward',stop:0,blocks:[['08:00','09:30','transit','Train to Kansai Airport'],['09:30','11:30','buffer','Check-in buffer'],['12:00','13:00','transit','Flight home']]}],
+ budget:{flights:2200,stays:0,food:700,experiences:300,transit:220},cap:5200,
+ stays:[{name:'Hotel The Celestine Kyoto Gion',area:'Gion, Kyoto',checkin:'2027-11-12',checkout:'2027-11-16',nightly:290,kind:'Hotel'},{name:'Cross Hotel Osaka',area:'Shinsaibashi, Osaka',checkin:'2027-11-16',checkout:'2027-11-17',nightly:180,kind:'Hotel'}],
+ gems:[{name:'Fushimi Inari upper trail',type:'view',stop:1,note:'Most visitors turn back at the Yotsutsuji crossing. Keep climbing for empty gates and a city view.'},{name:'Nishiki Market',type:'food',stop:1,note:'A narrow covered street of pickles, tamagoyaki and soy doughnuts. Go before noon.'},{name:'Otagi Nenbutsu-ji',type:'hidden',stop:2,note:'Twelve hundred mossy stone figures, each with its own face, past the Arashiyama crowds.'},{name:'Shinsekai kushikatsu',type:'food',stop:4,note:'Fried skewers in Osaka\u2019s retro quarter. The house rule: no double-dipping in the sauce.'}],
+ emergency:{general:'110',police:'110',ambulance:'119'},tz:9,tzName:'Asia/Tokyo',currencyLocal:'JPY',fx:150,plug:'Type A / B'},
+{id:'p-cape',archetype:'Sample · Africa',title:'Cape Town & the Winelands',region:'Western Cape, South Africa',mood:'coastal',people:'Couple',depart:'2027-02-08',
+ blurb:'Table Mountain at dawn, penguins on Boulders Beach, long lunches in Franschhoek and whales off the Hermanus cliffs.',
+ weather:{temp:27,cond:'Hot, windy afternoons',hi:28,lo:17},visa:{status:'visa-free',label:'Visa-free up to 90 days',notes:'Your passport needs two blank pages and at least 30 days of validity after you leave.',passportMonths:1},
+ stops:[{name:'Cape Town Airport',code:'CPT',lat:-33.965,lon:18.602,kind:'hub'},{name:'Cape Town',lat:-33.9249,lon:18.4241,kind:'stay'},{name:'Cape Point',lat:-34.3568,lon:18.497,kind:'day'},{name:'Franschhoek',lat:-33.9133,lon:19.1169,kind:'stay'},{name:'Hermanus',lat:-34.4187,lon:19.2345,kind:'day'}],
+ itinerary:[
+  {title:'Land at the Cape',stop:0,blocks:[['07:00','08:30','transit','Land at Cape Town International'],['09:00','10:00','transit','Drive to the City Bowl'],['11:00','13:00','buffer','Rest buffer'],['17:30','19:30','explore','Sundowner on Signal Hill']]},
+  {title:'Table Mountain',stop:1,blocks:[['07:00','11:00','explore','Hike Platteklip Gorge, cable car down'],['12:00','13:30','dine','Lunch on Bree Street'],['14:30','17:00','explore','Bo-Kaap and Zeitz MOCAA'],['19:30','21:30','dine','Cape Malay dinner']]},
+  {title:'Peninsula drive',stop:2,blocks:[['08:00','09:30','transit','Drive Chapman\u2019s Peak'],['10:00','12:00','explore','Cape Point and the lighthouse'],['12:30','14:00','dine','Fish and chips in Kalk Bay'],['14:30','15:30','explore','Penguins at Boulders Beach']]},
+  {title:'Into the Winelands',stop:3,blocks:[['09:00','10:30','transit','Drive to Franschhoek'],['11:00','13:00','explore','Wine tram tasting'],['13:00','14:30','dine','Long lunch on a wine estate'],['18:30','20:30','dine','Dinner in the village']]},
+  {title:'Whale coast',stop:4,blocks:[['08:30','10:30','transit','Drive to Hermanus'],['10:30','13:00','explore','Cliff path walk'],['13:00','14:30','dine','Seafood on the old harbour'],['15:00','17:00','transit','Back via Clarence Drive']]},
+  {title:'Homeward',stop:0,blocks:[['08:00','09:30','transit','Drive to the airport'],['09:30','11:00','buffer','Check-in buffer'],['11:30','12:30','transit','Flight home']]}],
+ budget:{flights:2400,stays:0,food:520,experiences:380,transit:450},cap:5200,
+ stays:[{name:'Cape Heritage Hotel',area:'Heritage Square, City Bowl',checkin:'2027-02-08',checkout:'2027-02-11',nightly:190,kind:'Hotel'},{name:'Le Quartier Fran\u00e7ais',area:'Franschhoek village',checkin:'2027-02-11',checkout:'2027-02-13',nightly:330,kind:'Hotel'}],
+ gems:[{name:'Kalk Bay harbour',type:'food',stop:2,note:'Buy the day\u2019s catch off the boats, or eat snoek and chips on the harbour wall.'},{name:'Chapman\u2019s Peak lookout',type:'view',stop:2,note:'Pull over at the main lookout for the curve of Hout Bay. Best in late afternoon light.'},{name:'Kirstenbosch canopy walkway',type:'hidden',stop:1,note:'A curving steel walkway through the treetops of the botanical garden, below the mountain\u2019s back.'},{name:'Truth Coffee',type:'food',stop:1,note:'A steampunk roastery on Buitenkant Street. Come for the flat white and the brass machinery.'}],
+ emergency:{general:'112',police:'10111',ambulance:'10177'},tz:2,tzName:'Africa/Johannesburg',currencyLocal:'ZAR',fx:18,plug:'Type M / N'},
+{id:'p-patagonia',archetype:'Sample · South America',title:'Patagonia, End of the Road',region:'Santa Cruz, Argentina',mood:'alpine',people:'Couple',depart:'2027-01-15',
+ blurb:'Blue ice cracking off Perito Moreno, then Fitz Roy at sunrise from a lagoon above El Chaltén.',
+ weather:{temp:16,cond:'Long days, strong wind',hi:19,lo:6},visa:{status:'visa-free',label:'Visa-free up to 90 days',notes:'No visa or entry fee for US tourists. Carry proof of onward travel.',passportMonths:0},
+ stops:[{name:'Buenos Aires',code:'EZE',lat:-34.822,lon:-58.536,kind:'hub'},{name:'El Calafate',code:'FTE',lat:-50.3379,lon:-72.2648,kind:'stay'},{name:'Perito Moreno Glacier',lat:-50.4967,lon:-73.1377,kind:'day'},{name:'El Chalt\u00e9n',lat:-49.3315,lon:-72.8863,kind:'stay'},{name:'Laguna de los Tres',lat:-49.2709,lon:-73.0003,kind:'day'}],
+ itinerary:[
+  {title:'South overnight',stop:0,blocks:[['18:00','19:30','buffer','Airport buffer'],['20:00','23:30','transit','Overnight flight to Buenos Aires']]},
+  {title:'Down to Patagonia',stop:1,blocks:[['09:00','10:00','transit','Land at Ezeiza'],['10:00','12:00','buffer','Layover buffer'],['12:30','16:00','transit','Fly to El Calafate'],['20:30','22:30','dine','Patagonian lamb asado']]},
+  {title:'The glacier',stop:2,blocks:[['08:30','10:00','transit','Drive to Perito Moreno'],['10:00','13:00','explore','Glacier walkways'],['13:00','14:00','dine','Picnic lunch'],['14:30','15:30','explore','Boat to the ice face']]},
+  {title:'To El Chalt\u00e9n',stop:3,blocks:[['09:00','12:00','transit','Bus north along Lago Viedma'],['13:00','14:00','stay','Check in'],['15:00','18:00','explore','Mirador de los C\u00f3ndores'],['20:00','22:00','dine','Craft beer and pizza']]},
+  {title:'Fitz Roy',stop:4,blocks:[['05:30','11:30','explore','Laguna de los Tres hike'],['11:30','12:30','dine','Trail lunch at the lagoon'],['12:30','17:00','explore','Descent via Laguna Capri']]},
+  {title:'Cerro Torre',stop:3,blocks:[['08:00','14:00','explore','Laguna Torre trail'],['15:00','18:00','buffer','Weather buffer'],['20:00','22:00','dine','Dinner in town']]},
+  {title:'Back to Calafate',stop:1,blocks:[['09:00','12:00','transit','Bus to El Calafate'],['13:00','14:30','dine','Lunch on the lakefront'],['15:30','17:30','explore','Birdwatching at Laguna Nimez']]},
+  {title:'Homeward',stop:1,blocks:[['09:00','10:30','buffer','Airport buffer'],['11:00','14:30','transit','Fly to Buenos Aires, connect home']]}],
+ budget:{flights:2600,stays:0,food:600,experiences:520,transit:300},cap:5800,
+ stays:[{name:'Esplendor El Calafate',area:'El Calafate',checkin:'2027-01-16',checkout:'2027-01-18',nightly:170,kind:'Hotel'},{name:'Hoster\u00eda El Pilar',area:'R\u00edo de las Vueltas, El Chalt\u00e9n',checkin:'2027-01-18',checkout:'2027-01-21',nightly:220,kind:'Hotel'},{name:'Esplendor El Calafate',area:'El Calafate',checkin:'2027-01-21',checkout:'2027-01-22',nightly:170,kind:'Hotel'}],
+ gems:[{name:'Laguna de los Tres at sunrise',type:'view',stop:4,note:'Start by headlamp around 2am to see Fitz Roy turn red. The last kilometre is steep scree.'},{name:'La Tablita',type:'food',stop:1,note:'El Calafate\u2019s classic parrilla. Order the cordero al asador, slow-roasted lamb.'},{name:'Chorrillo del Salto',type:'hidden',stop:3,note:'A 20-metre waterfall a short, flat walk from El Chalt\u00e9n. Good for a windy rest day.'},{name:'Laguna Nimez',type:'hidden',stop:1,note:'A wetland reserve on the edge of town with flamingos and black-necked swans.'}],
+ emergency:{general:'911',police:'911',ambulance:'107'},tz:-3,tzName:'America/Argentina/Buenos_Aires',currencyLocal:'USD',fx:1,plug:'Type I'},
+{id:'p-iceland',archetype:'Sample · North Atlantic',title:'Iceland, South Coast',region:'South Iceland',mood:'alpine',people:'Couple',depart:'2027-09-20',
+ blurb:'Rift valleys, curtain waterfalls and black sand, ending among icebergs on Diamond Beach as the aurora season begins.',
+ weather:{temp:9,cond:'Cool and changeable',hi:11,lo:5},visa:SCHENGEN,
+ stops:[{name:'Keflav\u00edk',code:'KEF',lat:63.985,lon:-22.605,kind:'hub'},{name:'Reykjav\u00edk',lat:64.1466,lon:-21.9426,kind:'stay'},{name:'\u00deingvellir',lat:64.2559,lon:-21.1299,kind:'day'},{name:'V\u00edk',lat:63.4186,lon:-19.006,kind:'stay'},{name:'J\u00f6kuls\u00e1rl\u00f3n',lat:64.0784,lon:-16.2306,kind:'day'}],
+ itinerary:[
+  {title:'Overnight north',stop:0,blocks:[['18:00','19:30','buffer','Airport buffer'],['20:00','23:30','transit','Overnight flight to Keflav\u00edk']]},
+  {title:'Reykjav\u00edk',stop:1,blocks:[['06:30','07:30','transit','Land and pick up the car'],['08:30','10:30','explore','Sky Lagoon'],['12:00','13:00','dine','Lunch at Grandi food hall'],['14:00','16:00','buffer','Nap buffer'],['19:00','21:00','dine','Dinner downtown']]},
+  {title:'Golden Circle',stop:2,blocks:[['08:30','10:00','transit','Drive to \u00deingvellir'],['10:00','12:00','explore','Walk the rift valley'],['13:00','14:00','dine','Tomato soup at Fri\u00f0heimar'],['14:30','17:00','explore','Geysir and Gullfoss']]},
+  {title:'South coast',stop:3,blocks:[['08:30','10:30','transit','Drive the south coast'],['10:30','12:30','explore','Seljalandsfoss and Sk\u00f3gafoss'],['13:00','14:00','dine','Lunch in V\u00edk'],['14:30','16:30','explore','Reynisfjara black sand beach']]},
+  {title:'Glacier lagoon',stop:4,blocks:[['08:00','10:30','transit','Drive east to J\u00f6kuls\u00e1rl\u00f3n'],['10:30','13:00','explore','Glacier lagoon and Diamond Beach'],['13:00','14:00','dine','Langoustine soup'],['14:00','17:00','transit','Back west to V\u00edk'],['22:00','23:30','explore','Northern lights watch']]},
+  {title:'Homeward',stop:0,blocks:[['08:00','11:30','transit','Drive to Keflav\u00edk'],['11:30','13:00','buffer','Car return and check-in'],['16:30','17:30','transit','Flight home']]}],
+ budget:{flights:1300,stays:0,food:650,experiences:450,transit:520},cap:4800,
+ stays:[{name:'Hotel Borg',area:'Austurv\u00f6llur, Reykjav\u00edk',checkin:'2027-09-21',checkout:'2027-09-23',nightly:300,kind:'Hotel'},{name:'Hotel Kr\u00eda',area:'V\u00edk',checkin:'2027-09-23',checkout:'2027-09-25',nightly:240,kind:'Hotel'}],
+ gems:[{name:'Seljavallalaug',type:'hidden',stop:3,note:'A 1923 pool fed by hot springs, a 20-minute walk into a green valley under Eyjafjallaj\u00f6kull.'},{name:'Fri\u00f0heimar',type:'food',stop:2,note:'Lunch inside a geothermal tomato greenhouse. Bottomless soup and fresh bread.'},{name:'Fja\u00f0r\u00e1rglj\u00fafur',type:'view',stop:3,note:'A moss-green canyon with a cliff-edge path. Go early or late to have it quiet.'},{name:'Diamond Beach',type:'view',stop:4,note:'Ice chunks from the lagoon wash up on black sand. Best at sunrise.'}],
+ emergency:{general:'112',police:'112',ambulance:'112'},tz:0,tzName:'Atlantic/Reykjavik',currencyLocal:'USD',fx:1,plug:'Type F'},
+{id:'p-amalfi',archetype:'Sample · Europe',title:'Amalfi, Slowly',region:'Campania, Italy',mood:'coastal',people:'Couple',depart:'2027-05-14',
+ blurb:'Lemon groves, cliff villages and a boat day to Capri, paced so every afternoon ends with an aperitivo above the water.',
+ weather:{temp:23,cond:'Clear',hi:25,lo:15},visa:SCHENGEN,
+ stops:[{name:'Rome Fiumicino',code:'FCO',lat:41.8,lon:12.25,kind:'hub'},{name:'Positano',lat:40.628,lon:14.485,kind:'stay'},{name:'Capri',lat:40.551,lon:14.243,kind:'day'},{name:'Ravello',lat:40.649,lon:14.611,kind:'day'},{name:'Naples',lat:40.852,lon:14.268,kind:'stay'}],
+ itinerary:[
+  {title:'Wheels up',stop:0,blocks:[['16:00','17:30','buffer','Airport buffer'],['18:05','23:30','transit','Overnight flight to Rome']]},
   {title:'Down the coast',stop:1,blocks:[['08:20','09:30','transit','Land at Fiumicino'],['09:30','10:30','buffer','Layover buffer and espresso'],['10:30','14:00','transit','Private transfer to Positano'],['15:00','16:30','stay','Check in at Hotel Poseidon'],['19:30','21:30','dine','Dinner at Chez Black on the beach']]},
   {title:'Island day',stop:2,blocks:[['08:30','09:15','transit','Ferry Positano to Capri'],['09:30','12:30','explore','Boat loop past the Faraglioni'],['12:00','13:30','dine','Lunch at Da Paolino under the lemons'],['14:00','17:00','explore','Villa Jovis hike'],['17:30','18:30','transit','Ferry back to Positano']]},
-  {title:'Gardens above Amalfi',stop:3,blocks:[['09:00','10:15','transit','Bus to Amalfi, then up to Ravello'],['10:30','13:00','explore','Villa Cimbrone and the Terrace of Infinity'],['13:30','15:00','dine','Lunch in the Ravello piazza'],['16:00','18:00','explore','Walk the steps down to Atrani'],['20:00','22:00','dine','Dinner in Amalfi town']]},
+  {title:'Gardens above Amalfi',stop:3,blocks:[['09:00','10:15','transit','Bus to Amalfi, then up to Ravello'],['10:30','13:00','explore','Villa Cimbrone and the Terrace of Infinity'],['13:30','15:00','dine','Lunch in the Ravello piazza'],['16:00','18:00','explore','Walk the steps down to Atrani']]},
   {title:'Path of the Gods',stop:1,blocks:[['07:00','11:00','explore','Path of the Gods, Bomerano to Nocelle'],['11:30','13:00','buffer','Rest buffer'],['13:00','14:30','dine','Long lunch at Fornillo beach'],['18:45','20:00','explore','Golden hour from the Positano steps']]},
   {title:'Naples by foot',stop:4,blocks:[['10:00','11:45','transit','Car to Naples'],['12:30','14:00','dine','Pizza at L\u2019Antica Pizzeria da Michele'],['14:30','17:30','explore','Spaccanapoli and the Veiled Christ'],['19:30','21:30','dine','Seafood in Chiaia']]},
-  {title:'Homeward',stop:0,blocks:[['07:30','09:30','transit','Frecciarossa to Rome, then the airport'],['09:30','11:30','buffer','Check-in and security buffer'],['12:40','16:15','transit','FCO to BOS']]}],
- budget:{flights:1180,stays:1680,food:640,experiences:420,transit:210},cap:4400,
- flights:[{airline:'ITA Airways',num:'AZ 611',from:'BOS',to:'FCO',dep:'2027-05-14T18:05',arr:'2027-05-15T08:20',code:'QX7M2P',seat:'23A',price:590},{airline:'ITA Airways',num:'AZ 610',from:'FCO',to:'BOS',dep:'2027-05-20T12:40',arr:'2027-05-20T16:15',code:'QX7M2P',seat:'23A',price:590}],
- stays:[{name:'Hotel Poseidon',area:'Positano',checkin:'2027-05-15',checkout:'2027-05-19',nightly:280,code:'HP48213',kind:'Hotel'},{name:'Grand Hotel Parker\u2019s',area:'Chiaia, Naples',checkin:'2027-05-19',checkout:'2027-05-20',nightly:260,code:'GP90114',kind:'Hotel'}],
- gems:[{name:'Terrace of Infinity',type:'view',stop:3,note:'Villa Cimbrone\u2019s balustrade of marble busts. Arrive at opening, before tour buses climb from Amalfi.'},{name:'Da Paolino',type:'food',stop:2,note:'Tables set under a lemon grove. Order the ravioli capresi and leave room for the dessert table.'},{name:'Fornillo beach',type:'hidden',stop:1,note:'The quieter beach west of the main strand, reached along a cliff path past the watchtower.'},{name:'Path of the Gods',type:'view',stop:1,note:'Start in Bomerano early. The descent into Nocelle is about 1,700 steps, so save your knees for it.'},{name:'Spaccanapoli',type:'food',stop:4,note:'A sfogliatella from a counter, eaten walking down the long straight street that splits the old city.'}],
- emergency:{general:'112',police:'113',ambulance:'118'},tz:2,tzName:'Europe/Rome',currencyLocal:'EUR',fx:.92,plug:'Type F / L'},
-{id:'p-dolomites',archetype:'The Hidden Gem',title:'Dolomites, High Summer',region:'South Tyrol & Veneto, Italy',mood:'alpine',people:'Couple',depart:'2027-07-02',
- blurb:'Cable cars before breakfast, ridge walks above Val Gardena and a lake loop at Braies, finishing under the Tre Cime.',
- weather:{temp:19,cond:'Clear, cold nights',hi:23,lo:7},
- visa:{status:'visa-free',label:'Schengen, visa-free up to 90 days',notes:'US passport holders: an ETIAS travel authorisation may be required once it launches. Check before you fly.',passportMonths:3},
- origin:BOS,
- stops:[{name:'Munich',code:'MUC',lat:48.353,lon:11.786,kind:'hub'},{name:'Ortisei',lat:46.574,lon:11.672,kind:'stay'},{name:'Seceda',lat:46.600,lon:11.723,kind:'day'},{name:'Lago di Braies',lat:46.694,lon:12.085,kind:'day'},{name:'Cortina d\u2019Ampezzo',lat:46.540,lon:12.136,kind:'stay'},{name:'Venice',code:'VCE',lat:45.505,lon:12.352,kind:'hub'}],
- itinerary:[
-  {title:'Overnight east',stop:0,blocks:[['15:30','17:00','buffer','Airport buffer'],['17:30','23:30','transit','Overnight BOS to MUC']]},
-  {title:'Over the Brenner',stop:1,blocks:[['07:10','08:00','transit','Land in Munich'],['08:00','09:00','buffer','Car hire pickup buffer'],['09:00','13:00','transit','Drive the Brenner to Val Gardena'],['14:30','16:00','stay','Check in at Gardena Gr\u00f6dnerhof'],['19:00','21:00','dine','Speck and kn\u00f6del at a stube']]},
-  {title:'Ridge morning',stop:2,blocks:[['08:00','08:30','transit','Cable car up to Seceda'],['08:30','13:00','explore','Seceda ridge to the Pieralongia meadows'],['13:00','14:30','dine','Lunch at a mountain hut'],['16:00','18:00','buffer','Recovery buffer']]},
-  {title:'Emerald water',stop:3,blocks:[['07:00','09:00','transit','Drive to Braies'],['09:00','11:30','explore','Loop around Lago di Braies'],['12:00','13:30','dine','Lakeside lunch'],['14:00','16:00','transit','Drive to Cortina']]},
-  {title:'Three peaks',stop:4,blocks:[['06:30','07:30','transit','Shuttle up to Rifugio Auronzo'],['07:30','12:30','explore','Tre Cime di Lavaredo circuit'],['13:00','14:30','dine','Lunch at Rifugio Locatelli'],['19:30','21:30','dine','Dinner in Cortina']]},
-  {title:'Out via Venice',stop:5,blocks:[['08:00','10:30','transit','Drive to Venice airport'],['10:30','12:00','buffer','Car return and check-in'],['12:30','17:45','transit','VCE to BOS via Frankfurt']]}],
- budget:{flights:1340,stays:1020,food:380,experiences:190,transit:420},cap:3500,
- flights:[{airline:'Lufthansa',num:'LH 423',from:'BOS',to:'MUC',dep:'2027-07-02T17:30',arr:'2027-07-03T07:10',code:'LH8KQ4',seat:'31K',price:670},{airline:'Lufthansa',num:'LH 327',from:'VCE',to:'FRA',dep:'2027-07-07T12:30',arr:'2027-07-07T14:00',code:'LH8KQ4',seat:'14A',price:0},{airline:'Lufthansa',num:'LH 422',from:'FRA',to:'BOS',dep:'2027-07-07T15:10',arr:'2027-07-07T17:45',code:'LH8KQ4',seat:'33C',price:670}],
- stays:[{name:'Gardena Gr\u00f6dnerhof',area:'Ortisei, Val Gardena',checkin:'2027-07-03',checkout:'2027-07-05',nightly:260,code:'GG30917',kind:'Hotel'},{name:'Hotel de len',area:'Cortina centre',checkin:'2027-07-05',checkout:'2027-07-07',nightly:250,code:'DL55102',kind:'Hotel'}],
- gems:[{name:'Pieralongia meadows',type:'view',stop:2,note:'Two limestone spires rising from a flower meadow, twenty minutes past the Seceda ridge crowds.'},{name:'Lago di Sorapis',type:'hidden',stop:4,note:'A milky turquoise lake two hours on foot from Passo Tre Croci. Far fewer people than Braies.'},{name:'Rifugio Locatelli',type:'food',stop:4,note:'Polenta and goulash on a terrace facing the north walls of the Tre Cime.'},{name:'Ortisei stube',type:'food',stop:1,note:'Look for a family-run stube with a tiled stove. Order speck, cheese dumplings and a Lagrein.'}],
- emergency:{general:'112',police:'113',ambulance:'118'},tz:2,tzName:'Europe/Rome',currencyLocal:'EUR',fx:.92,plug:'Type F / L'},
-{id:'p-oaxaca',archetype:'The Wildcard',title:'Oaxaca to the Pacific',region:'Oaxaca, Mexico',mood:'desert',people:'Couple',depart:'2027-03-05',
- blurb:'Mole and mezcal in the valley, petrified waterfalls at dawn, then a mountain road down to surf beaches and a glowing lagoon.',
- weather:{temp:29,cond:'Dry season, sunny',hi:31,lo:13},
- visa:{status:'visa-free',label:'Visa-free, stay length set at entry',notes:'Keep your digital entry record. Officers set the number of days you may stay, up to 180.',passportMonths:0},
- origin:BOS,
- stops:[{name:'Mexico City',code:'MEX',lat:19.436,lon:-99.072,kind:'hub'},{name:'Oaxaca City',code:'OAX',lat:17.073,lon:-96.726,kind:'stay'},{name:'Hierve el Agua',lat:16.866,lon:-96.276,kind:'day'},{name:'Mazunte',lat:15.667,lon:-96.556,kind:'stay'},{name:'Puerto Escondido',code:'PXM',lat:15.861,lon:-97.072,kind:'stay'}],
- itinerary:[
-  {title:'South via CDMX',stop:0,blocks:[['06:00','11:00','transit','BOS to MEX'],['11:00','13:30','buffer','Layover in Mexico City'],['13:30','14:50','transit','MEX to Oaxaca'],['19:00','21:30','dine','Mole negro at Los Danzantes']]},
-  {title:'Market morning',stop:1,blocks:[['08:00','10:00','dine','Breakfast in the Mercado 20 de Noviembre'],['10:00','13:00','explore','Santo Domingo and the ethnobotanical garden'],['14:00','16:00','buffer','Siesta buffer'],['18:00','20:00','dine','Mezcal tasting']]},
-  {title:'Stone waterfalls',stop:2,blocks:[['07:00','09:00','transit','Drive to Hierve el Agua'],['09:00','11:30','explore','Petrified falls and mineral pools'],['12:30','14:00','dine','Lunch in Mitla'],['15:00','17:00','explore','Palenque visit in Santiago Matatl\u00e1n']]},
-  {title:'Monte Alb\u00e1n',stop:1,blocks:[['08:30','12:30','explore','Monte Alb\u00e1n ruins'],['13:30','15:00','dine','Tlayudas'],['17:00','19:00','explore','Weaving workshop in Teotitl\u00e1n']]},
-  {title:'Down to the sea',stop:3,blocks:[['07:00','13:30','transit','Mountain road to the coast'],['15:00','16:30','stay','Check in at Casa Pan de Miel'],['17:45','19:00','explore','Sunset at Punta Cometa']]},
-  {title:'Surf and glow',stop:4,blocks:[['08:30','09:45','transit','Drive to Puerto Escondido'],['10:30','13:00','explore','Surf lesson at Carrizalillo'],['13:30','15:00','dine','Ceviche on Zicatela'],['20:00','22:00','explore','Bioluminescence at Manialtepec lagoon']]},
-  {title:'Homeward',stop:4,blocks:[['08:30','10:00','buffer','Airport buffer'],['10:40','19:30','transit','PXM to MEX to BOS']]}],
- budget:{flights:780,stays:720,food:340,experiences:310,transit:260},cap:2600,
- flights:[{airline:'Aerom\u00e9xico',num:'AM 425',from:'BOS',to:'MEX',dep:'2027-03-05T06:00',arr:'2027-03-05T11:00',code:'AMX5T9',seat:'18C',price:390},{airline:'Aerom\u00e9xico',num:'AM 2440',from:'MEX',to:'OAX',dep:'2027-03-05T13:30',arr:'2027-03-05T14:50',code:'AMX5T9',seat:'9A',price:0},{airline:'Aerom\u00e9xico',num:'AM 2541',from:'PXM',to:'MEX',dep:'2027-03-11T10:40',arr:'2027-03-11T11:55',code:'AMX5T9',seat:'7A',price:0},{airline:'Aerom\u00e9xico',num:'AM 424',from:'MEX',to:'BOS',dep:'2027-03-11T14:00',arr:'2027-03-11T19:30',code:'AMX5T9',seat:'21D',price:390}],
- stays:[{name:'Casa Antigua',area:'Centro, Oaxaca',checkin:'2027-03-05',checkout:'2027-03-09',nightly:120,code:'OX22841',kind:'Hotel'},{name:'Casa Pan de Miel',area:'Mazunte',checkin:'2027-03-09',checkout:'2027-03-10',nightly:140,code:'PM10388',kind:'Hotel'},{name:'Hotel Escondido',area:'Puerto Escondido',checkin:'2027-03-10',checkout:'2027-03-11',nightly:180,code:'HE77310',kind:'Hotel'}],
- gems:[{name:'Punta Cometa',type:'view',stop:3,note:'A rocky headland where the town gathers for sunset. Walk out forty minutes early to claim a rock.'},{name:'Pasillo de humo',type:'food',stop:1,note:'The smoke alley inside Mercado 20 de Noviembre: pick raw meat at a stall, they grill it in front of you.'},{name:'Hierve el Agua at opening',type:'hidden',stop:2,note:'The pools sit in shade until mid-morning and the first hour is nearly empty.'},{name:'Manialtepec lagoon',type:'hidden',stop:4,note:'Go on a moonless night. Plankton light up blue around your hands when you swim.'}],
- emergency:{general:'911',police:'911',ambulance:'911'},tz:-6,tzName:'America/Mexico_City',currencyLocal:'MXN',fx:17.2,plug:'Type A / B'}
+  {title:'Homeward',stop:0,blocks:[['07:30','09:30','transit','Train to Rome, then the airport'],['09:30','11:30','buffer','Check-in buffer'],['12:40','16:15','transit','Flight home']]}],
+ budget:{flights:1180,stays:0,food:640,experiences:420,transit:210},cap:4400,
+ stays:[{name:'Hotel Poseidon',area:'Positano',checkin:'2027-05-15',checkout:'2027-05-19',nightly:280,kind:'Hotel'},{name:'Grand Hotel Parker\u2019s',area:'Chiaia, Naples',checkin:'2027-05-19',checkout:'2027-05-20',nightly:260,kind:'Hotel'}],
+ gems:[{name:'Terrace of Infinity',type:'view',stop:3,note:'Villa Cimbrone\u2019s balustrade of marble busts. Arrive at opening, before the tour buses.'},{name:'Da Paolino',type:'food',stop:2,note:'Tables under a lemon grove. Order the ravioli capresi and leave room for dessert.'},{name:'Fornillo beach',type:'hidden',stop:1,note:'The quieter beach west of the main strand, reached along a cliff path.'},{name:'Spaccanapoli',type:'food',stop:4,note:'A sfogliatella from a counter, eaten walking down the street that splits the old city.'}],
+ emergency:{general:'112',police:'113',ambulance:'118'},tz:2,tzName:'Europe/Rome',currencyLocal:'EUR',fx:.92,plug:'Type F / L'}
 ];
-/* built-in places, so a custom trip can be placed on the globe without AI */
-const CITIES=`Miami,MIA,25.795,-80.287,US,America/New_York,coastal|New York,JFK,40.641,-73.778,US,America/New_York,city|Los Angeles,LAX,33.942,-118.408,US,America/Los_Angeles,city|San Francisco,SFO,37.621,-122.379,US,America/Los_Angeles,city|Chicago,ORD,41.974,-87.907,US,America/Chicago,city|New Orleans,MSY,29.993,-90.258,US,America/Chicago,city|Austin,AUS,30.197,-97.666,US,America/Chicago,city|Nashville,BNA,36.124,-86.678,US,America/Chicago,city|Denver,DEN,39.856,-104.674,US,America/Denver,alpine|Seattle,SEA,47.450,-122.309,US,America/Los_Angeles,forest|Las Vegas,LAS,36.084,-115.154,US,America/Los_Angeles,desert|Honolulu,HNL,21.318,-157.922,US,Pacific/Honolulu,coastal|San Juan,SJU,18.439,-66.002,US,America/Puerto_Rico,coastal|Washington,DCA,38.851,-77.040,US,America/New_York,city|Toronto,YYZ,43.678,-79.625,CA,America/Toronto,city|Montreal,YUL,45.470,-73.741,CA,America/Toronto,city|Vancouver,YVR,49.195,-123.184,CA,America/Vancouver,forest|Mexico City,MEX,19.436,-99.072,MX,America/Mexico_City,city|Cancun,CUN,21.036,-86.877,MX,America/Cancun,coastal|Nassau,NAS,25.039,-77.466,BS,America/Nassau,coastal|San Jose Costa Rica,SJO,9.994,-84.209,CR,America/Costa_Rica,forest|Cartagena,CTG,10.442,-75.513,CO,America/Bogota,coastal|Lima,LIM,-12.022,-77.114,PE,America/Lima,city|Cusco,CUZ,-13.536,-71.939,PE,America/Lima,alpine|Rio de Janeiro,GIG,-22.810,-43.251,BR,America/Sao_Paulo,coastal|Buenos Aires,EZE,-34.822,-58.536,AR,America/Argentina/Buenos_Aires,city|London,LHR,51.470,-0.454,GB,Europe/London,city|Edinburgh,EDI,55.950,-3.372,GB,Europe/London,city|Dublin,DUB,53.421,-6.270,IE,Europe/Dublin,city|Paris,CDG,49.009,2.548,FR,Europe/Paris,city|Nice,NCE,43.658,7.216,FR,Europe/Paris,coastal|Amsterdam,AMS,52.310,4.768,NL,Europe/Amsterdam,city|Berlin,BER,52.366,13.503,DE,Europe/Berlin,city|Copenhagen,CPH,55.618,12.656,DK,Europe/Copenhagen,city|Reykjavik,KEF,63.985,-22.605,IS,Atlantic/Reykjavik,alpine|Lisbon,LIS,38.774,-9.134,PT,Europe/Lisbon,coastal|Barcelona,BCN,41.297,2.083,ES,Europe/Madrid,coastal|Madrid,MAD,40.472,-3.561,ES,Europe/Madrid,city|Rome,FCO,41.800,12.250,IT,Europe/Rome,city|Florence,FLR,43.810,11.205,IT,Europe/Rome,city|Venice,VCE,45.505,12.352,IT,Europe/Rome,city|Milan,MXP,45.630,8.723,IT,Europe/Rome,city|Zurich,ZRH,47.458,8.555,CH,Europe/Zurich,alpine|Vienna,VIE,48.110,16.570,AT,Europe/Vienna,city|Prague,PRG,50.101,14.260,CZ,Europe/Prague,city|Athens,ATH,37.936,23.947,GR,Europe/Athens,coastal|Santorini,JTR,36.399,25.479,GR,Europe/Athens,coastal|Istanbul,IST,41.262,28.742,TR,Europe/Istanbul,city|Marrakech,RAK,31.607,-8.036,MA,Africa/Casablanca,desert|Cape Town,CPT,-33.965,18.602,ZA,Africa/Johannesburg,coastal|Dubai,DXB,25.253,55.366,AE,Asia/Dubai,desert|Tokyo,HND,35.549,139.780,JP,Asia/Tokyo,city|Kyoto,KIX,35.012,135.768,JP,Asia/Tokyo,city|Seoul,ICN,37.460,126.441,KR,Asia/Seoul,city|Hong Kong,HKG,22.308,113.918,HK,Asia/Hong_Kong,city|Singapore,SIN,1.364,103.991,SG,Asia/Singapore,city|Bangkok,BKK,13.690,100.750,TH,Asia/Bangkok,city|Bali,DPS,-8.748,115.167,ID,Asia/Makassar,coastal|Sydney,SYD,-33.940,151.175,AU,Australia/Sydney,coastal|Queenstown,ZQN,-45.021,168.739,NZ,Pacific/Auckland,alpine`.split('|').map(r=>{const[n,c,la,lo,cc,tz,m]=r.split(',');return{name:n,code:c,lat:+la,lon:+lo,cc,tz,m}});
-const EMER={US:['911','911','911'],CA:['911','911','911'],MX:['911','911','911'],BS:['911','919','911'],CR:['911','911','911'],AR:['911','911','107'],CO:['123','123','123'],PE:['105','105','116'],BR:['190','190','192'],GB:['999','999','999'],IE:['112','999','999'],JP:['110','110','119'],KR:['112','112','119'],AU:['000','000','000'],NZ:['111','111','111'],SG:['999','999','995'],HK:['999','999','999'],TH:['191','191','1669'],AE:['999','999','998'],MA:['19','19','15'],ZA:['112','10111','10177']};
-const COUNTRY={US:'United States',CA:'Canada',MX:'Mexico',BS:'Bahamas',CR:'Costa Rica',CO:'Colombia',PE:'Peru',BR:'Brazil',AR:'Argentina',GB:'United Kingdom',IE:'Ireland',FR:'France',NL:'Netherlands',DE:'Germany',DK:'Denmark',IS:'Iceland',PT:'Portugal',ES:'Spain',IT:'Italy',CH:'Switzerland',AT:'Austria',CZ:'Czechia',GR:'Greece',TR:'T\u00fcrkiye',MA:'Morocco',ZA:'South Africa',AE:'United Arab Emirates',JP:'Japan',KR:'South Korea',HK:'Hong Kong',SG:'Singapore',TH:'Thailand',ID:'Indonesia',AU:'Australia',NZ:'New Zealand'};
+const CITIES=`Boston,BOS,42.364,-71.005,US,America/New_York,city|Miami,MIA,25.795,-80.287,US,America/New_York,coastal|New York,JFK,40.641,-73.778,US,America/New_York,city|Los Angeles,LAX,33.942,-118.408,US,America/Los_Angeles,city|San Francisco,SFO,37.621,-122.379,US,America/Los_Angeles,city|Chicago,ORD,41.974,-87.907,US,America/Chicago,city|New Orleans,MSY,29.993,-90.258,US,America/Chicago,city|Austin,AUS,30.197,-97.666,US,America/Chicago,city|Nashville,BNA,36.124,-86.678,US,America/Chicago,city|Denver,DEN,39.856,-104.674,US,America/Denver,alpine|Seattle,SEA,47.450,-122.309,US,America/Los_Angeles,forest|Las Vegas,LAS,36.084,-115.154,US,America/Los_Angeles,desert|Honolulu,HNL,21.318,-157.922,US,Pacific/Honolulu,coastal|San Juan,SJU,18.439,-66.002,US,America/Puerto_Rico,coastal|Washington,DCA,38.851,-77.040,US,America/New_York,city|Atlanta,ATL,33.640,-84.427,US,America/New_York,city|Dallas,DFW,32.899,-97.040,US,America/Chicago,city|Toronto,YYZ,43.678,-79.625,CA,America/Toronto,city|Montreal,YUL,45.470,-73.741,CA,America/Toronto,city|Vancouver,YVR,49.195,-123.184,CA,America/Vancouver,forest|Mexico City,MEX,19.436,-99.072,MX,America/Mexico_City,city|Cancun,CUN,21.036,-86.877,MX,America/Cancun,coastal|Oaxaca,OAX,17.073,-96.726,MX,America/Mexico_City,desert|Nassau,NAS,25.039,-77.466,BS,America/Nassau,coastal|San Jose Costa Rica,SJO,9.994,-84.209,CR,America/Costa_Rica,forest|Cartagena,CTG,10.442,-75.513,CO,America/Bogota,coastal|Medellin,MDE,6.164,-75.423,CO,America/Bogota,forest|Lima,LIM,-12.022,-77.114,PE,America/Lima,city|Cusco,CUZ,-13.536,-71.939,PE,America/Lima,alpine|Rio de Janeiro,GIG,-22.810,-43.251,BR,America/Sao_Paulo,coastal|Buenos Aires,EZE,-34.822,-58.536,AR,America/Argentina/Buenos_Aires,city|London,LHR,51.470,-0.454,GB,Europe/London,city|Edinburgh,EDI,55.950,-3.372,GB,Europe/London,city|Dublin,DUB,53.421,-6.270,IE,Europe/Dublin,city|Paris,CDG,49.009,2.548,FR,Europe/Paris,city|Nice,NCE,43.658,7.216,FR,Europe/Paris,coastal|Amsterdam,AMS,52.310,4.768,NL,Europe/Amsterdam,city|Berlin,BER,52.366,13.503,DE,Europe/Berlin,city|Munich,MUC,48.353,11.786,DE,Europe/Berlin,alpine|Copenhagen,CPH,55.618,12.656,DK,Europe/Copenhagen,city|Stockholm,ARN,59.650,17.930,SE,Europe/Stockholm,city|Oslo,OSL,60.194,11.100,NO,Europe/Oslo,alpine|Reykjavik,KEF,63.985,-22.605,IS,Atlantic/Reykjavik,alpine|Lisbon,LIS,38.774,-9.134,PT,Europe/Lisbon,coastal|Porto,OPO,41.248,-8.681,PT,Europe/Lisbon,coastal|Barcelona,BCN,41.297,2.083,ES,Europe/Madrid,coastal|Madrid,MAD,40.472,-3.561,ES,Europe/Madrid,city|Seville,SVQ,37.418,-5.893,ES,Europe/Madrid,desert|Rome,FCO,41.800,12.250,IT,Europe/Rome,city|Florence,FLR,43.810,11.205,IT,Europe/Rome,city|Venice,VCE,45.505,12.352,IT,Europe/Rome,city|Milan,MXP,45.630,8.723,IT,Europe/Rome,city|Zurich,ZRH,47.458,8.555,CH,Europe/Zurich,alpine|Vienna,VIE,48.110,16.570,AT,Europe/Vienna,city|Prague,PRG,50.101,14.260,CZ,Europe/Prague,city|Budapest,BUD,47.437,19.255,HU,Europe/Budapest,city|Athens,ATH,37.936,23.947,GR,Europe/Athens,coastal|Santorini,JTR,36.399,25.479,GR,Europe/Athens,coastal|Dubrovnik,DBV,42.561,18.268,HR,Europe/Zagreb,coastal|Istanbul,IST,41.262,28.742,TR,Europe/Istanbul,city|Marrakech,RAK,31.607,-8.036,MA,Africa/Casablanca,desert|Cairo,CAI,30.122,31.406,EG,Africa/Cairo,desert|Cape Town,CPT,-33.965,18.602,ZA,Africa/Johannesburg,coastal|Nairobi,NBO,-1.319,36.928,KE,Africa/Nairobi,forest|Zanzibar,ZNZ,-6.222,39.225,TZ,Africa/Dar_es_Salaam,coastal|Dubai,DXB,25.253,55.366,AE,Asia/Dubai,desert|Delhi,DEL,28.556,77.100,IN,Asia/Kolkata,city|Mumbai,BOM,19.089,72.868,IN,Asia/Kolkata,city|Hyderabad,HYD,17.240,78.429,IN,Asia/Kolkata,city|Goa,GOI,15.381,73.831,IN,Asia/Kolkata,coastal|Kathmandu,KTM,27.697,85.359,NP,Asia/Kathmandu,alpine|Colombo,CMB,7.180,79.884,LK,Asia/Colombo,coastal|Maldives,MLE,4.191,73.529,MV,Indian/Maldives,coastal|Tokyo,HND,35.549,139.780,JP,Asia/Tokyo,city|Kyoto,KIX,35.012,135.768,JP,Asia/Tokyo,city|Osaka,KIX,34.694,135.502,JP,Asia/Tokyo,city|Seoul,ICN,37.460,126.441,KR,Asia/Seoul,city|Taipei,TPE,25.080,121.233,TW,Asia/Taipei,city|Hong Kong,HKG,22.308,113.918,HK,Asia/Hong_Kong,city|Singapore,SIN,1.364,103.991,SG,Asia/Singapore,city|Bangkok,BKK,13.690,100.750,TH,Asia/Bangkok,city|Chiang Mai,CNX,18.767,98.963,TH,Asia/Bangkok,forest|Phuket,HKT,8.113,98.317,TH,Asia/Bangkok,coastal|Hanoi,HAN,21.221,105.807,VN,Asia/Ho_Chi_Minh,city|Ho Chi Minh City,SGN,10.819,106.652,VN,Asia/Ho_Chi_Minh,city|Bali,DPS,-8.748,115.167,ID,Asia/Makassar,coastal|Sydney,SYD,-33.940,151.175,AU,Australia/Sydney,coastal|Melbourne,MEL,-37.669,144.841,AU,Australia/Melbourne,city|Queenstown,ZQN,-45.021,168.739,NZ,Pacific/Auckland,alpine|Auckland,AKL,-37.008,174.785,NZ,Pacific/Auckland,coastal`.split('|').map(r=>{const[n,c,la,lo,cc,tz,m]=r.split(',');return{name:n,code:c,lat:+la,lon:+lo,cc,tz,m}});
+const EMER={US:['911','911','911'],CA:['911','911','911'],MX:['911','911','911'],BS:['911','919','911'],CR:['911','911','911'],AR:['911','911','107'],CO:['123','123','123'],PE:['105','105','116'],BR:['190','190','192'],GB:['999','999','999'],IE:['112','999','999'],JP:['110','110','119'],KR:['112','112','119'],TW:['110','110','119'],AU:['000','000','000'],NZ:['111','111','111'],SG:['999','999','995'],HK:['999','999','999'],TH:['191','191','1669'],VN:['113','113','115'],IN:['112','100','108'],NP:['100','100','102'],LK:['119','119','1990'],MV:['119','119','102'],AE:['999','999','998'],EG:['122','122','123'],MA:['19','19','15'],ZA:['112','10111','10177'],KE:['999','999','999'],TZ:['112','112','114']};
+const COUNTRY={US:'United States',CA:'Canada',MX:'Mexico',BS:'Bahamas',CR:'Costa Rica',CO:'Colombia',PE:'Peru',BR:'Brazil',AR:'Argentina',GB:'United Kingdom',IE:'Ireland',FR:'France',NL:'Netherlands',DE:'Germany',DK:'Denmark',SE:'Sweden',NO:'Norway',IS:'Iceland',PT:'Portugal',ES:'Spain',IT:'Italy',CH:'Switzerland',AT:'Austria',CZ:'Czechia',HU:'Hungary',GR:'Greece',HR:'Croatia',TR:'T\u00fcrkiye',MA:'Morocco',EG:'Egypt',ZA:'South Africa',KE:'Kenya',TZ:'Tanzania',AE:'United Arab Emirates',IN:'India',NP:'Nepal',LK:'Sri Lanka',MV:'Maldives',JP:'Japan',KR:'South Korea',TW:'Taiwan',HK:'Hong Kong',SG:'Singapore',TH:'Thailand',VN:'Vietnam',ID:'Indonesia',AU:'Australia',NZ:'New Zealand'};
 
 /* ============ helpers ============ */
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d)};
 const parseDT=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]):null};
 const fixT=s=>{const m=/(\d{1,2}):(\d{2})/.exec(String(s||''));if(!m)return'09:00';return pad(Math.min(24,+m[1]))+':'+pad(Math.min(59,+m[2]))};
 const mins=s=>{const[a,b]=s.split(':');return +a*60+ +b};
+const toHM=m=>pad(Math.floor(m/60))+':'+pad(m%60);
 const sum=o=>Object.values(o).reduce((a,b)=>a+(+b||0),0);
 const num=(v,d=0)=>v!==null&&v!==''&&v!==undefined&&isFinite(+v)?+v:d;
 const fmtMoney=(v,cur='USD')=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,maximumFractionDigits:0}).format(v)}catch(e){return cur+' '+Math.round(v)}};
@@ -633,17 +748,20 @@ const dShort=d=>d?d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',mo
 const nightsOf=s=>{const a=parseD(s.checkin),b=parseD(s.checkout);return a&&b?Math.max(0,Math.round((b-a)/864e5)):0};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const pax=t=>({Solo:1,Couple:2,Family:4,Friends:4}[t.people]||2);
 const tzOffset=(name,at)=>{try{const p=new Intl.DateTimeFormat('en-US',{timeZone:name,timeZoneName:'longOffset'}).formatToParts(at||new Date()).find(x=>x.type==='timeZoneName').value;if(p==='GMT')return 0;const m=/GMT([+-])(\d{2}):?(\d{2})?/.exec(p);return m?(m[1]==='-'?-1:1)*(+m[2]+(+(m[3]||0))/60):null}catch(e){return null}};
 const tzNow=t=>{const v=t.tzName?tzOffset(t.tzName):null;return v==null?t.tz:v};
 const hms=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1e3);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
 const atTz=(ms,tz)=>{const d=new Date(ms+tz*36e5);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
+const store={get(k,d){try{const v=localStorage.getItem('tos.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tos.'+k,JSON.stringify(v))}catch(e){}}};
 
 function normalize(t){
  t=JSON.parse(JSON.stringify(t||{}));
  t.id=t.id?String(t.id):'t-'+uid();
- t.stops=(t.stops||[]).filter(s=>s&&isFinite(+s.lat)&&isFinite(+s.lon)&&s.lat!==''&&s.lon!=='').map(s=>({name:String(s.name||'Stop'),code:s.code?String(s.code):'',lat:+s.lat,lon:+s.lon,kind:['hub','stay','day'].includes(s.kind)?s.kind:'day'}));
+ t.stops=(t.stops||[]).filter(s=>s&&s.lat!==''&&s.lon!==''&&isFinite(+s.lat)&&isFinite(+s.lon)).map(s=>({name:String(s.name||'Stop'),code:s.code?String(s.code).toUpperCase().slice(0,4):'',lat:+s.lat,lon:+s.lon,kind:['hub','stay','day'].includes(s.kind)?s.kind:'day'}));
  if(!t.stops.length)throw new Error('The trip came back without any places to put on the globe.');
- t.origin=t.origin&&isFinite(+t.origin.lat)&&t.origin.lat!==''?{name:String(t.origin.name||'Home'),code:String(t.origin.code||''),lat:+t.origin.lat,lon:+t.origin.lon}:{...BOS};
+ t.origin=t.origin&&t.origin.lat!==''&&isFinite(+t.origin.lat)?{name:String(t.origin.name||'Home'),code:String(t.origin.code||''),lat:+t.origin.lat,lon:+t.origin.lon}:{...BOS};
  const S=t.stops.length-1;
  t.itinerary=(t.itinerary||[]).map((d,i)=>({title:String(d.title||'Day '+(i+1)),stop:Math.max(0,Math.min(S,Math.round(num(d.stop)))),blocks:(d.blocks||[]).filter(b=>Array.isArray(b)&&b.length>=4).map(b=>{let s=fixT(b[0]),e=fixT(b[1]);if(mins(e)<=mins(s))e=+s.slice(0,2)>=23?'23:59':pad(+s.slice(0,2)+1)+s.slice(2);return[s,e,TYPES.includes(b[2])?b[2]:'explore',String(b[3])]}).sort((a,b)=>mins(a[0])-mins(b[0]))}));
  if(!t.itinerary.length)t.itinerary=t.stops.map((s,i)=>({title:s.name,stop:i,blocks:[]}));
@@ -654,51 +772,62 @@ function normalize(t){
  const w=t.weather||{};t.weather={temp:num(w.temp,22),cond:String(w.cond||'Fair'),hi:num(w.hi,num(w.temp,22)+2),lo:num(w.lo,num(w.temp,22)-7)};
  const v=t.visa||{};t.visa={status:['domestic','visa-free','evisa','visa-required','check'].includes(v.status)?v.status:'check',label:String(v.label||'Check entry rules'),notes:String(v.notes||''),passportMonths:num(v.passportMonths,6)};
  const e=t.emergency||{};t.emergency={general:String(e.general||'112'),police:String(e.police||e.general||'112'),ambulance:String(e.ambulance||e.general||'112')};
- t.tz=num(t.tz,0);t.tzName=typeof t.tzName==='string'?t.tzName:'';t.fx=num(t.fx,1)||1;t.currencyLocal=/^[A-Z]{3}$/.test(t.currencyLocal||'')?t.currencyLocal:'USD';t.plug=String(t.plug||'Check plug type');
+ t.tz=num(t.tz,0);t.tzName=typeof t.tzName==='string'?t.tzName:'';t.fx=num(t.fx,1)||1;t.currencyLocal=/^[A-Z]{3}$/.test(t.currencyLocal||'')?t.currencyLocal:'USD';if(t.currencyLocal==='USD')t.fx=1;t.plug=String(t.plug||'Check plug type');
  t.gems=(t.gems||[]).map(g=>({name:String(g.name||''),type:['view','food','hidden'].includes(g.type)?g.type:'hidden',stop:Math.max(0,Math.min(S,Math.round(num(g.stop)))),note:String(g.note||'')})).filter(g=>g.name);
  t.flights=(t.flights||[]).filter(f=>f&&f.from&&f.to).map(f=>({id:f.id||uid(),airline:String(f.airline||''),num:String(f.num||''),from:String(f.from).toUpperCase().slice(0,4),to:String(f.to).toUpperCase().slice(0,4),dep:parseDT(f.dep)?String(f.dep).slice(0,16):'',arr:parseDT(f.arr)?String(f.arr).slice(0,16):'',code:String(f.code||''),seat:String(f.seat||''),price:num(f.price)})).sort((a,b)=>(a.dep||'z').localeCompare(b.dep||'z'));
  t.stays=(t.stays||[]).filter(s=>s&&s.name).map(s=>({id:s.id||uid(),name:String(s.name),area:String(s.area||''),checkin:parseD(s.checkin)?String(s.checkin).slice(0,10):'',checkout:parseD(s.checkout)?String(s.checkout).slice(0,10):'',nightly:num(s.nightly),code:String(s.code||''),kind:s.kind==='Airbnb'?'Airbnb':'Hotel'})).sort((a,b)=>(a.checkin||'z').localeCompare(b.checkin||'z'));
+ t.lens=t.lens&&typeof t.lens==='object'&&!Array.isArray(t.lens)?t.lens:{};
  t.cap=num(t.cap)||Math.round(sum(spend(t))*1.1);
  ['title','region','blurb','archetype','people'].forEach(k=>t[k]=String(t[k]||''));
+ if(!t.people)t.people='Couple';
  if(!t.title)t.title=t.stops.find(s=>s.kind!=='hub')?.name||t.stops[0].name;
  return t;
 }
-/* budget with flights & stays synced from the tracker */
-function spend(t){const b={...t.budget};const st=(t.stays||[]).reduce((a,s)=>a+nightsOf(s)*s.nightly,0);if((t.stays||[]).length)b.stays=st;if((t.flights||[]).some(f=>f.price))b.flights=t.flights.reduce((a,f)=>a+f.price,0);return b}
+function spend(t){const b={...t.budget};if((t.stays||[]).length)b.stays=t.stays.reduce((a,s)=>a+nightsOf(s)*s.nightly,0);if((t.flights||[]).some(f=>f.price))b.flights=t.flights.reduce((a,f)=>a+f.price,0);return b}
+const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;return c};
 function sunsetUTCmin(lat,lon,date){const D=Math.PI/180;const start=new Date(date.getFullYear(),0,0);const doy=Math.floor((date-start)/864e5);const g=2*Math.PI/365*(doy-1);
  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
  const c=Math.cos(90.833*D)/(Math.cos(lat*D)*Math.cos(dec))-Math.tan(lat*D)*Math.tan(dec);if(c<-1||c>1)return null;return 720-4*(lon-Math.acos(c)/D)-eq}
 function nextGolden(lat,lon,now){for(let k=0;k<3;k++){const d=new Date(now.getTime()+k*864e5);const m=sunsetUTCmin(lat,lon,d);if(m==null)return null;const ss=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+m*6e4;const gh=ss-55*6e4;if(gh>now.getTime())return{gh,ss}}return null}
 
-/* AI with a hard timeout */
-async function askJSON(ai,prompt,ms=90000){
+/* AI with a hard timeout; web search when the viewer's plan allows it */
+async function askJSON(ai,prompt,{ms=90000,web=false}={}){
  const ac=new AbortController();let to;
- const timer=new Promise((_,rej)=>{to=setTimeout(()=>{try{ac.abort()}catch(e){}rej({code:'timeout'})},ms)});
- try{return await Promise.race([ai.json(prompt,{modelTier:'default',signal:ac.signal}),timer])}finally{clearTimeout(to)}
+ const timer=new Promise((_,rej)=>{to=setTimeout(()=>{try{ac.abort()}catch(e){}rej({code:'timeout',ms})},ms)});
+ const opts={modelTier:'default',signal:ac.signal};if(web)opts.webSearch=true;
+ try{return await Promise.race([ai.json(prompt,opts),timer])}finally{clearTimeout(to)}
 }
-const aiErr=e=>e&&e.code==='timeout'?'Claude took longer than 90 seconds, so Travel OS stopped waiting. Try again, or simplify the request.':e&&e.code==='not_granted'?'Travel OS needs permission to ask Claude. Allow it when prompted, then try again.':e&&e.code==='rate_limited'?'Claude is rate-limited right now. Wait a minute, then try again.':((e&&e.message)||'The request failed. Try again.');
-const SCHEMA_RULES=`Rules: real places with accurate coordinates. "origin" is the departure city with its airport code. "stops" in visiting order; the first is usually the arrival airport (kind "hub"); 3 to 6 stops. "itinerary" has exactly one entry per day; "stop" is a 0-based index into stops. Blocks are [start,end,type,title] in 24h HH:MM within the same day, type one of transit|explore|dine|buffer|stay; include layover or rest buffers. "flights" are sample flights matching the itinerary with plausible flight numbers, local "dep"/"arr" as YYYY-MM-DDTHH:MM and "price" in USD for the whole party (0 for connecting legs priced with the first). "stays" are real hotels with "checkin"/"checkout" as YYYY-MM-DD and "nightly" in USD. "budget" totals in USD for the whole party; "cap" is the upper limit. "mood" is one of coastal|alpine|city|desert|forest. "weather" is typical for those dates in °C. "visa.status" is one of domestic|visa-free|evisa|visa-required for a US passport; "passportMonths" is months of passport validity required beyond the stay. "tz" is the destination UTC offset in hours on those dates and "tzName" its IANA zone name. "fx" is approximate local currency units per USD. 4 or 5 gems with specific, real places. Write the blurb in an editorial magazine voice, one sentence.`;
-const schemaExample=()=>{const ex=JSON.parse(JSON.stringify(PRESETS[0]));delete ex.id;ex.itinerary=ex.itinerary.slice(1,3);ex.gems=ex.gems.slice(0,1);ex.flights=ex.flights.slice(0,1);ex.stays=ex.stays.slice(0,1);return JSON.stringify(ex)};
+const aiErr=e=>e&&e.code==='timeout'?`Claude took longer than ${Math.round((e.ms||90000)/1000)} seconds, so Travel OS stopped waiting. Try again.`:e&&e.code==='not_granted'?'Travel OS needs permission to ask Claude. Allow it when prompted, then try again.':e&&e.code==='rate_limited'?'Claude is rate-limited right now. Wait a minute, then try again.':((e&&e.message)||'The request failed. Try again.');
+const SCHEMA_RULES=`Rules: real places with accurate coordinates. "origin" is the traveller's home given below. "stops" in visiting order; the first is usually the arrival airport (kind "hub", with its IATA "code"); 3 to 7 stops; several cities are fine. "itinerary" has exactly one entry per day; "stop" is a 0-based index into stops. Blocks are [start,end,type,title] in 24h HH:MM within the same day, type one of transit|explore|dine|buffer|stay; include rest buffers. "flights" is an empty array. "stays" are real hotels or apartments covering every night, "checkin"/"checkout" as YYYY-MM-DD, "nightly" in USD, "code" empty. "budget" totals in USD for the whole party (stays 0, it is computed); "cap" is a sensible ceiling. "mood" is one of coastal|alpine|city|desert|forest. "weather" is typical for those dates in °C. "visa.status" is one of domestic|visa-free|evisa|visa-required for a US passport; "passportMonths" is months of validity required beyond the stay. "tz" is the destination UTC offset in hours and "tzName" its IANA zone. "currencyLocal" and "fx" (local units per USD, approximate). 4 or 5 gems with specific, real places. Blurb: one sentence in an editorial magazine voice.`;
+const schemaExample=()=>{const ex=JSON.parse(JSON.stringify(PRESETS[4]));delete ex.id;ex.origin=BOS;ex.itinerary=ex.itinerary.slice(1,3);ex.gems=ex.gems.slice(0,1);ex.flights=[];ex.stays=ex.stays.slice(0,1);return JSON.stringify(ex)};
 
-function findCity(q){const f=fold(q).split(',')[0].trim();if(!f)return null;return CITIES.find(c=>fold(c.name)===f||c.code.toLowerCase()===f)||CITIES.find(c=>fold(c.name).startsWith(f)||f.startsWith(fold(c.name)))||null}
-function starterTrip(c,start,days,origin){
- const D=Math.max(2,Math.min(14,days));const intl=c.cc!=='US';const nights=D-1;const em=EMER[c.cc]||['112','112','112'];
- const it=Array.from({length:D},(_,i)=>i===0?{title:'Arrive in '+c.name,stop:0,blocks:[['08:00','13:00','transit',`${origin.code||'Home'} to ${c.code}`],['13:00','14:00','buffer','Arrival buffer'],['15:00','16:30','stay','Check in'],['19:30','21:30','dine','First dinner in '+c.name]]}:i===D-1?{title:'Homeward',stop:0,blocks:[['08:30','10:30','buffer','Pack and check out'],['12:00','18:00','transit',`${c.code} to ${origin.code||'home'}`]]}:{title:'Day in '+c.name,stop:0,blocks:[['09:30','12:30','explore','Morning in '+c.name],['13:00','14:30','dine','Long lunch'],['15:30','18:00','explore','Afternoon wander'],['20:00','22:00','dine','Dinner']]});
- const end=parseD(start);end.setDate(end.getDate()+D-1);const at=parseD(start);
- return normalize({id:'c-'+uid(),archetype:'Custom trip',title:`${c.name}, ${D} days`,region:COUNTRY[c.cc]||c.cc,mood:c.m,people:'Couple',depart:start,
-  blurb:'A starter trip built offline. Ask the copilot to fill in neighbourhoods, places and bookings.',
+function findCity(q){const f=fold(q).split(',')[0].trim();if(!f)return null;return CITIES.find(c=>fold(c.name)===f||c.code.toLowerCase()===f)||CITIES.find(c=>fold(c.name).startsWith(f)||(f.length>3&&f.startsWith(fold(c.name))))||null}
+function starterTrip(list,start,days,origin,people){
+ const D=Math.max(2,Math.min(21,days));const first=list[0];const intl=list.some(c=>c.cc!=='US');const em=EMER[first.cc]||['112','112','112'];
+ const per=Math.max(1,Math.floor((D-1)/list.length));
+ const stopFor=i=>Math.min(list.length-1,Math.floor(Math.max(0,i-0.01)/per));
+ const it=Array.from({length:D},(_,i)=>{const c=list[stopFor(i)];if(i===0)return{title:'Arrive in '+c.name,stop:0,blocks:[['08:00','13:00','transit',`${origin.code||'Home'} to ${c.code}`],['13:00','14:00','buffer','Arrival buffer'],['15:00','16:30','stay','Check in'],['19:30','21:30','dine','First dinner in '+c.name]]};
+  if(i===D-1)return{title:'Homeward',stop:list.length-1,blocks:[['08:30','10:30','buffer','Pack and check out'],['12:00','18:00','transit',`${list[list.length-1].code} to ${origin.code||'home'}`]]};
+  const prev=list[stopFor(i-1)];if(c!==prev)return{title:'On to '+c.name,stop:stopFor(i),blocks:[['09:00','13:00','transit',`${prev.name} to ${c.name}`],['14:00','15:00','stay','Check in'],['16:00','18:30','explore','First wander in '+c.name],['20:00','22:00','dine','Dinner']]};
+  return{title:'Day in '+c.name,stop:stopFor(i),blocks:[['09:30','12:30','explore','Morning in '+c.name],['13:00','14:30','dine','Long lunch'],['15:30','18:00','explore','Afternoon wander'],['20:00','22:00','dine','Dinner']]}});
+ const name=list.map(c=>c.name).join(' → ');
+ return normalize({id:'c-'+uid(),archetype:'Custom trip',title:list.length>1?name:`${first.name}, ${D} days`,region:[...new Set(list.map(c=>COUNTRY[c.cc]||c.cc))].join(' & '),mood:first.m,people:people||'Couple',depart:start,
+  blurb:'A starter trip built offline. Use Local Lens and the finders to fill in places, fares and stays.',
   weather:{temp:20,cond:'Forecast not set',hi:22,lo:14},
-  visa:intl?{status:'check',label:'Check entry rules',notes:'This trip was built offline, so entry rules aren\u2019t filled in. Ask the copilot, or check the US State Department page for '+(COUNTRY[c.cc]||'this country')+'.',passportMonths:6}:{status:'domestic',label:'Domestic trip',notes:'Bring a REAL ID or passport for the flight.',passportMonths:0},
-  origin,stops:[{name:c.name,code:c.code,lat:c.lat,lon:c.lon,kind:'stay'}],itinerary:it,
-  budget:{flights:intl?1400:700,stays:220*nights,food:110*D,experiences:70*D,transit:35*D},
-  flights:[],stays:[],gems:[],emergency:{general:em[0],police:em[1],ambulance:em[2]},tz:tzOffset(c.tz,at)??0,tzName:c.tz,currencyLocal:'USD',fx:1,plug:'Check plug type'});
+  visa:intl?{status:'check',label:'Check entry rules',notes:'Built offline, so entry rules aren\u2019t filled in. Ask the copilot, or check the US State Department page for '+(COUNTRY[first.cc]||'this country')+'.',passportMonths:6}:{status:'domestic',label:'Domestic trip',notes:'Bring a REAL ID or passport for the flight.',passportMonths:0},
+  origin,stops:list.map(c=>({name:c.name,code:c.code,lat:c.lat,lon:c.lon,kind:'stay'})),itinerary:it,
+  budget:{flights:intl?1400:700,stays:220*(D-1),food:110*D,experiences:70*D,transit:35*D},
+  flights:[],stays:[],gems:[],emergency:{general:em[0],police:em[1],ambulance:em[2]},tz:tzOffset(first.tz,parseD(start))??0,tzName:first.tz,currencyLocal:'USD',fx:1,plug:'Check plug type'});
 }
+const splitDest=q=>q.split(/\s*(?:→|->|\+|;|\bthen\b|\bto\b)\s*/i).map(s=>s.trim()).filter(Boolean);
+function slot(blocks,dur,pref){const busy=blocks.map(b=>[mins(b[0]),mins(b[1])]);const free=(s,e)=>e<=24*60&&!busy.some(([a,b])=>s<b&&a<e);for(const s of pref)if(free(s,s+dur))return[s,s+dur];for(let s=9*60;s+dur<=23*60;s+=30)if(free(s,s+dur))return[s,s+dur];return null}
 
 function useNow(step=1000){const[n,setN]=useState(()=>new Date());useEffect(()=>{const id=setInterval(()=>setN(new Date()),step);return()=>clearInterval(id)},[step]);return n}
 function useSpring(target,k=230,c=21){const[x,setX]=useState(target);const s=useRef({x:target,v:0});useEffect(()=>{let raf,last=performance.now();const step=now=>{const dt=Math.min((now-last)/1000,.032);last=now;const S=s.current;const f=-k*(S.x-target)-c*S.v;S.v+=f*dt;S.x+=S.v*dt;if(Math.abs(S.v)<.02&&Math.abs(S.x-target)<.05){S.x=target;S.v=0;setX(target);return}setX(S.x);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);return()=>cancelAnimationFrame(raf)},[target]);return x}
 function useMedia(q){const[m,setM]=useState(()=>matchMedia(q).matches);useEffect(()=>{const mq=matchMedia(q),f=()=>setM(mq.matches);mq.addEventListener('change',f);return()=>mq.removeEventListener('change',f)},[q]);return m}
 function useOutside(open,setOpen,ref){useEffect(()=>{if(!open)return;const f=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false)};const k=e=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('pointerdown',f);document.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',f);document.removeEventListener('keydown',k)}},[open])}
+function useTicker(on){const[s,setS]=useState(0);useEffect(()=>{if(!on)return;setS(0);const id=setInterval(()=>setS(x=>x+1),1000);return()=>clearInterval(id)},[on]);return s}
 
 /* ============ atoms ============ */
 const DIG=[0,1,2,3,4,5,6,7,8,9].map(d=><span key={d}>{d}</span>);
@@ -714,74 +843,116 @@ const I={
  atlas:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg>,
  travel:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 6v12" strokeDasharray="2 2"/><path d="M6 10.5l2.2 1.2L11 9.5M6 14h5"/></svg>,
  itinerary:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg>,
+ lens:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>,
  budget:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/><path d="M4 20h16"/></svg>,
  chev:<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 4.5l3 3 3-3"/></svg>,
  sun:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>,
+ home:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>,
  plane:<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 00-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-6z"/></svg>,
  send:<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>,
  check:<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2.5 6.2l2.3 2.3L9.5 3.8"/></svg>,
  x:<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>,
- ext:<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M5 2H2v8h8V7M7 2h3v3M10 2L5.5 6.5"/></svg>
+ ext:<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M5 2H2v8h8V7M7 2h3v3M10 2L5.5 6.5"/></svg>,
+ search:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
 };
-const MODS=[['discover','Discover','Trip Forge'],['atlas','Atlas','3D globe'],['travel','Flights & Stays','Bookings tracker'],['itinerary','Itinerary','Schedule & gems'],['budget','Budget & Visa','Spend and entry rules']];
+const MODS=[['discover','Discover','Forge & Anywhere'],['atlas','Atlas','3D globe'],['travel','Flights & Stays','Fares, hotels, bookings'],['itinerary','Itinerary','Day by day'],['lens','Local Lens','Eat, drink, see'],['budget','Budget & Visa','Spend and entry rules']];
 function Kick({children}){return <div className="kick"><i/>{children}</div>}
+function Src({url,label='Source'}){const u=safeUrl(url);return u?<a className="lnk" href={u} target="_blank" rel="noopener">{label} {I.ext}</a>:null}
+function Busy({secs,limit,text}){return <div className="busy glass"><span className="orb"/><div><div className="bt">{text}</div><div className="note">{secs}s · stops waiting after {limit}s</div></div></div>}
 
-/* ============ top bar + trip switcher ============ */
-function Switcher({trip,library,launch,ai,say}){
- const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);
- const def=()=>{const d=new Date();d.setDate(d.getDate()+42);return ymd(d)};
- const[dest,setDest]=useState('');const[start,setStart]=useState(def);const[days,setDays]=useState(5);const[busy,setBusy]=useState(false);const[err,setErr]=useState('');
- const create=async e=>{e.preventDefault();setErr('');const q=dest.trim();if(!q){setErr('Type a destination first.');return}if(!parseD(start)){setErr('Pick a start date.');return}
-  const D=Math.max(2,Math.min(14,+days||5));const city=findCity(q);
-  if(!ai){if(!city){setErr(`“${q}” isn’t in the offline list and AI isn’t available here. Try a major city, like Lisbon or Tokyo.`);return}launch(starterTrip(city,start,D,BOS));setOpen(false);setDest('');return}
+/* ============ trip creation (shared by hero, switcher, anywhere) ============ */
+function useCreator({ai,home,launch,say}){
+ const[busy,setBusy]=useState(false);const secs=useTicker(busy);
+ const create=async({dest,start,days,people='Couple'})=>{
+  const q=String(dest||'').trim();if(!q)throw new Error('Type a destination first.');if(!parseD(start))throw new Error('Pick a start date.');
+  const D=Math.max(2,Math.min(21,+days||5));const parts=splitDest(q);const known=parts.map(findCity);const offline=known.every(Boolean)?known:null;
+  if(!ai){if(!offline)throw new Error(`“${q}” isn’t in the offline city list and AI isn’t available here. Try a major city, like Lisbon or Tokyo.`);launch(starterTrip(offline,start,D,home,people));return}
   setBusy(true);
-  try{const r=await askJSON(ai,`You are Travel OS's trip builder. Today is ${ymd(new Date())}. Build one trip to "${q}" for a couple flying from Boston (BOS), US passport. It starts on ${start} and lasts exactly ${D} days ("depart" must be ${start}, itinerary length ${D}). Return JSON only: {"trip": trip}, where trip follows this example's schema exactly:\n${schemaExample()}\n${SCHEMA_RULES} Set "archetype" to "Custom trip".`);
-   const t=normalize({...(r&&r.trip),depart:start,id:'c-'+uid()});launch(t);setOpen(false);setDest('')}
-  catch(e2){if(city){launch(starterTrip(city,start,D,BOS));setOpen(false);setDest('');say(aiErr(e2)+' Built an offline starter trip instead.',false)}else setErr(aiErr(e2))}
+  try{const r=await askJSON(ai,`You are Travel OS's trip builder. Today is ${ymd(new Date())}. Build one trip to "${q}" for ${people.toLowerCase()} travellers flying from ${home.name} (${home.code}), US passport. If the destination names several places, visit them all in a sensible order. It starts on ${start} and lasts exactly ${D} days ("depart" must be ${start}, itinerary length ${D}). Return JSON only: {"trip": trip}, where trip follows this example's schema exactly:\n${schemaExample()}\n${SCHEMA_RULES} Set "archetype" to "Custom trip" and "people" to "${people}".`,{ms:100000});
+   launch(normalize({...(r&&r.trip),origin:home,depart:start,id:'c-'+uid()}))}
+  catch(e){if(offline){launch(starterTrip(offline,start,D,home,people));say(aiErr(e)+' Built an offline starter trip instead.',false)}else{setBusy(false);throw new Error(aiErr(e))}}
   setBusy(false)};
+ return{create,busy,secs};
+}
+function NewTripForm({creator,compact,onDone,home}){
+ const def=()=>{const d=new Date();d.setDate(d.getDate()+42);return ymd(d)};
+ const[dest,setDest]=useState('');const[start,setStart]=useState(def);const[days,setDays]=useState(6);const[people,setPeople]=useState('Couple');const[err,setErr]=useState('');
+ const go=async e=>{e.preventDefault();setErr('');try{await creator.create({dest,start,days,people});setDest('');onDone&&onDone()}catch(x){setErr(x.message)}};
+ return <form className={'ntf'+(compact?' compact':'')} onSubmit={go}>
+  <div className="ntq">{I.search}<input id={compact?'sw-dest':'hero-dest'} value={dest} onChange={e=>setDest(e.target.value)} list="cities" placeholder="Anywhere: “Lisbon”, “Tokyo → Kyoto → Seoul”" aria-label="Destination" disabled={creator.busy}/></div>
+  <div className="ntr"><label className="fld"><span>Start</span><input id={compact?'sw-start':'hero-start'} className="inp" type="date" value={start} onChange={e=>setStart(e.target.value)} disabled={creator.busy}/></label>
+   <label className="fld"><span>Days</span><input id={compact?'sw-days':'hero-days'} className="inp" type="number" min="2" max="21" value={days} onChange={e=>setDays(e.target.value)} disabled={creator.busy}/></label>
+   <label className="fld"><span>Who</span><select id={compact?'sw-who':'hero-who'} className="inp" value={people} onChange={e=>setPeople(e.target.value)} disabled={creator.busy}>{['Solo','Couple','Family','Friends'].map(p=><option key={p}>{p}</option>)}</select></label>
+   <button className="btn gold" disabled={creator.busy}>{creator.busy?<><span className="orb sm"/>{creator.secs}s</>:'Plan trip'}</button></div>
+  <div className="note">{creator.busy?'Claude is planning the days and stays. This can take up to a minute.':err?<span className="err">{err}</span>:`From ${home.name} (${home.code}). Separate several places with → or +.`}</div>
+ </form>;
+}
+
+/* ============ top bar ============ */
+function HomeChip({home,setHome,ai}){
+ const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);const[q,setQ]=useState('');const[busy,setBusy]=useState(false);const[err,setErr]=useState('');
+ const save=async e=>{e.preventDefault();setErr('');const c=findCity(q);if(c){setHome({name:c.name,code:c.code,lat:c.lat,lon:c.lon,tzName:c.tz});setOpen(false);setQ('');return}
+  if(!ai){setErr('Not in the offline list. Try the nearest major airport city.');return}
+  setBusy(true);try{const r=await askJSON(ai,`Give the main international airport for "${q}". Return JSON only: {"name":"city name","code":"IATA code","lat":number,"lon":number,"tzName":"IANA zone"}.`,{ms:45000});if(!r||!isFinite(+r.lat))throw new Error('Couldn\u2019t find that place.');setHome({name:String(r.name),code:String(r.code||'').toUpperCase().slice(0,4),lat:+r.lat,lon:+r.lon,tzName:String(r.tzName||'')});setOpen(false);setQ('')}catch(x){setErr(aiErr(x))}setBusy(false)};
+ return <div className={'sw home'+(open?' open':'')} ref={ref}>
+  <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} title="Home airport">{I.home}<span>{home.code||home.name}</span>{I.chev}</button>
+  <form className="swm" onSubmit={save} style={{width:300}}><div className="lab" style={{padding:'2px 4px 8px'}}>Home airport · every trip and fare search starts here</div>
+   <input id="home-city" className="inp" value={q} onChange={e=>setQ(e.target.value)} placeholder={`${home.name} (${home.code})`} list="cities" disabled={busy} tabIndex={open?0:-1}/>
+   <button className="btn gold" style={{width:'100%',marginTop:8}} disabled={busy||!q.trim()} tabIndex={open?0:-1}>{busy?'Looking it up…':'Set home'}</button>
+   {err&&<div className="note err" style={{marginTop:6}}>{err}</div>}</form>
+ </div>;
+}
+function Switcher({trip,library,launch,creator,home,clear}){
+ const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);
  return <div className={'sw'+(open?' open':'')} ref={ref}>
-  <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} aria-haspopup="dialog"><span className="sdot" style={{background:MOODS[trip.mood].a1}}/><span className="swt">{trip.title}</span><span className="swr">{trip.region}</span>{I.chev}</button>
+  <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} aria-haspopup="dialog">{trip?<><span className="sdot" style={{background:MOODS[trip.mood].a1}}/><span className="swt">{trip.title}</span><span className="swr">{trip.region}</span></>:<span className="swt" style={{color:'var(--mute)'}}>Choose a trip</span>}{I.chev}</button>
   <div className="swm" role="dialog" aria-label="Switch trip">
-   <div className="lab" style={{padding:'4px 8px 6px'}}>Your trips</div>
-   <div className="swl">{library.map((t,i)=><button key={t.id} style={{'--i':i}} className={t.id===trip.id?'on':''} onClick={()=>{launch(t);setOpen(false)}} tabIndex={open?0:-1}><span className="sdot" style={{background:MOODS[t.mood].a1}}/><span style={{flex:1,minWidth:0}}><b>{t.title}</b><span>{t.region} · {t.days} days · {dShort(parseD(t.depart))}</span></span>{t.id===trip.id&&<em>Active</em>}</button>)}</div>
-   <form className="swf" onSubmit={create}>
-    <div className="lab">New trip</div>
-    <input id="sw-dest" className="inp" list="cities" value={dest} onChange={e=>setDest(e.target.value)} placeholder="Destination, e.g. Lisbon" disabled={busy} tabIndex={open?0:-1}/>
-    <datalist id="cities">{CITIES.map(c=><option key={c.code} value={c.name}/>)}</datalist>
-    <div style={{display:'flex',gap:8}}><input id="sw-start" className="inp" type="date" value={start} onChange={e=>setStart(e.target.value)} disabled={busy} aria-label="Start date" tabIndex={open?0:-1}/><input id="sw-days" className="inp" type="number" min="2" max="14" value={days} onChange={e=>setDays(e.target.value)} disabled={busy} aria-label="Days" style={{width:84}} tabIndex={open?0:-1}/></div>
-    <button className="btn gold" disabled={busy} tabIndex={open?0:-1}>{busy?<><span className="orb sm"/>Building with Claude…</>:'Create trip'}</button>
-    {err&&<div className="err note">{err}</div>}
-    <div className="note">{ai?'Claude plans the days, flights and stays. If it’s slow, major cities fall back to an offline starter trip.':'Offline mode: major cities only.'}</div>
-   </form>
+   <NewTripForm creator={creator} compact home={home} onDone={()=>setOpen(false)}/>
+   <div className="lab" style={{padding:'12px 8px 6px'}}>Your trips</div>
+   <div className="swl">{library.map((t,i)=><button key={t.id} className={trip&&t.id===trip.id?'on':''} onClick={()=>{launch(t);setOpen(false)}} tabIndex={open?0:-1}><span className="sdot" style={{background:MOODS[t.mood].a1}}/><span style={{flex:1,minWidth:0}}><b>{t.title}</b><span>{t.region} · {t.days} days · {dShort(parseD(t.depart))}</span></span>{trip&&t.id===trip.id&&<em>Active</em>}</button>)}</div>
+   {trip&&<button className="btn sm" style={{margin:'8px 8px 4px'}} onClick={()=>{clear();setOpen(false)}} tabIndex={open?0:-1}>Back to the world view</button>}
   </div>
  </div>;
 }
-function TopBar({trip,module,setModule,install,library,launch,ai,say}){
- const now=useNow();const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);
- const ms=Math.max(0,d0-now);
+function TopBar({trip,module,setModule,install,library,launch,creator,home,setHome,ai,clear}){
+ const now=useNow();let ms=0;if(trip){const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);ms=Math.max(0,d0-now)}
  return <header className="bar">
   <div className="mark">Travel <b>OS</b></div>
-  <Switcher trip={trip} library={library} launch={launch} ai={ai} say={say}/>
+  <HomeChip home={home} setHome={setHome} ai={ai}/>
+  <Switcher trip={trip} library={library} launch={launch} creator={creator} home={home} clear={clear}/>
   <span style={{flex:1}}/>
-  <div className="cd" title="Countdown to departure"><span className="live"/><Roll v={Math.floor(ms/864e5)}/><small>days</small><span className="hm">{hms(ms%864e5)}</span></div>
-  <div className="cap" title="Typical weather on arrival">{I.sun}<span>{trip.weather.temp}°C</span><span className="hm">{trip.weather.cond}</span></div>
+  {trip&&<div className="cd" title="Countdown to departure"><span className="live"/><Roll v={Math.floor(ms/864e5)}/><small>days</small><span className="hm">{hms(ms%864e5)}</span></div>}
+  {trip&&<div className="cap" title="Typical weather on arrival">{I.sun}<span>{trip.weather.temp}°C</span><span className="hm">{trip.weather.cond}</span></div>}
   {install&&<button className="cap" onClick={install.go}>{install.label}</button>}
   <button className={'tog'+(module==='discover'?' on':'')} onClick={()=>setModule(module==='discover'?'atlas':'discover')}>{React.cloneElement(I.discover,{width:15,height:15})}Trip Forge</button>
  </header>;
 }
-
-/* ============ dock ============ */
 function Dock({module,setModule}){
  const row=useMedia('(max-width:720px)');const idx=MODS.findIndex(m=>m[0]===module);const ref=useRef();
- const pos=useSpring(idx*(row?56:56));
- const off=row&&ref.current?(ref.current.clientWidth-56*MODS.length)/2:0;
+ const pos=useSpring(idx*56);const off=row&&ref.current?(ref.current.clientWidth-56*MODS.length)/2:0;
  return <nav className="dock" aria-label="Modules" ref={ref}>
   <div className="pillx" style={{transform:row?`translateX(${pos+off+2}px)`:`translateY(${pos}px)`}}/>
   {MODS.map(([k,n,s])=><button key={k} className={'dk'+(k===module?' on':'')} onClick={()=>setModule(k)} aria-label={n} aria-current={k===module?'page':undefined}>{I[k]}<span className="tip">{n} <span style={{color:'var(--dim)'}}>{s}</span></span></button>)}
  </nav>;
 }
 
-/* ============ discover / trip forge ============ */
+/* ============ world view (no trip) ============ */
+function Hero({creator,home,library,launch,setModule}){
+ return <div className="hero">
+  <div className="hero-c glass st" style={{'--i':0}}>
+   <Kick>Travel OS</Kick>
+   <h1 className="hh">Where to next?</h1>
+   <p className="lede">Plan anywhere from {home.name}: one city or a run of them. Claude drafts the days, the stays and the local picks.</p>
+   <NewTripForm creator={creator} home={home}/>
+   <div className="hero-or"><span>or start from a sample</span></div>
+   <div className="chipsr">{library.filter(t=>t.id.startsWith('p-')).map(t=><button key={t.id} className="tchip" onClick={()=>launch(t)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button>)}</div>
+   <button className="btn" style={{marginTop:14}} onClick={()=>setModule('discover')}>Not sure where? Explore Anywhere mode</button>
+  </div>
+ </div>;
+}
+function NoTrip({setModule}){return <div className="mod"><div className="empty glass st" style={{'--i':0,padding:24}}><h2 style={{fontSize:30,marginBottom:6}}>No trip loaded</h2><p>Plan one from the world view or pick a sample.</p><button className="btn gold" onClick={()=>setModule('atlas')}>Go to the world view</button></div></div>}
+
+/* ============ discover: forge + anywhere ============ */
 const FILTERS=[['Mood',['Editorial Chill','Scenic Road Trip','Nature & Hikes','City & Food','Coastal Luxury']],['Time',['3–4 days','5–7 days','10+ days']],['Budget',['Lean, under $1.5k','Balanced, $1.5k–3.5k','Splurge, $4k+']],['People',['Solo','Couple','Family','Friends']],['Visa',['Domestic / no visa','Visa-free or eVisa','International, any']]];
 function Pill({label,value,options,onChange}){
  const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);
@@ -791,52 +962,73 @@ function Pill({label,value,options,onChange}){
 function Spark({t}){const pts=[t.origin,...t.stops];const lo=pts.map(p=>p.lon),la=pts.map(p=>p.lat);const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);const W=260,H=40;const P=pts.map(p=>[8+(p.lon-x0)/Math.max(1e-3,x1-x0)*(W-16),H-6-(p.lat-y0)/Math.max(1e-3,y1-y0)*(H-12)]);
  const d=P.map((p,i)=>{if(!i)return`M${p[0]},${p[1]}`;const q=P[i-1];return`Q${(p[0]+q[0])/2},${Math.min(p[1],q[1])-12} ${p[0]},${p[1]}`}).join(' ');
  return <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><path d={d} fill="none" stroke="rgba(229,169,109,.7)" strokeWidth="1.2" strokeDasharray="3 3"/>{P.map((p,i)=><circle key={i} cx={p[0]} cy={p[1]} r={i?2.6:2} fill={i?'#E5A96D':'#8B909B'}/>)}</svg>}
+function Tilt({className,style,children,onMouseEnter}){const ref=useRef();
+ const mv=e=>{const el=ref.current,r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');el.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg');el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%')};
+ const lv=()=>{ref.current.style.setProperty('--rx','0deg');ref.current.style.setProperty('--ry','0deg')};
+ return <article ref={ref} className={className} style={style} onMouseMove={mv} onMouseLeave={lv} onMouseEnter={onMouseEnter}>{children}</article>}
 function TripCard({t,onLaunch,cur,i}){
- const ref=useRef();
- const mv=e=>{const el=ref.current,r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--rx',((.5-y)*9).toFixed(2)+'deg');el.style.setProperty('--ry',((x-.5)*11).toFixed(2)+'deg');el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%')};
- const lv=()=>{const el=ref.current;el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')};
  const vs={domestic:['e','Domestic'],'visa-free':['e','Visa-free'],evisa:['g','eVisa'],'visa-required':['r','Visa required'],check:['g','Check entry']}[t.visa.status];
- return <article ref={ref} className={'tc glass st'+(cur?' cur':'')} style={{'--i':i+3}} onMouseMove={mv} onMouseLeave={lv}>
-  <div className="arc">{t.archetype||'Option '+(i+1)}</div>
-  <h3>{t.title}</h3><div className="rg">{t.region}</div>
-  <Spark t={t}/>
-  <p>{t.blurb}</p>
+ return <Tilt className={'tc glass st'+(cur?' cur':'')} style={{'--i':i+3}}>
+  <div className="arc">{t.archetype||'Option '+(i+1)}</div><h3>{t.title}</h3><div className="rg">{t.region}</div>
+  <Spark t={t}/><p>{t.blurb}</p>
   <div className="chips"><span className="chip">{t.days} days</span><span className="chip g">≈ {fmtMoney(sum(spend(t)))}</span><span className="chip">{t.weather.temp}°C</span><span className={'chip '+vs[0]}>{vs[1]}</span></div>
   <button className={'btn '+(cur?'':'gold')} onClick={()=>onLaunch(t)} disabled={cur}>{cur?'Running in Travel OS':'Launch in Travel OS'}</button>
- </article>;
+ </Tilt>;
 }
-function Discover({ai,trip,results,setResults,launch}){
- const[f,setF]=useState({Mood:'Coastal Luxury',Time:'5–7 days',Budget:'Splurge, $4k+',People:'Couple',Visa:'Visa-free or eVisa'});
- const[vibe,setVibe]=useState('');const[from,setFrom]=useState('Boston');const[busy,setBusy]=useState(false);const[err,setErr]=useState('');const[phase,setPhase]=useState(0);const[secs,setSecs]=useState(0);
- const PH=['Reading your filters','Scouting three directions','Plotting coordinates and arcs','Pricing flights and stays'];
- useEffect(()=>{if(!busy)return;setSecs(0);const id=setInterval(()=>setSecs(s=>s+1),1000);return()=>clearInterval(id)},[busy]);
- useEffect(()=>{setPhase(Math.floor(secs/8)%PH.length)},[secs]);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function Anywhere({ai,home,creator,globe,places,setPlaces}){
+ const nm=new Date().getMonth();const[month,setMonth]=useState(MONTHS[(nm+2)%12]);const[budget,setBudget]=useState('Balanced, $1.5k–3.5k');const[days,setDays]=useState('5–7 days');const[vibe,setVibe]=useState('');const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');
+ const run=async e=>{e&&e.preventDefault();if(!ai){setErr('Anywhere mode needs Claude, and it isn\u2019t available in this view.');return}setBusy(true);setErr('');
+  try{const r=await askJSON(ai,`Suggest 8 varied destinations around the world for a trip in ${month} from ${home.name} (${home.code}), US passport. Length: ${days}. Budget for two people including flights: ${budget}. Vibe: "${vibe||'open to anything'}". Favour places that are in good season in ${month}. Return JSON only: {"places":[{"name":"city or region","country":"","lat":number,"lon":number,"code":"nearest airport IATA","estCost":number (USD total for two, flights from ${home.code} plus stay),"flightHours":number (typical door-to-door flying time from ${home.code}),"weather":"short phrase for ${month}","why":"one vivid sentence","mood":"coastal|alpine|city|desert|forest"}]}.`,{ms:90000});
+   const L=(r&&r.places||[]).filter(p=>isFinite(+p.lat)&&isFinite(+p.lon)).map(p=>({...p,lat:+p.lat,lon:+p.lon,estCost:num(p.estCost),flightHours:num(p.flightHours)}));if(!L.length)throw new Error('No destinations came back. Try a different vibe.');setPlaces(L)}catch(x){setErr(aiErr(x))}setBusy(false)};
+ const plan=p=>{const mi=MONTHS.indexOf(month);const now=new Date();let y=now.getFullYear();if(mi<now.getMonth()||(mi===now.getMonth()&&now.getDate()>10))y++;const d=new Date(y,mi,12);if(d-now<21*864e5)d.setDate(d.getDate()+21);const D=days.startsWith('3')?4:days.startsWith('10')?10:6;creator.create({dest:`${p.name}, ${p.country}`,start:ymd(d),days:D}).catch(x=>setErr(x.message))};
+ return <div>
+  <form className="forge glass st" style={{'--i':1}} onSubmit={run}>
+   <Pill label="Month" value={month} options={MONTHS} onChange={setMonth}/><Pill label="Time" value={days} options={['3–4 days','5–7 days','10+ days']} onChange={setDays}/><Pill label="Budget" value={budget} options={['Lean, under $1.5k','Balanced, $1.5k–3.5k','Splurge, $4k+']} onChange={setBudget}/>
+   <input id="any-vibe" className="vin" value={vibe} onChange={e=>setVibe(e.target.value)} placeholder="Vibe, e.g. “warm, walkable, great food”" aria-label="Vibe"/>
+   <button className="btn gold forgeb" disabled={busy}>{busy?'Searching…':'Light up the globe'}</button>
+  </form>
+  {busy&&<Busy secs={secs} limit={90} text="Scanning the globe for good-in-season places"/>}
+  {creator.busy&&<Busy secs={creator.secs} limit={100} text="Planning that trip"/>}
+  {err&&<div className="panel glass err" role="alert">{err}</div>}
+  {places.length>0&&<div className="anyg">{places.map((p,i)=><Tilt key={p.name+i} className="ap glass st" style={{'--i':i}} onMouseEnter={()=>{globe.current?.flyTo(p.lat,p.lon);globe.current?.setActive(i+1)}}>
+   <div className="aph"><span className="sdot" style={{background:(MOODS[p.mood]||MOODS.coastal).a1}}/><span className="lab">{p.country}</span><span className="lab" style={{marginLeft:'auto'}}>{p.flightHours?`~${p.flightHours}h flying`:''}</span></div>
+   <h3>{p.name}</h3><p>{p.why}</p>
+   <div className="chips"><span className="chip g">≈ {fmtMoney(p.estCost)} for two</span>{p.weather&&<span className="chip">{p.weather}</span>}</div>
+   <button className="btn sm gold" onClick={()=>plan(p)} disabled={creator.busy}>Plan this trip</button>
+  </Tilt>)}</div>}
+  {places.length>0&&<p className="note">Costs are Claude’s rough estimates, not live prices. Fare Finder checks real fares once you plan a trip.</p>}
+ </div>;
+}
+function Discover({ai,trip,results,setResults,launch,home,creator,globe,places,setPlaces,tab,setTab}){
+ const[f,setF]=useState({Mood:'City & Food',Time:'5–7 days',Budget:'Balanced, $1.5k–3.5k',People:'Couple',Visa:'International, any'});
+ const[vibe,setVibe]=useState('');const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');
  const forge=async()=>{
-  if(!ai){setErr('AI forging isn\u2019t available in this view. The sample trips below still launch, and the trip switcher builds offline starter trips.');return}
+  if(!ai){setErr('AI forging isn\u2019t available in this view. The sample trips still launch, and the top bar builds offline starter trips.');return}
   setBusy(true);setErr('');
-  const prompt=`You are the Trip Forge inside Travel OS, an editorial travel planner. Today is ${ymd(new Date())}.
-Design exactly 3 distinct trips for a traveller departing from ${from||'Boston'} (US passport assumed).
-Filters: mood=${f.Mood}; duration=${f.Time}; budget=${f.Budget} total for the party; party=${f.People}; visa preference=${f.Visa}.
-Vibe in their words: "${vibe||'surprise me'}".
+  try{const r=await askJSON(ai,`You are the Trip Forge inside Travel OS. Today is ${ymd(new Date())}. Design exactly 3 distinct trips anywhere in the world (vary the continents unless the vibe says otherwise) for a traveller from ${home.name} (${home.code}), US passport.
+Filters: mood=${f.Mood}; duration=${f.Time}; budget=${f.Budget} total for the party; party=${f.People}; visa preference=${f.Visa}. Vibe: "${vibe||'surprise me'}".
 Archetypes, in order: "The Classic", "The Hidden Gem", "The Wildcard".
 Return JSON only: {"trips":[trip,trip,trip]}. Each trip follows this example's schema exactly:
 ${schemaExample()}
-${SCHEMA_RULES} "depart" is a date in a sensible season, at least 4 weeks after today, as YYYY-MM-DD.`;
-  try{const r=await askJSON(ai,prompt,120000);const list=(r&&r.trips||[]).map(x=>{try{return normalize({...x,id:'f-'+uid()})}catch(e){return null}}).filter(Boolean);if(!list.length)throw new Error('The forge returned no usable trips. Try again or loosen a filter.');setResults(list)}
-  catch(e){setErr(aiErr(e).replace('90 seconds','2 minutes'))}
+${SCHEMA_RULES} "depart" is a date in a good season, at least 4 weeks after today, as YYYY-MM-DD. "people" is "${f.People}".`,{ms:150000});
+   const list=(r&&r.trips||[]).map(x=>{try{return normalize({...x,origin:home,id:'f-'+uid()})}catch(e){return null}}).filter(Boolean);if(!list.length)throw new Error('The forge returned no usable trips. Try again or loosen a filter.');setResults(list)}
+  catch(e){setErr(aiErr(e))}
   setBusy(false);
  };
  return <div className="mod wide">
-  <div className="st" style={{'--i':0}}><Kick>Discover</Kick><h1 className="h">Forge your next three trips</h1><p className="lede">Set the mood, time and money. Travel OS drafts a classic, a hidden gem and a wildcard; launching one loads it everywhere.</p></div>
-  <div className="forge glass st" style={{'--i':1}}>{FILTERS.map(([k,o])=><Pill key={k} label={k} value={f[k]} options={o} onChange={v=>setF({...f,[k]:v})}/>)}
-   <label className="pill fromp"><span className="pl">From</span><input id="from" value={from} onChange={e=>setFrom(e.target.value)} aria-label="Departure city"/></label></div>
-  <form className="vibe glass st" style={{'--i':2}} onSubmit={e=>{e.preventDefault();forge()}}>
-   <input id="vibe" value={vibe} onChange={e=>setVibe(e.target.value)} placeholder="Describe the vibe: “long lunches, no early alarms, somewhere with cliffs”" aria-label="Vibe prompt"/>
-   <button className="btn gold forgeb" disabled={busy} type="submit">{busy?'Forging…':'Forge 3 trips'}</button>
-  </form>
-  {busy&&<div className="forging glass"><div className="orb"/><div style={{flex:1}}><div style={{fontFamily:'var(--serif)',fontSize:19}}>{PH[phase]}</div><div className="note">{secs}s · Travel OS stops waiting after 2 minutes.</div></div></div>}
-  {err&&<div className="panel glass err st" role="alert">{err}</div>}
-  <div className="cards">{results.map((t,i)=><TripCard key={t.id} t={t} i={i} cur={t.id===trip.id} onLaunch={launch}/>)}</div>
+  <div className="st hdr" style={{'--i':0}}><div><Kick>Discover</Kick><h1 className="h">{tab==='any'?'Where in the world, this season?':'Forge three trips'}</h1><p className="lede">{tab==='any'?'Pick a month and budget. The globe lights up places that are good then, priced roughly from '+home.code+'.':'Set the mood, time and money. Claude drafts a classic, a hidden gem and a wildcard from anywhere on Earth.'}</p></div>
+   <div className="seg tabs" role="tablist"><span className="knob" style={{left:tab==='any'?'50%':'3px',width:'calc(50% - 3px)'}}/><button role="tab" aria-selected={tab==='forge'} className={tab==='forge'?'on':''} onClick={()=>setTab('forge')}>Forge</button><button role="tab" aria-selected={tab==='any'} className={tab==='any'?'on':''} onClick={()=>setTab('any')}>Anywhere</button></div></div>
+  {tab==='any'?<Anywhere ai={ai} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces}/>:<>
+   <div className="forge glass st" style={{'--i':1}}>{FILTERS.map(([k,o])=><Pill key={k} label={k} value={f[k]} options={o} onChange={v=>setF({...f,[k]:v})}/>)}</div>
+   <form className="vibe glass st" style={{'--i':2}} onSubmit={e=>{e.preventDefault();forge()}}>
+    <input id="vibe" value={vibe} onChange={e=>setVibe(e.target.value)} placeholder="Describe the vibe: “long lunches, no early alarms, somewhere with cliffs”" aria-label="Vibe prompt"/>
+    <button className="btn gold forgeb" disabled={busy} type="submit">{busy?'Forging…':'Forge 3 trips'}</button>
+   </form>
+   {busy&&<Busy secs={secs} limit={150} text="Scouting three directions"/>}
+   {err&&<div className="panel glass err" role="alert">{err}</div>}
+   <div className="cards">{results.map((t,i)=><TripCard key={t.id} t={t} i={i} cur={trip&&t.id===trip.id} onLaunch={launch}/>)}</div>
+  </>}
  </div>;
 }
 
@@ -848,8 +1040,7 @@ function Atlas({trip,day,goDay,globe,openStop,drawer,setDrawer}){
  const onScrub=v=>{setScrub(v);const g=globe.current;if(!g)return;const d=Math.floor(v),fr=v-d;const a=trip.stops[trip.itinerary[d].stop],b=trip.stops[trip.itinerary[Math.min(N-1,d+1)].stop];
   const A=GlobeEngine.v3(a.lat,a.lon),B=GlobeEngine.v3(b.lat,b.lon);const ll=GlobeEngine.toLL(A.lerp(B,fr));g.flyTo(ll.lat,ll.lon,true);g.setActive(trip.itinerary[Math.round(v)].stop+1)};
  const release=()=>{dragging.current=false;goDay(Math.round(scrub))};
- const di=trip.itinerary[Math.round(scrub)]||trip.itinerary[0];const st=trip.stops[di.stop];
- const ds=drawer!=null?trip.stops[drawer]:null;
+ const di=trip.itinerary[Math.round(scrub)]||trip.itinerary[0];const st=trip.stops[di.stop];const ds=drawer!=null?trip.stops[drawer]:null;
  return <>
   <aside className="at-route glass st" style={{'--i':0}}>
    <Kick>Atlas</Kick><h2>{trip.title}</h2><div className="lab">{trip.origin.name} to {trip.stops[trip.stops.length-1].name} · {trip.stops.length} stop{trip.stops.length>1?'s':''}</div>
@@ -883,11 +1074,11 @@ function parseBookings(txt){
   const route=/\b([A-Z]{3})\s*(?:→|->|–|—|-|to)\s*([A-Z]{3})\b/.exec(c);
   const flm=/\b([A-Z]{2}|[A-Z]\d|\d[A-Z])\s?(\d{2,4})\b/.exec(c.replace(route?route[0]:'#',''));
   const hotel=/([A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*)*\s+(?:Hotel|Resort|Inn|Suites|Palace|Lodge)|(?:Hotel|Resort|Villa|Palazzo|Albergo|Casa|Memmo|Airbnb)\s+[A-Z][\w'’&.-]*(?:\s+[A-Z][\w'’&.-]*)*)/.exec(c);
-  const airline=(/\b(TAP Air Portugal|American Airlines|Delta|United|JetBlue|Lufthansa|ITA Airways|Air France|KLM|British Airways|Iberia|Aerom[eé]xico|Alaska Airlines|Southwest|Emirates|Swiss|Aer Lingus|Icelandair|Japan Airlines|ANA)\b/i.exec(c)||[])[1]||'';
+  const airline=(/\b(TAP Air Portugal|American Airlines|Delta|United|JetBlue|Lufthansa|ITA Airways|Air France|KLM|British Airways|Iberia|Aerom[eé]xico|Alaska Airlines|Southwest|Emirates|Qatar Airways|Turkish Airlines|Swiss|Aer Lingus|Icelandair|Japan Airlines|ANA|Singapore Airlines|Air India|LATAM)\b/i.exec(c)||[])[1]||'';
   const seat=(/seat\s*[:#]?\s*(\d{1,2}[A-K])\b/i.exec(c)||[])[1]||'';const nights=+((/(\d+)\s*nights?/i.exec(c)||[])[1]||0);const rate=+((/\$\s?(\d{2,4})(?:\s*(?:\/|per)\s*night)/i.exec(c)||[])[1]||0);
   if(!code&&!route)continue;
   if(route||(!hotel&&flm)){const d=toISO(dates[0]);fl.push({airline,num:flm?flm[1]+' '+flm[2]:'',from:route?route[1]:'',to:route?route[2]:'',dep:d&&times[0]?d+'T'+times[0]:'',arr:d&&times[1]?(toISO(dates[1])||d)+'T'+times[1]:'',code:(code||'').toUpperCase(),seat,price:0})}
-  else{const ci=toISO(dates[0]);let co=toISO(dates[1]);if(!co&&ci&&nights){const x=parseD(ci);x.setDate(x.getDate()+nights);co=ymd(x)}const area=(/(?:,\s*)([A-Z][a-zA-Z ]+)\s*$/m.exec(hotel?c.split('\n').find(l=>l.includes(hotel[0]))||'':'')||[])[1]||'';
+  else{const ci=toISO(dates[0]);let co=toISO(dates[1]);if(!co&&ci&&nights)co=addDays(ci,nights);const line=hotel?c.split('\n').find(l=>l.includes(hotel[0]))||'':'';const area=(/,\s*([A-Z][a-zA-Z ]+)\s*$/.exec(line)||[])[1]||'';
    st.push({name:hotel?hotel[0].trim():'Stay',area,checkin:ci,checkout:co,nightly:rate,code:(code||'').toUpperCase(),kind:/airbnb/i.test(c)?'Airbnb':'Hotel'})}
  }
  return{fl,st};
@@ -902,14 +1093,17 @@ Confirmation number: 77421903
 Check-in 13 Jun 2027 for 4 nights, $240 per night`;
 const fmtT=s=>{const d=parseDT(s);return d?pad(d.getHours())+':'+pad(d.getMinutes()):'—'};
 const durTxt=m=>m==null?'':`${Math.floor(m/60)}h ${pad(m%60)}m`;
-const gFlights=(a,b,d)=>`https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${a} to ${b}${d?' on '+d:''}`)}`;
-const bookingUrl=(q,ci,co)=>`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}${ci?'&checkin='+ci:''}${co?'&checkout='+co:''}&group_adults=2`;
+const gFlights=(a,b,d,r)=>`https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${a} to ${b}${d?' on '+d:''}${r?' returning '+r:''}`)}`;
+const skyUrl=(a,b,d,r)=>{const f=s=>s?s.slice(2).replace(/-/g,''):'';return`https://www.skyscanner.com/transport/flights/${a.toLowerCase()}/${b.toLowerCase()}/${f(d)}/${r?f(r)+'/':''}`};
+const kayakUrl=(a,b,d,r)=>`https://www.kayak.com/flights/${a}-${b}/${d}${r?'/'+r:''}`;
+const bookingUrl=(q,ci,co,n)=>`https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}${ci?'&checkin='+ci:''}${co?'&checkout='+co:''}&group_adults=${n||2}`;
+const airbnbUrl=(q,ci,co,n)=>`https://www.airbnb.com/s/${encodeURIComponent(q)}/homes?${ci?'checkin='+ci+'&':''}${co?'checkout='+co+'&':''}adults=${n||2}`;
 function FlightCard({f,i,onDel}){
  const dep=parseDT(f.dep),arr=parseDT(f.arr);const plus=dep&&arr?Math.round((new Date(arr).setHours(0,0,0,0)-new Date(dep).setHours(0,0,0,0))/864e5):0;
  return <div className="bp" style={{'--i':i}}>
   <div className="main"><div className="bph"><span className="lab">{[f.airline,f.num].filter(Boolean).join(' · ')||'Flight'}</span><span className="lab">{dShort(dep)}</span></div>
    <div className="route"><div><b>{f.from}</b><span className="tm">{fmtT(f.dep)}</span></div><span className="ln">{I.plane}</span><div style={{textAlign:'right'}}><b>{f.to}</b><span className="tm">{fmtT(f.arr)}{plus>0&&<sup>+{plus}</sup>}</span></div></div>
-   <div className="meta"><div><span>Seat</span>{f.seat||'—'}</div><div><span>Fare</span>{f.price?fmtMoney(f.price):'Included'}</div><a className="lnk" href={gFlights(f.from,f.to,f.dep.slice(0,10))} target="_blank" rel="noopener">Google Flights {I.ext}</a></div></div>
+   <div className="meta"><div><span>Seat</span>{f.seat||'—'}</div><div><span>Fare</span>{f.price?fmtMoney(f.price):'—'}</div><a className="lnk" href={gFlights(f.from,f.to,f.dep.slice(0,10))} target="_blank" rel="noopener">Google Flights {I.ext}</a></div></div>
   <div className="stub"><button className="del" onClick={onDel} aria-label={`Remove flight ${f.num||f.from+' to '+f.to}`}>{I.x}</button><div><div className="note">Confirmation</div><div className="code">{f.code||'—'}</div></div><div className="barcode"/></div>
  </div>;
 }
@@ -919,20 +1113,73 @@ function Layover({a,b}){
  return <div className={'lay '+k}><span className={'chip '+(k||'')}>{durTxt(m)}</span><span>{msg} in {a.to}</span></div>;
 }
 function StayCard({s,i,onDel,trip}){
- const n=nightsOf(s);const ci=parseD(s.checkin),co=parseD(s.checkout);
+ const n=nightsOf(s);
  return <article className="stay glass" style={{'--i':i}}>
   <button className="del" onClick={onDel} aria-label={`Remove ${s.name}`}>{I.x}</button>
-  <div className="ty">{s.kind} · {s.area||trip.stops.find(x=>x.kind!=='hub')?.name}</div>
-  <h3>{s.name}</h3>
-  <div className="sdates"><div><span className="lab">Check-in</span>{dShort(ci)}</div><span className="nts">{n} night{n===1?'':'s'}</span><div style={{textAlign:'right'}}><span className="lab">Check-out</span>{dShort(co)}</div></div>
-  <div className="sfoot"><div><span className="lab">Rate</span>{s.nightly?fmtMoney(s.nightly)+' × '+n:'—'}</div><div><span className="lab">Total</span><b>{fmtMoney(s.nightly*n)}</b></div><div><span className="lab">Confirmation</span><span className="code sm">{s.code||'—'}</span></div></div>
-  <a className="lnk" href={bookingUrl(`${s.name} ${s.area}`,s.checkin,s.checkout)} target="_blank" rel="noopener">Search on Booking.com {I.ext}</a>
+  <div className="ty">{s.kind} · {s.area||trip.stops.find(x=>x.kind!=='hub')?.name}</div><h3>{s.name}</h3>
+  <div className="sdates"><div><span className="lab">Check-in</span>{dShort(parseD(s.checkin))}</div><span className="nts">{n} night{n===1?'':'s'}</span><div style={{textAlign:'right'}}><span className="lab">Check-out</span>{dShort(parseD(s.checkout))}</div></div>
+  <div className="sfoot"><div><span className="lab">Rate</span>{s.nightly?fmtMoney(s.nightly)+' × '+n:'—'}</div><div><span className="lab">Total</span><b>{fmtMoney(s.nightly*n)}</b></div><div><span className="lab">Confirmation</span><span className="code sm">{s.code||'Not booked yet'}</span></div></div>
+  <a className="lnk" href={(s.kind==='Airbnb'?airbnbUrl:bookingUrl)(`${s.name} ${s.area}`,s.checkin,s.checkout,pax(trip))} target="_blank" rel="noopener">{s.kind==='Airbnb'?'Search on Airbnb':'Check rates on Booking.com'} {I.ext}</a>
  </article>;
 }
-function Travel({trip,update}){
+function FareFinder({trip,ai,web,update}){
+ const lastD=addDays(trip.depart,trip.days-1);const hub=trip.stops.find(s=>s.code)||trip.stops[0];const lastHub=[...trip.stops].reverse().find(s=>s.code)||hub;
+ const[from,setFrom]=useState(trip.origin.code||trip.origin.name);const[to,setTo]=useState(hub.code||hub.name);const[dep,setDep]=useState(trip.depart);const[ret,setRet]=useState(lastD);
+ const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[res,setRes]=useState(null);const[err,setErr]=useState('');const n=pax(trip);
+ const run=async e=>{e.preventDefault();if(!ai){setErr('Fare search needs Claude, and it isn\u2019t available in this view. The links below still open live searches.');return}setBusy(true);setErr('');setRes(null);
+  try{const r=await askJSON(ai,`Find the cheapest current economy round-trip fares from ${from} to ${to}, departing ${dep} and returning ${ret}, for 1 adult. ${web?'Use web search for current published prices (Google Flights, Kayak, Skyscanner, airline sites, fare news).':'You cannot browse, so give typical prices and say so in "summary".'} Also estimate the cheapest fare for each departure date from 3 days before to 3 days after ${dep}, keeping the same trip length. Return JSON only: {"summary":"one sentence with the cheapest option and any tip, e.g. cheaper airport or day","checked":"what you looked at and when","options":[{"airline":"","route":"e.g. ${from} → ${to} via XXX","stops":number,"duration":"e.g. 7h 10m","depTime":"HH:MM or empty","arrTime":"HH:MM or empty","price":number (USD per person, round trip),"url":"https source link or empty"}],"grid":[{"date":"YYYY-MM-DD","price":number}]}. 3 to 5 options, cheapest first.`,{ms:150000,web});
+   setRes({summary:String(r?.summary||''),checked:String(r?.checked||''),options:(r?.options||[]).filter(o=>o&&num(o.price)>0).map(o=>({...o,price:num(o.price),stops:num(o.stops)})),grid:(r?.grid||[]).filter(g=>parseD(g.date)&&num(g.price)>0).map(g=>({date:g.date,price:num(g.price)})).sort((a,b)=>a.date.localeCompare(b.date))})}
+  catch(x){setErr(aiErr(x))}setBusy(false)};
+ const add=o=>{const code=x=>/^[A-Za-z]{3}$/.test(x)?x.toUpperCase():x.slice(0,3).toUpperCase();update(t=>({...t,flights:[...t.flights,{airline:o.airline,num:'',from:code(from),to:code(to),dep:dep+'T'+(/^\d{1,2}:\d{2}$/.test(o.depTime||'')?fixT(o.depTime):'09:00'),arr:/^\d{1,2}:\d{2}$/.test(o.arrTime||'')?dep+'T'+fixT(o.arrTime):'',code:'',seat:'',price:o.price*n},{airline:o.airline,num:'',from:code(to),to:code(from),dep:ret+'T12:00',arr:'',code:'',seat:'',price:0}]}))};
+ const gmax=res&&res.grid.length?Math.max(...res.grid.map(g=>g.price)):1;const gmin=res&&res.grid.length?Math.min(...res.grid.map(g=>g.price)):0;
+ return <section className="finder glass st" style={{'--i':1}}>
+  <div className="sech"><div><h2>Fare Finder</h2><div className="note">{web?'Searches the web for current published fares.':'Live search isn\u2019t available here, so prices are typical estimates.'}</div></div></div>
+  <form className="ffr" onSubmit={run}>
+   <label className="fld"><span>From</span><input id="ff-from" className="inp" value={from} onChange={e=>setFrom(e.target.value)}/></label>
+   <label className="fld"><span>To</span><input id="ff-to" className="inp" value={to} onChange={e=>setTo(e.target.value)}/></label>
+   <label className="fld"><span>Depart</span><input id="ff-dep" className="inp" type="date" value={dep} onChange={e=>setDep(e.target.value)}/></label>
+   <label className="fld"><span>Return</span><input id="ff-ret" className="inp" type="date" value={ret} onChange={e=>setRet(e.target.value)}/></label>
+   <button className="btn gold" disabled={busy}>{busy?`Searching ${secs}s`:'Find fares'}</button>
+  </form>
+  <div className="links"><span className="note">Open live search:</span><a className="lnk" href={gFlights(from,to,dep,ret)} target="_blank" rel="noopener">Google Flights {I.ext}</a><a className="lnk" href={skyUrl(from.slice(0,3),to.slice(0,3),dep,ret)} target="_blank" rel="noopener">Skyscanner {I.ext}</a><a className="lnk" href={kayakUrl(from.slice(0,3).toUpperCase(),to.slice(0,3).toUpperCase(),dep,ret)} target="_blank" rel="noopener">Kayak {I.ext}</a></div>
+  {busy&&<Busy secs={secs} limit={150} text={web?'Checking fares across the web':'Estimating fares'}/>}
+  {err&&<div className="note err" role="alert" style={{marginTop:8}}>{err}</div>}
+  {res&&<div className="ffres">
+   {res.summary&&<p className="sum">{res.summary}</p>}
+   {res.grid.length>1&&<div className="fgridc" role="img" aria-label="Cheapest fare by departure date">{res.grid.map(g=>{const best=g.price===gmin;return <button key={g.date} className={'gbar'+(best?' best':'')+(g.date===dep?' cur':'')} onClick={()=>{setDep(g.date);const L=Math.round((parseD(ret)-parseD(dep))/864e5);setRet(addDays(g.date,L))}} title={`Depart ${g.date}`}><span className="gv">{fmtMoney(g.price)}</span><i style={{height:(20+80*(g.price-gmin*.85)/Math.max(1,gmax-gmin*.85))+'%'}}/><span className="gd">{parseD(g.date).toLocaleDateString('en-US',{weekday:'short',day:'numeric'})}</span></button>})}</div>}
+   {res.options.map((o,i)=><div key={i} className={'fo'+(i===0?' top':'')}><div style={{flex:1,minWidth:0}}><b>{o.airline||'Airline'}</b><span className="note">{o.route} · {o.stops?`${o.stops} stop${o.stops>1?'s':''}`:'Nonstop'}{o.duration?' · '+o.duration:''}</span></div><div className="fp"><b>{fmtMoney(o.price)}</b><span className="note">per person</span></div><div className="fa"><button className="btn sm" onClick={()=>add(o)}>Add to trip</button><Src url={o.url}/></div></div>)}
+   <p className="note">{res.checked||'Prices'} · Fares change often. Confirm on the booking site before you pay. “Add to trip” adds the round trip for {n} traveller{n>1?'s':''}.</p>
+  </div>}
+ </section>;
+}
+function StayFinder({trip,ai,web,update}){
+ const all=trip.stops.map((s,i)=>({s,i,days:trip.itinerary.map((d,k)=>d.stop===i?k:-1).filter(k=>k>=0)}));const stays=all.some(x=>x.s.kind!=='hub')?all.filter(x=>x.s.kind!=='hub'):all;
+ const[si,setSi]=useState(stays[0]?.i??0);const[band,setBand]=useState('$150–300');const[kind,setKind]=useState('Either');const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[res,setRes]=useState(null);const[err,setErr]=useState('');
+ const st=stays.find(x=>x.i===+si)||stays[0];const ci=st&&st.days.length?addDays(trip.depart,Math.max(0,st.days[0]-(st.days[0]===0?0:0))):trip.depart;const co=st&&st.days.length?addDays(trip.depart,st.days[st.days.length-1]+1):addDays(trip.depart,1);const n=pax(trip);
+ const run=async e=>{e.preventDefault();if(!ai){setErr('Stay search needs Claude, and it isn\u2019t available in this view. The links below still work.');return}setBusy(true);setErr('');setRes(null);
+  try{const r=await askJSON(ai,`Recommend 5 places to stay in ${st.s.name} (${trip.region}) from ${ci} to ${co} for ${n} people. Nightly budget ${band} USD. Type: ${kind==='Either'?'hotel or apartment':kind}. ${web?'Use web search for current options and typical nightly rates.':'Give typical rates.'} Prefer well-reviewed places in good neighbourhoods for a first visit and say why each area works. Return JSON only: {"tip":"one sentence on which neighbourhood to base yourself in","options":[{"name":"","area":"neighbourhood","kind":"Hotel|Airbnb","nightly":number (USD),"why":"one short sentence","url":"https source link or empty"}]}.`,{ms:120000,web});
+   setRes({tip:String(r?.tip||''),options:(r?.options||[]).filter(o=>o&&o.name).map(o=>({...o,nightly:num(o.nightly),kind:/airbnb|apartment/i.test(o.kind||'')?'Airbnb':'Hotel'}))})}catch(x){setErr(aiErr(x))}setBusy(false)};
+ const add=o=>update(t=>({...t,stays:[...t.stays,{name:o.name,area:o.area,checkin:ci,checkout:co,nightly:o.nightly,code:'',kind:o.kind}]}));
+ if(!st)return null;
+ return <section className="finder glass st" style={{'--i':2}}>
+  <div className="sech"><div><h2>Stay Finder</h2><div className="note">{dShort(parseD(ci))} → {dShort(parseD(co))} in {st.s.name}</div></div></div>
+  <form className="ffr" onSubmit={run}>
+   <label className="fld"><span>Where</span><select id="sf-stop" className="inp" value={si} onChange={e=>setSi(+e.target.value)}>{stays.map(x=><option key={x.i} value={x.i}>{x.s.name}</option>)}</select></label>
+   <label className="fld"><span>Per night</span><select id="sf-band" className="inp" value={band} onChange={e=>setBand(e.target.value)}>{['Under $150','$150–300','$300–500','$500+'].map(b=><option key={b}>{b}</option>)}</select></label>
+   <label className="fld"><span>Type</span><select id="sf-kind" className="inp" value={kind} onChange={e=>setKind(e.target.value)}>{['Either','Hotel','Airbnb'].map(b=><option key={b}>{b}</option>)}</select></label>
+   <button className="btn gold" disabled={busy}>{busy?`Searching ${secs}s`:'Find stays'}</button>
+  </form>
+  <div className="links"><span className="note">Open live search:</span><a className="lnk" href={bookingUrl(st.s.name,ci,co,n)} target="_blank" rel="noopener">Booking.com {I.ext}</a><a className="lnk" href={airbnbUrl(st.s.name,ci,co,n)} target="_blank" rel="noopener">Airbnb {I.ext}</a></div>
+  {busy&&<Busy secs={secs} limit={120} text={`Looking for stays in ${st.s.name}`}/>}
+  {err&&<div className="note err" role="alert" style={{marginTop:8}}>{err}</div>}
+  {res&&<div className="ffres">{res.tip&&<p className="sum">{res.tip}</p>}
+   {res.options.map((o,i)=><div key={i} className="fo"><div style={{flex:1,minWidth:0}}><b>{o.name}</b><span className="note">{o.kind} · {o.area}</span><span className="why">{o.why}</span></div><div className="fp"><b>{o.nightly?fmtMoney(o.nightly):'—'}</b><span className="note">per night</span></div><div className="fa"><button className="btn sm" onClick={()=>add(o)}>Add to trip</button><Src url={o.url}/></div></div>)}
+   <p className="note">Rates are what Claude found or typical figures. Check live prices before you book.</p></div>}
+ </section>;
+}
+function Travel({trip,update,ai,web}){
  const[txt,setTxt]=useState('');const[msg,setMsg]=useState('');const[paste,setPaste]=useState(false);const[addF,setAddF]=useState(false);const[addS,setAddS]=useState(false);
- const d0=trip.depart,lastD=(()=>{const x=parseD(trip.depart);x.setDate(x.getDate()+trip.days-1);return ymd(x)})();
- const dest=trip.stops.find(s=>s.kind!=='hub')||trip.stops[0];const hub=trip.stops.find(s=>s.code)||dest;
+ const d0=trip.depart,lastD=addDays(trip.depart,trip.days-1);const dest=trip.stops.find(s=>s.kind!=='hub')||trip.stops[0];const hub=trip.stops.find(s=>s.code)||dest;
  const blankF={airline:'',num:'',from:trip.origin.code||'',to:hub.code||'',dep:d0+'T09:00',arr:d0+'T13:00',code:'',seat:'',price:''};
  const blankS={name:'',area:dest.name,checkin:d0,checkout:lastD,nightly:'',code:'',kind:'Hotel'};
  const[nf,setNf]=useState(blankF);const[ns,setNs]=useState(blankS);
@@ -943,59 +1190,95 @@ function Travel({trip,update}){
  const S=(k,l,p={})=><label className="fld"><span>{l}</span><input id={'ns-'+k} className="inp" value={ns[k]} onChange={e=>setNs({...ns,[k]:e.target.value})} {...p}/></label>;
  const sp=spend(trip);
  return <div className="mod wide">
-  <div className="st hdr" style={{'--i':0}}><div><Kick>Flights & Stays</Kick><h1 className="h">{trip.flights.length} flight{trip.flights.length===1?'':'s'}, {trip.stays.length} stay{trip.stays.length===1?'':'s'}</h1><p className="lede">{fmtMoney(sp.flights)} in fares and {fmtMoney(sp.stays)} in rooms, synced to your budget.</p></div>
+  <div className="st hdr" style={{'--i':0}}><div><Kick>Flights & Stays</Kick><h1 className="h">{trip.flights.length?`${trip.flights.length} flight${trip.flights.length===1?'':'s'}`:'No flights yet'}, {trip.stays.length} stay{trip.stays.length===1?'':'s'}</h1><p className="lede">{trip.flights.some(f=>f.price)?`${fmtMoney(sp.flights)} in fares`:`${fmtMoney(sp.flights)} set aside for fares`} and {fmtMoney(sp.stays)} in rooms, synced to your budget.</p></div>
    <button className={'btn'+(paste?' on':'')} onClick={()=>setPaste(p=>!p)} aria-expanded={paste}>Paste booking email</button></div>
-  <div className={'fold'+(paste?' on':'')}><div className="glass panel"><textarea id="mail" className="inp" value={txt} onChange={e=>setTxt(e.target.value)} placeholder="Paste a confirmation email. Flights and hotels are read on this page; nothing is sent anywhere." aria-label="Booking email"/>
-   <div className="row2"><button className="btn gold" onClick={run} disabled={!txt.trim()}>Add bookings</button><button className="btn" onClick={()=>setTxt(SAMPLE_MAIL)}>Use a sample email</button><span className="note" role="status">{msg}</span></div></div></div>
+  <div className={'fold'+(paste?' on':'')}><div><div className="glass panel"><textarea id="mail" className="inp" value={txt} onChange={e=>setTxt(e.target.value)} placeholder="Paste a confirmation email. It is read on this page; nothing is sent anywhere." aria-label="Booking email"/>
+   <div className="row2"><button className="btn gold" onClick={run} disabled={!txt.trim()}>Add bookings</button><button className="btn" onClick={()=>setTxt(SAMPLE_MAIL)}>Use a sample email</button><span className="note" role="status">{msg}</span></div></div></div></div>
   <div className="fs">
-   <section className="st" style={{'--i':1}}>
-    <div className="sech"><h2>Flights</h2><button className="btn sm" onClick={()=>setAddF(a=>!a)} aria-expanded={addF}>{addF?'Cancel':'+ Add flight'}</button></div>
-    <div className={'fold'+(addF?' on':'')}><div><form className="glass panel fgrid" onSubmit={saveF}>{F('airline','Airline')}{F('num','Flight #',{placeholder:'AA 1234'})}{F('from','From',{placeholder:'BOS',maxLength:4,required:true})}{F('to','To',{placeholder:'MIA',maxLength:4,required:true})}{F('dep','Departs',{type:'datetime-local'})}{F('arr','Arrives',{type:'datetime-local'})}{F('code','Confirmation')}{F('price','Fare, USD',{inputMode:'numeric'})}<button className="btn gold" style={{gridColumn:'1/-1'}}>Save flight</button></form></div></div>
-    {trip.flights.length?trip.flights.map((f,i)=><React.Fragment key={f.id}>{i>0&&<Layover a={trip.flights[i-1]} b={f}/>}<FlightCard f={f} i={i} onDel={()=>update(t=>({...t,flights:t.flights.filter(x=>x.id!==f.id)}))}/></React.Fragment>)
-     :<div className="empty glass"><p>No flights yet. Add one, paste a confirmation, or search fares first.</p><a className="lnk" href={gFlights(trip.origin.code||trip.origin.name,hub.code||dest.name,d0)} target="_blank" rel="noopener">Search {trip.origin.code||trip.origin.name} to {hub.code||dest.name} on Google Flights {I.ext}</a></div>}
-   </section>
-   <section className="st" style={{'--i':2}}>
-    <div className="sech"><h2>Stays</h2><button className="btn sm" onClick={()=>setAddS(a=>!a)} aria-expanded={addS}>{addS?'Cancel':'+ Add stay'}</button></div>
-    <div className={'fold'+(addS?' on':'')}><div><form className="glass panel fgrid" onSubmit={saveS}>{S('name','Hotel or Airbnb',{required:true})}{S('area','Neighbourhood')}{S('checkin','Check-in',{type:'date'})}{S('checkout','Check-out',{type:'date'})}{S('nightly','Nightly, USD',{inputMode:'numeric'})}{S('code','Confirmation')}<label className="fld"><span>Type</span><select id="ns-kind" className="inp" value={ns.kind} onChange={e=>setNs({...ns,kind:e.target.value})}><option>Hotel</option><option>Airbnb</option></select></label><button className="btn gold" style={{gridColumn:'1/-1'}}>Save stay</button></form></div></div>
-    {trip.stays.length?trip.stays.map((s,i)=><StayCard key={s.id} s={s} i={i} trip={trip} onDel={()=>update(t=>({...t,stays:t.stays.filter(x=>x.id!==s.id)}))}/>)
-     :<div className="empty glass"><p>No stays yet. Add one or paste a confirmation.</p><a className="lnk" href={bookingUrl(dest.name,d0,lastD)} target="_blank" rel="noopener">Search {dest.name} on Booking.com {I.ext}</a></div>}
-   </section>
+   <div><FareFinder trip={trip} ai={ai} web={web} update={update}/>
+    <section className="st" style={{'--i':3}}>
+     <div className="sech"><h2>Your flights</h2><button className="btn sm" onClick={()=>setAddF(a=>!a)} aria-expanded={addF}>{addF?'Cancel':'+ Add flight'}</button></div>
+     <div className={'fold'+(addF?' on':'')}><div><form className="glass panel fgrid" onSubmit={saveF}>{F('airline','Airline')}{F('num','Flight #',{placeholder:'AA 1234'})}{F('from','From',{placeholder:'BOS',maxLength:4,required:true})}{F('to','To',{placeholder:'LIS',maxLength:4,required:true})}{F('dep','Departs',{type:'datetime-local'})}{F('arr','Arrives',{type:'datetime-local'})}{F('code','Confirmation')}{F('price','Fare, USD',{inputMode:'numeric'})}<button className="btn gold" style={{gridColumn:'1/-1'}}>Save flight</button></form></div></div>
+     {trip.flights.length?trip.flights.map((f,i)=><React.Fragment key={f.id}>{i>0&&<Layover a={trip.flights[i-1]} b={f}/>}<FlightCard f={f} i={i} onDel={()=>update(t=>({...t,flights:t.flights.filter(x=>x.id!==f.id)}))}/></React.Fragment>)
+      :<div className="empty glass"><p>Find a fare above, add a flight, or paste a confirmation.</p></div>}
+    </section></div>
+   <div><StayFinder trip={trip} ai={ai} web={web} update={update}/>
+    <section className="st" style={{'--i':4}}>
+     <div className="sech"><h2>Your stays</h2><button className="btn sm" onClick={()=>setAddS(a=>!a)} aria-expanded={addS}>{addS?'Cancel':'+ Add stay'}</button></div>
+     <div className={'fold'+(addS?' on':'')}><div><form className="glass panel fgrid" onSubmit={saveS}>{S('name','Hotel or Airbnb',{required:true})}{S('area','Neighbourhood')}{S('checkin','Check-in',{type:'date'})}{S('checkout','Check-out',{type:'date'})}{S('nightly','Nightly, USD',{inputMode:'numeric'})}{S('code','Confirmation')}<label className="fld"><span>Type</span><select id="ns-kind" className="inp" value={ns.kind} onChange={e=>setNs({...ns,kind:e.target.value})}><option>Hotel</option><option>Airbnb</option></select></label><button className="btn gold" style={{gridColumn:'1/-1'}}>Save stay</button></form></div></div>
+     {trip.stays.length?trip.stays.map((s,i)=><StayCard key={s.id} s={s} i={i} trip={trip} onDel={()=>update(t=>({...t,stays:t.stays.filter(x=>x.id!==s.id)}))}/>)
+      :<div className="empty glass"><p>Use Stay Finder above, add a stay, or paste a confirmation.</p></div>}
+    </section></div>
   </div>
-  {trip.id.startsWith('p-')&&<p className="note">The sample trips come with sample bookings. Remove them and add your own.</p>}
+  {trip.id.startsWith('p-')&&<p className="note">Sample trips list suggested hotels with typical rates, not bookings.</p>}
  </div>;
 }
 
-/* ============ itinerary (schedule + gems) ============ */
+/* ============ itinerary ============ */
 function overlaps(blocks){const o=new Set();for(let i=0;i<blocks.length;i++)for(let j=i+1;j<blocks.length;j++){if(mins(blocks[i][0])<mins(blocks[j][1])&&mins(blocks[j][0])<mins(blocks[i][1])){o.add(i);o.add(j)}}return o}
-function Itinerary({trip,day,goDay}){
+function Itinerary({trip,day,goDay,update,setModule}){
  const now=useNow();const d=trip.itinerary[day];const ov=overlaps(d.blocks);const ovList=[...ov];const PX=40;
  const hs=d.blocks.map(b=>Math.floor(mins(b[0])/60)),he=d.blocks.map(b=>Math.ceil(mins(b[1])/60));const startH=hs.length?Math.max(0,Math.min(16,Math.min(...hs)-1)):8;const endH=he.length?Math.min(24,Math.max(startH+8,Math.max(...he)+1)):20;
- const dateOf=k=>{const x=parseD(trip.depart);x.setDate(x.getDate()+k);return x.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'})};
+ const dateOf=k=>parseD(addDays(trip.depart,k)).toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'});
  const s=trip.stops[d.stop];const g=nextGolden(s.lat,s.lon,now);const tz=tzNow(trip);
  const gems=[...trip.gems].sort((a,b)=>(b.stop===d.stop)-(a.stop===d.stop));const T={view:'The view',food:'At the table',hidden:'Off the map'};
+ const del=k=>update(t=>{t.itinerary[day].blocks.splice(k,1);return t});
  return <div className="mod wide">
   <div className="st" style={{'--i':0}}><Kick>Itinerary · Day {day+1} of {trip.days}</Kick><h1 className="h">{d.title}</h1><p className="lede">{s.name}, {dateOf(day)}. Picking a day flies the globe there.</p></div>
   <div className="days st" style={{'--i':1}}>{trip.itinerary.map((x,k)=><button key={k} className={(k===day?'on ':'')+(overlaps(x.blocks).size?'warn':'')} onClick={()=>goDay(k)}><b>Day {k+1}</b><span>{dateOf(k)}</span></button>)}</div>
   <div className="itg">
    <div>
-    {ov.size>0&&<div className="warnb" key={'w'+day+trip.id}><span style={{color:'var(--red)',fontSize:18}}>!</span><div><div style={{color:'#F8B1A9'}}>Schedule overlap</div><div className="note" style={{color:'#C9A9A4'}}>{d.blocks[ovList[0]][3]} runs into {d.blocks[ovList[1]][3]}. Ask the copilot to fix it.</div></div></div>}
+    {ov.size>0&&<div className="warnb" key={'w'+day+trip.id}><span style={{color:'var(--red)',fontSize:18}}>!</span><div><div style={{color:'#F8B1A9'}}>Schedule overlap</div><div className="note" style={{color:'#C9A9A4'}}>{d.blocks[ovList[0]][3]} runs into {d.blocks[ovList[1]][3]}. Remove one, or ask the copilot to fix it.</div></div></div>}
     <div className="tl-wrap glass st" style={{'--i':2}} key={trip.id+day}>
      <div className="hrs" style={{height:(endH-startH)*PX}}>{Array.from({length:endH-startH+1},(_,k)=><span key={k} style={{top:k*PX}}>{pad(startH+k)}:00</span>)}</div>
      <div className="lane" style={{height:(endH-startH)*PX}}>{Array.from({length:endH-startH+1},(_,k)=><div key={k} className="hl" style={{top:k*PX}}/>)}
       {d.blocks.map((b,k)=>{const top=(mins(b[0])/60-startH)*PX,h=Math.max(26,(mins(b[1])-mins(b[0]))/60*PX-3);const isO=ov.has(k);const half=isO?(ovList.indexOf(k)%2?' half2':' half'):'';
-       return <div key={k} className={'blk '+b[2]+(isO?' ov':'')+half} style={{top,height:h,'--i':k}} title={b[3]}>{h>36&&<div className="t">{b[0]}–{b[1]}</div>}<div className="n">{b[3]}</div></div>})}
-      {!d.blocks.length&&<div className="note" style={{padding:16}}>Nothing planned yet. Ask the copilot to plan this day.</div>}
+       return <div key={k} className={'blk '+b[2]+(isO?' ov':'')+half} style={{top,height:h,'--i':k}} title={b[3]}>{h>48&&<div className="t">{b[0]}–{b[1]}</div>}<div className="n">{h<=48&&<span className="t" style={{marginRight:8}}>{b[0]}</span>}{b[3]}</div><button className="bdel" onClick={()=>del(k)} aria-label={'Remove '+b[3]}>{I.x}</button></div>})}
+      {!d.blocks.length&&<div className="note" style={{padding:16}}>Nothing planned yet. Add places from Local Lens, or ask the copilot to plan this day.</div>}
      </div>
     </div>
     <div className="legend">{[['Transit','#7DAAE6'],['Explore','#E5A96D'],['Dine','#EC8C78'],['Stay','#34D399'],['Buffer','#8B909B']].map(([n,c])=><span key={n}><i style={{background:c}}/>{n}</span>)}</div>
    </div>
    <aside className="side">
     <div className="glass gh st" style={{'--i':3}}><div className="sun"/><div><div className="lab">Next golden hour in {s.name}</div>{g?<><div className="big">{hms(g.gh-now)}</div><div className="note">From {atTz(g.gh,tz)} local, sunset {atTz(g.ss,tz)}. Today’s sun.</div></>:<div style={{fontFamily:'var(--serif)',fontSize:18}}>No sunset today at this latitude</div>}</div></div>
-    <div className="lab" style={{margin:'14px 0 8px'}}>Local gems</div>
+    <div className="sech" style={{margin:'14px 0 8px'}}><span className="lab">Local gems</span><button className="btn sm" onClick={()=>setModule('lens')}>Find more in Local Lens</button></div>
     {gems.length?gems.map((x,i)=><article key={x.name+i} className={'gem glass st'+(x.stop===d.stop?' here':'')} style={{'--i':i+4}}><div className="ty">{T[x.type]} · {trip.stops[x.stop].name}</div><h3>{x.name}</h3><p>{x.note}</p></article>)
-     :<div className="empty glass"><p>No gems yet. Ask the copilot: “Add four local gems for this trip.”</p></div>}
+     :<div className="empty glass"><p>No gems yet. Local Lens finds restaurants, cafés and sights for each stop.</p></div>}
    </aside>
   </div>
+ </div>;
+}
+
+/* ============ local lens ============ */
+const LCATS=[['eat','Eat','restaurants worth a reservation and great casual spots',[13*60,19*60+30],90,'dine'],['coffee','Coffee & bakeries','cafés, bakeries and breakfast places',[9*60,15*60+30],60,'dine'],['drinks','Drinks','bars, wine bars and rooftops',[19*60,21*60],90,'dine'],['see','See & do','sights, museums, walks and viewpoints',[10*60,15*60],150,'explore'],['hidden','Hidden corners','lesser-known places locals love',[10*60,16*60],120,'explore']];
+function Lens({trip,day,ai,web,update}){
+ const firstReal=Math.max(0,trip.stops.findIndex(s=>s.kind!=='hub'));const cur0=trip.itinerary[day]?.stop??0;const[si,setSi]=useState(trip.stops[cur0]?.kind==='hub'?firstReal:cur0);const[cat,setCat]=useState('eat');const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');const[added,setAdded]=useState({});
+ const stop=trip.stops[si];const C=LCATS.find(c=>c[0]===cat);const key=si+':'+cat;const items=trip.lens[key]||[];
+ const stopDays=trip.itinerary.map((d,k)=>d.stop===si?k:-1).filter(k=>k>=0);const[target,setTarget]=useState(stopDays[0]??day);
+ useEffect(()=>{setTarget(stopDays[0]??day)},[si]);
+ const run=async()=>{if(!ai){setErr('Local Lens needs Claude, and it isn\u2019t available in this view.');return}setBusy(true);setErr('');
+  try{const r=await askJSON(ai,`You are Local Lens, a sharp local guide. List 6 ${C[2]} in or near ${stop.name} (${trip.region}) for ${trip.people.toLowerCase()} travellers visiting around ${trip.depart}. ${web?'Use web search to confirm each place is open and currently well regarded.':''} Mix well-known and lesser-known; skip tourist traps. Return JSON only: {"items":[{"name":"","area":"neighbourhood","price":"$, $$, $$$ or Free","why":"one vivid sentence on what to order or do","bestTime":"short phrase","url":"https source link or empty"}]}.`,{ms:120000,web});
+   const L=(r?.items||[]).filter(x=>x&&x.name).map(x=>({name:String(x.name),area:String(x.area||''),price:String(x.price||''),why:String(x.why||''),bestTime:String(x.bestTime||''),url:safeUrl(x.url)}));if(!L.length)throw new Error('Nothing came back. Try another category.');
+   update(t=>({...t,lens:{...t.lens,[key]:L}}))}catch(x){setErr(aiErr(x))}setBusy(false)};
+ const addTo=(it)=>{const k=+target;const bl=trip.itinerary[k].blocks;const sl=slot(bl,C[4],C[3]);if(!sl){setErr(`Day ${k+1} has no free ${C[4]}-minute slot. Remove something first.`);return}
+  update(t=>{t.itinerary[k].blocks.push([toHM(sl[0]),toHM(sl[1]),C[5],it.name]);return t});setAdded(a=>({...a,[it.name]:`Day ${k+1}, ${toHM(sl[0])}`}))};
+ const gem=it=>{update(t=>({...t,gems:[...t.gems,{name:it.name,type:cat==='see'?'view':cat==='hidden'?'hidden':'food',stop:si,note:it.why}]}));setAdded(a=>({...a,['g'+it.name]:1}))};
+ return <div className="mod wide">
+  <div className="st" style={{'--i':0}}><Kick>Local Lens</Kick><h1 className="h">{C[1]} in {stop.name}</h1><p className="lede">{web?'Fresh picks checked on the web, with sources.':'Picks from Claude’s knowledge. Check opening hours before you go.'} Add any of them to a day, and Travel OS finds a free slot.</p></div>
+  <div className="lensbar glass st" style={{'--i':1}}>
+   <div className="segw">{trip.stops.map((s,i)=>s.kind==='hub'&&trip.stops.some(x=>x.kind!=='hub')?null:<button key={i} className={'lchip'+(i===si?' on':'')} onClick={()=>setSi(i)}>{s.name}</button>)}</div>
+   <div className="segw">{LCATS.map(c=><button key={c[0]} className={'lchip lc2'+(c[0]===cat?' on':'')} onClick={()=>setCat(c[0])}>{c[1]}</button>)}</div>
+  </div>
+  <div className="lensact st" style={{'--i':2}}><button className="btn gold" onClick={run} disabled={busy}>{busy?`Looking ${secs}s`:items.length?'Refresh picks':'Find places'}</button>
+   {items.length>0&&<label className="fld inline"><span>Add to</span><select id="lens-day" className="inp" value={target} onChange={e=>setTarget(+e.target.value)}>{trip.itinerary.map((d,k)=><option key={k} value={k}>Day {k+1} · {d.title}{d.stop===si?'':' (elsewhere)'}</option>)}</select></label>}</div>
+  {busy&&<Busy secs={secs} limit={120} text={`Asking around ${stop.name}`}/>}
+  {err&&<div className="panel glass err" role="alert">{err}</div>}
+  {items.length?<div className="lensg">{items.map((it,i)=><Tilt key={it.name+i} className="li glass st" style={{'--i':i+3}}>
+   <div className="aph"><span className="ty">{it.area}</span>{it.price&&<span className="chip">{it.price}</span>}</div>
+   <h3>{it.name}</h3><p>{it.why}</p>
+   {it.bestTime&&<div className="note">Best: {it.bestTime}</div>}
+   <div className="la">{added[it.name]?<span className="chip e">Added · {added[it.name]}</span>:<button className="btn sm gold" onClick={()=>addTo(it)}>Add to day {target+1}</button>}{added['g'+it.name]?<span className="chip">Saved</span>:<button className="btn sm" onClick={()=>gem(it)}>Save as gem</button>}<Src url={it.url}/></div>
+  </Tilt>)}</div>:!busy&&<div className="empty glass st" style={{'--i':3}}><p>Pick a stop and a category, then press Find. {trip.gems.filter(g=>g.stop===si).length?`You already have ${trip.gems.filter(g=>g.stop===si).length} gem(s) here in Itinerary.`:''}</p></div>}
  </div>;
 }
 
@@ -1006,18 +1289,18 @@ function BudgetVisa({trip}){
  const R=76,C=2*Math.PI*R;const sym=curSym(cur);const opts=trip.currencyLocal==='USD'?['USD']:['USD',trip.currencyLocal];const ix=opts.indexOf(cur);
  const cats=[['Flights','flights'],['Stays','stays'],['Food','food'],['Experiences','experiences'],['Transit','transit']].map(([n,k])=>[n,B[k],k]).sort((a,b)=>b[1]-a[1]);const mx=Math.max(...cats.map(c=>c[1]),1);
  const home=-now.getTimezoneOffset()/60;const dtz=tzNow(trip);const diff=Math.round((dtz-home)*10)/10;
- const ret=parseD(trip.depart);ret.setDate(ret.getDate()+trip.days-1);const need=new Date(ret);need.setMonth(need.getMonth()+trip.visa.passportMonths);const e=parseD(exp);const ok=e?e>=need:null;
+ const ret=parseD(addDays(trip.depart,trip.days-1));const need=new Date(ret);need.setMonth(need.getMonth()+trip.visa.passportMonths);const e=parseD(exp);const ok=e?e>=need:null;
  const V={domestic:['ok','Domestic'],'visa-free':['ok','Visa-free'],evisa:['warn','eVisa required'],'visa-required':['bad','Visa required'],check:['warn','Check entry rules']}[trip.visa.status];
  const clk=tz=>{const d=new Date(now.getTime()+tz*36e5);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
  const dn=trip.stops.find(s=>s.kind!=='hub')?.name||'Destination';const fd=d=>d.toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'});
  return <div className="mod wide">
-  <div className="st" style={{'--i':0}}><Kick>Budget & Visa</Kick><h1 className="h">{over?`Over budget by ${fmtMoney((total-trip.cap)*fx,cur)}`:`${Math.round(total/trip.cap*100)}% of budget planned · ${V[1]}`}</h1><p className="lede">{trip.people||'Your party'}, {trip.days} days, ceiling {fmtMoney(trip.cap*fx,cur)}. Flights and stays update from your bookings.</p></div>
+  <div className="st" style={{'--i':0}}><Kick>Budget & Visa</Kick><h1 className="h">{over?`Over budget by ${fmtMoney((total-trip.cap)*fx,cur)}`:`${Math.round(total/trip.cap*100)}% of budget planned · ${V[1]}`}</h1><p className="lede">{trip.people}, {trip.days} days, ceiling {fmtMoney(trip.cap*fx,cur)}. Flights and stays update from your bookings.</p></div>
   <div className="bv">
    <section className="glass panel st" style={{'--i':1}}>
     <div className="sech"><span className="lab">Burn rate</span>{opts.length>1&&<div className="seg" role="group" aria-label="Currency"><span className="knob" style={{left:`calc(3px + ${ix} * (100% - 6px) / ${opts.length})`,width:`calc((100% - 6px) / ${opts.length})`}}/>{opts.map(o=><button key={o} className={o===cur?'on':''} onClick={()=>setCur(o)} aria-pressed={o===cur}>{o}</button>)}</div>}</div>
     <div className="gauge"><div className="gc"><svg viewBox="0 0 180 180"><g transform="rotate(135 90 90)"><circle cx="90" cy="90" r={R} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="10" strokeDasharray={`${C*.75} ${C}`} strokeLinecap="round"/><circle cx="90" cy="90" r={R} fill="none" stroke={over?'#F2766B':'url(#gg)'} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${C*.75*pct} ${C}`} style={{transition:'stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)',filter:'drop-shadow(0 0 6px rgba(229,169,109,.6))'}}/></g><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stopColor="#8E5A2E"/><stop offset="1" stopColor="#F2C48F"/></linearGradient></defs></svg>
       <div className="mid"><div><div className="lab">Planned</div><div className="big"><Roll v={Math.round(total*fx)} pre={sym}/></div><div className="note">of {fmtMoney(trip.cap*fx,cur)}</div></div></div></div>
-     <div className="stats"><div><span className="lab">Per day</span><b><Roll v={Math.round(total*fx/trip.days)} pre={sym}/></b></div><div><span className="lab">Headroom</span><b style={{color:over?'var(--red)':'var(--em)'}}><Roll v={Math.round(Math.abs(trip.cap-total)*fx)} pre={(over?'−':'')+sym}/></b></div></div></div>
+     <div className="stats"><div><span className="lab">Per day</span><b><Roll v={Math.round(total*fx/trip.days)} pre={sym}/></b></div><div><span className="lab">Per person</span><b><Roll v={Math.round(total*fx/pax(trip))} pre={sym}/></b></div><div><span className="lab">Headroom</span><b style={{color:over?'var(--red)':'var(--em)'}}><Roll v={Math.round(Math.abs(trip.cap-total)*fx)} pre={(over?'−':'')+sym}/></b></div></div></div>
     {cats.map(([n,v,k],i)=><div key={n} className={'cat'+(i===0?' top':'')}><span>{n}{(k==='stays'&&trip.stays.length)||(k==='flights'&&trip.flights.some(f=>f.price))?<em className="sync">synced</em>:null}</span><div className="bar2"><i style={{width:(v/mx*100)+'%','--i':i}}/></div><span className="num"><Roll v={Math.round(v*fx)} pre={sym}/></span></div>)}
     {trip.currencyLocal!=='USD'&&<p className="note" style={{margin:'8px 0 0'}}>Planning rate: 1 USD = {trip.fx} {trip.currencyLocal}.</p>}
    </section>
@@ -1026,7 +1309,7 @@ function BudgetVisa({trip}){
     <div className="glass panel st" style={{'--i':3}}><label className="lab" htmlFor="passport-exp">Passport expiry · needs validity until {fd(trip.visa.passportMonths?need:ret)}</label><input id="passport-exp" type="date" className="inp" value={exp} onChange={e=>setExp(e.target.value)} style={{marginTop:6}}/>
      {ok!=null&&<div className={'res '+(ok?'ok':'bad')} key={exp}>{ok?'Valid for this trip.':'Renew before you go. It expires too soon for entry.'}</div>}</div>
     <div className="glass panel st duo" style={{'--i':4}}>
-     <div><div className="lab">Time difference</div><div className="clocks"><div><span className="note">Home</span><b>{clk(home)}</b></div><span className="delta">{diff>=0?'+':''}{diff}h</span><div><span className="note">{dn}</span><b style={{color:'var(--gold)'}}>{clk(dtz)}</b></div></div></div>
+     <div><div className="lab">Time difference</div><div className="clocks"><div><span className="note">You</span><b>{clk(home)}</b></div><span className="delta">{diff>=0?'+':''}{diff}h</span><div><span className="note">{dn}</span><b style={{color:'var(--gold)'}}>{clk(dtz)}</b></div></div></div>
      <div><div className="lab">Emergency</div><div className="sos"><div><b>{trip.emergency.general}</b><span className="note">General</span></div><div><b>{trip.emergency.police}</b><span className="note">Police</span></div><div><b>{trip.emergency.ambulance}</b><span className="note">Medical</span></div></div></div>
     </div>
     <p className="note">Rules change. Confirm entry requirements with official sources before you travel.</p>
@@ -1041,30 +1324,28 @@ function localEdit(trip,cmd){
  let m=/(?:cut|reduce|lower|drop)\s+(?:the\s+)?hotel(?:\s+budget)?\s+by\s+\$?(\d+)/i.exec(cmd);
  if(m){const n=+m[1];if(t.stays.length){t.stays.forEach(s=>s.nightly=Math.max(0,s.nightly-n));out.push(`every stay down $${n}/night`)}else{t.budget.stays=Math.max(0,t.budget.stays-n*Math.max(1,t.days-1));out.push(`room budget down $${n}/night`)}}
  m=/(?:raise|increase|set)\s+(?:the\s+)?(?:total\s+)?budget\s+(by|to)\s+\$?(\d+)/i.exec(cmd);if(m){t.cap=m[1].toLowerCase()==='to'?+m[2]:t.cap+ +m[2];out.push('budget ceiling now $'+t.cap)}
- m=/swap\s+day\s+(\d+)\s+(?:for|with|to)\s+(?:an?\s+)?(.+?)(?:\s+and\s+|[.,]|$)/i.exec(cmd);
- if(m){const d=+m[1]-1;if(t.itinerary[d]){const nm=m[2].trim();const T=nm.charAt(0).toUpperCase()+nm.slice(1);t.itinerary[d].title=T;t.itinerary[d].blocks=[['08:30','09:30','transit','Pick up the car'],['09:30','13:00','explore',T],['13:00','14:30','dine','Lunch on the way'],['14:30','17:30','explore',T+', second leg'],['19:30','21:30','dine','Dinner back at base']];out.push(`day ${d+1} is now “${T}”`)}}
  return out.length?{trip:t,summary:'Done offline: '+out.join('; ')+'.'}:null;
 }
 function Copilot({ai,trip,apply}){
- const[q,setQ]=useState('');const[busy,setBusy]=useState(false);const[secs,setSecs]=useState(0);
- useEffect(()=>{if(!busy)return;setSecs(0);const id=setInterval(()=>setSecs(s=>s+1),1000);return()=>clearInterval(id)},[busy]);
- const S=['Swap Day 2 for a coastal drive and cut hotel budget by $100/night','Fix any schedule overlaps','Add a rest buffer after every long flight',`Add four local gems for ${trip.stops.find(s=>s.kind!=='hub')?.name||'this trip'}`];
+ const[q,setQ]=useState('');const[busy,setBusy]=useState(false);const secs=useTicker(busy);
+ const dn=trip?trip.stops.find(s=>s.kind!=='hub')?.name||trip.title:'';
+ const S=trip?['Fix any schedule overlaps',`Add a rest day in ${dn}`,'Cut hotel budget by $50/night',`Add a day trip from ${dn}`]:[];
  const run=async text=>{
-  text=(text||q).trim();if(!text||busy)return;setBusy(true);
+  text=(text||q).trim();if(!text||busy||!trip)return;setBusy(true);
   try{
-   if(!ai){const r=localEdit(trip,text);apply(r?r.trip:null,r?r.summary:'The copilot needs Claude for that edit, and it isn\u2019t available in this view. Hotel cuts, budget changes and day swaps still work offline.');setBusy(false);setQ('');return}
+   if(!ai){const r=localEdit(trip,text);apply(r?r.trip:null,r?r.summary:'The copilot needs Claude for that edit, and it isn\u2019t available in this view. Hotel cuts and budget changes still work offline.');setBusy(false);setQ('');return}
    const r=await askJSON(ai,`You are the copilot inside Travel OS. Apply the traveller's edit to the active trip and return JSON only: {"trip": <the complete updated trip, same schema and field names as the input>, "summary": "<one short sentence saying what changed, with numbers>"}.
-Keep everything not affected by the edit unchanged, including "id". Hotel costs come from "stays" (nightly × nights), so change nightly rates there for hotel budget edits. If you add or move places, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay.
+Keep everything not affected by the edit unchanged, including "id", "origin", "flights" and "stays" unless the edit is about them. Hotel costs come from "stays" (nightly × nights). If you add days, places or move stops, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay.
 Edit: "${text}"
-Active trip: ${JSON.stringify(trip)}`);
+Active trip: ${JSON.stringify(forAI(trip))}`,{ms:100000});
    if(!r||!r.trip)throw new Error('The copilot returned no trip.');
-   apply(normalize({...r.trip,id:trip.id,depart:r.trip.depart||trip.depart}),String(r.summary||'Trip updated.'));setQ('');
+   apply(normalize({...r.trip,id:trip.id,origin:trip.origin,lens:trip.lens,depart:r.trip.depart||trip.depart}),String(r.summary||'Trip updated.'));setQ('');
   }catch(e){const r=localEdit(trip,text);apply(r?r.trip:null,r?aiErr(e)+' '+r.summary:aiErr(e))}
   setBusy(false);
  };
  return <div className={'copi'+(busy?' busy':'')}>
-  <div className="sugg">{S.map(s=><button key={s} type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{setQ(s);run(s)}}>{s}</button>)}</div>
-  <form className="glass" onSubmit={e=>{e.preventDefault();run()}}><span className="spk" aria-hidden="true"/><input id="copilot" value={q} onChange={e=>setQ(e.target.value)} placeholder={busy?`Rewriting the trip… ${secs}s`:'Tell the copilot what to change'} aria-label="Copilot command" disabled={busy}/><button className="go" aria-label="Send" disabled={busy}>{I.send}</button></form>
+  {trip&&<div className="sugg">{S.map(s=><button key={s} type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{setQ(s);run(s)}}>{s}</button>)}</div>}
+  <form className="glass" onSubmit={e=>{e.preventDefault();run()}}><span className="spk" aria-hidden="true"/><input id="copilot" value={q} onChange={e=>setQ(e.target.value)} placeholder={!trip?'Load a trip to use the copilot':busy?`Rewriting the trip… ${secs}s`:`Tell the copilot what to change in ${trip.title}`} aria-label="Copilot command" disabled={busy||!trip}/><button className="go" aria-label="Send" disabled={busy||!trip}>{I.send}</button></form>
  </div>;
 }
 
@@ -1072,43 +1353,57 @@ Active trip: ${JSON.stringify(trip)}`);
 const PRESETS_N=PRESETS.map(normalize);
 function App({boot}){
  const safe=(f,d)=>{try{return f()}catch(e){return d}};
- const[trip,setTrip]=useState(()=>safe(()=>boot.trip&&boot.trip.flights?normalize(boot.trip):PRESETS_N[0],PRESETS_N[0]));
- const[library,setLibrary]=useState(()=>safe(()=>boot.library&&boot.library[0]&&boot.library[0].flights?boot.library.map(normalize):PRESETS_N,PRESETS_N));
+ const[home,setHomeS]=useState(()=>{const h=boot.home||store.get('home',null);return h&&isFinite(+h.lat)?h:BOS});
+ const setHome=h=>{setHomeS(h);store.set('home',h)};
+ const v3ok=x=>x&&x.lens!==undefined;
+ const[trip,setTrip]=useState(()=>safe(()=>v3ok(boot.trip)?normalize(boot.trip):null,null));
+ const[library,setLibrary]=useState(()=>safe(()=>boot.library&&boot.library.length&&v3ok(boot.library[0])?boot.library.map(normalize):PRESETS_N,PRESETS_N));
  const[module,setModule]=useState(()=>MODS.some(m=>m[0]===boot.module)?boot.module:'atlas');const[day,setDay]=useState(boot.day||0);
- const[results,setResults]=useState(()=>safe(()=>boot.results&&boot.results[0]&&boot.results[0].flights?boot.results.map(normalize):PRESETS_N,PRESETS_N));
- const[drawer,setDrawer]=useState(null);const[toast,setToast]=useState(null);const[ai,setAi]=useState(null);const[install,setInstall]=useState(null);
+ const[results,setResults]=useState(()=>safe(()=>boot.results&&boot.results.length&&v3ok(boot.results[0])?boot.results.map(normalize):PRESETS_N.slice(0,3),PRESETS_N.slice(0,3)));
+ const[places,setPlaces]=useState(boot.places||[]);const[tab,setTab]=useState(boot.tab||'forge');
+ const[drawer,setDrawer]=useState(null);const[toast,setToast]=useState(null);const[ai,setAi]=useState(null);const[web,setWeb]=useState(false);const[install,setInstall]=useState(null);
  const canvas=useRef(),globe=useRef(),labels=useRef([]),st=useRef();
- st.current={trip,library,module,day,results};
+ st.current={trip,library,module,day,results,places,tab,home};
  useEffect(()=>{window.claude?.hot?.snapshot?.(()=>st.current)},[]);
  useEffect(()=>{document.getElementById('boot')?.remove();try{globe.current=new GlobeEngine(canvas.current)}catch(e){console.error(e)}
-  const c=window.claude;if(c&&c.use){c.use('sample').then(s=>s&&setAi(()=>s)).catch(()=>{});
+  const c=window.claude;if(c&&c.use){c.use('sample').then(async s=>{if(!s)return;setAi(()=>s);try{const l=await s.limits?.();setWeb(!!(l&&l.webSearch))}catch(e){}}).catch(()=>{});
    c.use('desktop').then(async d=>{if(!d||d.fs||!d.install)return;try{const s=await d.install.state();if(s==='available')setInstall({label:'Install as app',go:()=>d.install.request()});else if(s==='installed'&&d.install.open)setInstall({label:'Open app',go:()=>d.install.open()})}catch(e){}}).catch(()=>{})}},[]);
- useEffect(()=>{const m=MOODS[trip.mood];document.documentElement.style.setProperty('--a1',m.a1);document.documentElement.style.setProperty('--a2',m.a2);globe.current?.setMood(m.rim)},[trip.mood]);
- // rebuild arcs + pins whenever the route geometry or the trip itself changes, then fly to it
- const geoKey=trip.id+'|'+JSON.stringify([trip.origin,trip.stops]);
- useEffect(()=>{const g=globe.current;if(!g)return;const k=Math.min(day,trip.days-1);g.setTrip(trip);const si=trip.itinerary[k].stop,s=trip.stops[si];g.setActive(si+1);g.flyTo(s.lat,s.lon)},[geoKey]);
- useEffect(()=>{const g=globe.current;if(!g)return;g.setMode(module==='atlas'?'atlas':'bg');if(module!=='atlas')setDrawer(null)},[module]);
- useEffect(()=>{if(globe.current)globe.current.labels=module==='atlas'?labels.current.slice(0,trip.stops.length+1):[]},[module,geoKey]);
- const goDay=useCallback(k=>{k=Math.max(0,Math.min(trip.days-1,k));setDay(k);const si=trip.itinerary[k].stop,s=trip.stops[si];globe.current?.flyTo(s.lat,s.lon);globe.current?.setActive(si+1)},[trip]);
+ const mood=trip?trip.mood:'coastal';
+ useEffect(()=>{const m=MOODS[mood];document.documentElement.style.setProperty('--a1',m.a1);document.documentElement.style.setProperty('--a2',m.a2);globe.current?.setMood(m.rim)},[mood]);
+ const explore=module==='discover'&&tab==='any'&&places.length>0;
+ const geoKey=trip?trip.id+'|'+JSON.stringify([trip.origin,trip.stops]):'none|'+home.code+home.lat+(explore?places.map(p=>p.name).join():'');
+ useEffect(()=>{const g=globe.current;if(!g)return;
+  if(trip){const k=Math.min(day,trip.days-1);g.setTrip(trip);const si=trip.itinerary[k].stop,s=trip.stops[si];g.setActive(si+1);g.flyTo(s.lat,s.lon)}
+  else if(explore){g.setTrip({id:'explore',origin:home,stops:places.map(p=>({...p,kind:'stay'})),fan:true});g.setActive(-1);g.flyTo(home.lat*.5,home.lon+40)}
+  else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.flyTo(home.lat,home.lon)}},[geoKey]);
+ const atlasLike=module==='atlas';
+ useEffect(()=>{const g=globe.current;if(!g)return;g.setMode(atlasLike?(trip?'atlas':'world'):'bg');if(module!=='atlas')setDrawer(null)},[module,!!trip]);
+ useEffect(()=>{if(globe.current)globe.current.labels=module==='atlas'&&trip?labels.current.slice(0,trip.stops.length+1):[]},[module,geoKey]);
+ const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);const si=trip.itinerary[k].stop,s=trip.stops[si];globe.current?.flyTo(s.lat,s.lon);globe.current?.setActive(si+1)},[trip]);
  const openStop=i=>{const s=trip.stops[i];setDrawer(i);globe.current?.flyTo(s.lat,s.lon);globe.current?.setActive(i+1);const k=trip.itinerary.findIndex(d=>d.stop===i);if(k>=0)setDay(k)};
  const say=(m,ok=true)=>setToast({m,ok,id:Date.now()});
  useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(t=>t&&t.id===toast.id?{...t,gone:1}:t),5600);return()=>clearTimeout(id)},[toast]);
- const launch=t=>{setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setDrawer(null);setModule('atlas');say(`${t.title} is loaded. Flying there now.`)};
+ const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setDrawer(null);setModule('atlas');say(`${t.title} is loaded. Flying there now.`)};
+ const clear=()=>{setTrip(null);setModule('atlas')};
+ const creator=useCreator({ai,home,launch,say});
  const commit=nt=>{setTrip(nt);setLibrary(L=>L.map(x=>x.id===nt.id?nt:x));setDay(d=>Math.min(d,nt.days-1))};
  const apply=(nt,summary)=>{if(nt)commit(nt);say(summary,!!nt)};
  const update=fn=>{try{commit(normalize(fn(JSON.parse(JSON.stringify(trip)))))}catch(e){say(e.message,false)}};
- const props={trip,day,goDay,globe};
- const view={discover:<Discover ai={ai} trip={trip} results={results} setResults={setResults} launch={launch}/>,atlas:<Atlas {...props} openStop={openStop} drawer={drawer} setDrawer={setDrawer}/>,travel:<Travel trip={trip} update={update}/>,itinerary:<Itinerary {...props}/>,budget:<BudgetVisa trip={trip}/>}[module];
- const pts=[trip.origin,...trip.stops];
+ let view;
+ if(module==='discover')view=<Discover ai={ai} trip={trip} results={results} setResults={setResults} launch={launch} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces} tab={tab} setTab={setTab}/>;
+ else if(!trip)view=module==='atlas'?<Hero creator={creator} home={home} library={library} launch={launch} setModule={m=>{setModule(m);setTab('any')}}/>:<NoTrip setModule={setModule}/>;
+ else view={atlas:<Atlas trip={trip} day={day} goDay={goDay} globe={globe} openStop={openStop} drawer={drawer} setDrawer={setDrawer}/>,travel:<Travel trip={trip} update={update} ai={ai} web={web}/>,itinerary:<Itinerary trip={trip} day={day} goDay={goDay} update={update} setModule={setModule}/>,lens:<Lens trip={trip} day={day} ai={ai} web={web} update={update}/>,budget:<BudgetVisa trip={trip}/>}[module];
+ const pts=trip?[trip.origin,...trip.stops]:[];
  return <>
   <div className="aura"/>
-  <canvas id="gl" ref={canvas} className={module==='atlas'?'':'bg'} aria-label="3D globe showing the trip route"/>
+  <canvas id="gl" ref={canvas} className={module==='atlas'?(trip?'':'world'):'bg'} aria-label="3D globe showing the trip route"/>
   <div className="vign"/>
-  {module==='atlas'&&<div className="lbls" aria-hidden="true" key={trip.id}>{pts.map((p,i)=><div key={i} ref={el=>labels.current[i]=el} className={'lbl'+(i>0&&trip.itinerary[day]?.stop===i-1?' on':'')}><b>{i===0?'Home':i}</b>{p.code||p.name}</div>)}</div>}
+  <datalist id="cities">{CITIES.map(c=><option key={c.name} value={c.name}/>)}</datalist>
+  {module==='atlas'&&trip&&<div className="lbls" aria-hidden="true" key={trip.id}>{pts.map((p,i)=><div key={i} ref={el=>labels.current[i]=el} className={'lbl'+(i>0&&trip.itinerary[day]?.stop===i-1?' on':'')}><b>{i===0?'Home':i}</b>{p.code||p.name}</div>)}</div>}
   <div className="os">
-   <TopBar trip={trip} module={module} setModule={setModule} install={install} library={library} launch={launch} ai={ai} say={say}/>
+   <TopBar trip={trip} module={module} setModule={setModule} install={install} library={library} launch={launch} creator={creator} home={home} setHome={setHome} ai={ai} clear={clear}/>
    <Dock module={module} setModule={setModule}/>
-   <main className={'stage'+(module==='atlas'?' atlas':'')} key={module+'|'+trip.id}>{view}</main>
+   <main className={'stage'+(module==='atlas'?' atlas':'')} key={module+'|'+(trip?trip.id:'none')}>{view}</main>
   </div>
   <Copilot ai={ai} trip={trip} apply={apply}/>
   <div className={'toast glass'+(toast&&!toast.gone?' on':'')} role="status"><span className="live" style={{background:toast&&!toast.ok?'var(--gold)':undefined}}/>{toast?.m}</div>
