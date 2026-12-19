@@ -831,6 +831,7 @@ function Onboarding({home,setHome,trav,setTrav,cur,setCur,units,setUnits,ai,onDo
  return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ob-t"><form className="mcard glass" onSubmit={go}>
   <Kick>{first?'Welcome to Travel OS':'Settings'}</Kick><h2 id="ob-t">{first?'Set up once, plan anywhere':'Your travel profile'}</h2>
   <p className="lede" style={{fontSize:16}}>{first?'These shape every search, fare, price and visa check. You can change them later from the gear in the top bar.':'Changes apply to new searches and re-check entry rules for open trips.'}</p>
+  <p className="note" style={{margin:'-4px 0 10px'}}>Your trips and these details are private to your Claude account. AI planning uses your own Claude usage, and Claude asks before the first request.</p>
   <label className="fld"><span>Home airport city</span><Suggest id="ob-home" className="inp" kind="city" value={c} onChange={setC} placeholder={`${home.name} (${home.code})`} ariaLabel="Home airport city" autoFocus/></label>
   <div className="mrow"><label className="fld"><span>Passport</span><Suggest id="ob-pass" className="inp" kind="country" value={p} onChange={setP} placeholder="e.g. India" ariaLabel="Passport"/></label>
    <label className="fld"><span>Visa or residence (optional)</span><Suggest id="ob-status" className="inp" kind="status" value={s} onChange={setS} placeholder="e.g. US H-1B visa" ariaLabel="Visa or residence"/></label></div>
@@ -843,7 +844,7 @@ function Onboarding({home,setHome,trav,setTrav,cur,setCur,units,setUnits,ai,onDo
   <div className="mact">{!first&&<button type="button" className="btn" onClick={onDone}>Cancel</button>}{first&&<button type="button" className="btn" onClick={onDone}>Skip for now</button>}<button className="btn gold" disabled={busy}>{busy?'Finding your airport…':first?'Start planning':'Save settings'}</button></div>
  </form></div>;
 }
-const KEYS=[['⌘K','Talk to the AI agent'],['⌘Z','Undo last change'],['⌘S','Save'],['⌘E','Export menu'],['1–5','Switch tabs'],['← →','Previous / next day'],['N','New trip'],['C','Compare trips'],['H','Trip check'],['Q','AI quality scorecard'],['?','Show shortcuts'],['Esc','Close panels']];
+const KEYS=[['⌘K','Talk to the AI agent'],['⌘Z','Undo last change'],['⌘S','Save'],['⌘E','Export menu'],['1–5','Switch tabs'],['← →','Previous / next day'],['N','New trip'],['C','Compare trips'],['H','Trip check'],['?','Show shortcuts'],['Esc','Close panels']];
 function Shortcuts({onClose}){return <div className="modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={onClose}><div className="mcard glass" onClick={e=>e.stopPropagation()} style={{maxWidth:440}}><Kick>Keyboard</Kick><h2>Shortcuts</h2><div className="keys">{KEYS.map(([k,d])=><div key={k}><kbd>{k}</kbd><span>{d}</span></div>)}</div><p className="note">On Windows, use Ctrl instead of ⌘. Letter keys work when you’re not typing in a field.</p><div className="mact"><button className="btn gold" onClick={onClose}>Got it</button></div></div></div>}
 function Compare({library,launch,home,delTrip}){
  const own=library.filter(t=>!t.id.startsWith('p-')),smp=library.filter(t=>t.id.startsWith('p-'));const ordered=[...own,...smp];const[ask,setAsk]=useState(null);
@@ -1133,7 +1134,7 @@ function Toolbar({trip,newTrip,save,say,install,home,setHome,ai,trav,setTrav,lib
   <ExportMenu trip={trip} say={say}/>
   <button className="tbtn opt" onClick={undo} disabled={!canUndo} title="Undo last change (⌘Z)">{I.undo}<span className="tl">Undo</span></button>
   <button className={'tbtn opt'+(view==='compare'?' act':'')} onClick={compare} disabled={library.length<2} title="Compare trips (C)">{I.cmp}<span className="tl">Compare</span></button>
-  <button className={'tbtn opt'+(view==='quality'?' act':'')} onClick={quality} title="AI quality scorecard (Q)">{I.qual}<span className="tl">Quality</span></button>
+  {quality&&<button className={'tbtn opt'+(view==='quality'?' act':'')} onClick={quality} title="AI quality scorecard (Q)">{I.qual}<span className="tl">Quality</span></button>}
   <span className="tsep"/>
   <Switcher trip={trip} library={library} launch={launch} creator={creator} home={home} clear={clear} delTrip={delTrip} restore={restore}/>
   <span style={{flex:1}}/>
@@ -1382,6 +1383,16 @@ const TABS=[['itin','Itinerary'],['stay','Where to Stay'],['gems','Gems & Events
 
 /* ============ app ============ */
 const PRESETS_N=PRESETS.map(p=>{const n=normalize(p);n.visa.for='united states|';return n});
+function Gate({state,retry}){
+ return <div className="gate"><div className="aura"/><div className="gcard glass">
+  <div className="brand" style={{fontSize:22}}>Travel <b>OS</b></div>
+  {state==='checking'?<><h1 className="h" style={{fontSize:34}}>Checking your Claude sign-in…</h1><p className="lede">This takes a moment.</p><span className="orb"/></>
+  :<><h1 className="h" style={{fontSize:34}}>Sign in to Claude to use Travel OS</h1>
+   <p className="lede">Travel OS runs inside Claude. Your trips are saved privately to your own Claude account, and its AI planning uses your own account’s usage. Nobody else’s.</p>
+   <ol className="gsteps"><li>Ask the person who shared this for an email invite.</li><li>Open the invite and sign in to Claude (a free account works).</li><li>Come back to this page.</li></ol>
+   <button className="btn gold" onClick={retry}>I’ve signed in, check again</button></>}
+ </div></div>;
+}
 function App({boot}){
  const safe=(f,d)=>{try{return f()}catch(e){return d}};
  const[home,setHomeS]=useState(()=>{const h=boot.home||store.get('home',null);return h&&isFinite(+h.lat)?h:BOS});
@@ -1398,7 +1409,7 @@ function App({boot}){
  const[trip,setTrip]=useState(()=>safe(()=>boot.trip&&boot.trip.chat?normalize(boot.trip):null,null));
  const[view,setView]=useState(()=>boot.view||(boot.trip?'trip':'discover'));const[tab,setTab]=useState(boot.tab2||'itin');const[day,setDay]=useState(boot.day||0);
  const[places,setPlaces]=useState(boot.places||[]);const[agentOpen,setAgentOpen]=useState(false);
- const[toast,setToast]=useState(null);const[ai,setAi]=useState(null);const[web,setWeb]=useState(false);const[install,setInstall]=useState(null);
+ const[toast,setToast]=useState(null);const[ai,setAi]=useState(null);const[access,setAccess]=useState('checking');const[owner,setOwner]=useState(false);const[gTry,setGTry]=useState(0);const[web,setWeb]=useState(false);const[install,setInstall]=useState(null);
  const[curCode,setCurCodeS]=useState(()=>store.get('cur','USD'));const setCurCode=c=>{setCurCodeS(c);store.set('cur',c)};
  const[rates,setRates]=useState(()=>store.get('rates',{EUR:0.86,INR:88,fetched:0,live:false}));const[ratesBusy,setRatesBusy]=useState(false);
  const curOpts=['USD','EUR','INR',...(trip&&!['USD','EUR','INR'].includes(trip.currencyLocal)?[trip.currencyLocal]:[])];const effCur=curOpts.includes(curCode)?curCode:'USD';
@@ -1440,6 +1451,12 @@ function App({boot}){
  const undo=()=>{if(!trip)return;const h=hist.current[trip.id];if(!h||!h.length){say('Nothing to undo.',false);return}const p=h.pop();setTrip({...p,updatedAt:Date.now()});setHistN(n=>n+1);setDay(d=>Math.min(d,p.days-1));say('Undone. '+(h.length?h.length+' more step'+(h.length>1?'s':'')+' you can undo.':''))};
  /* account sync: private per-person documents */
  const[sync,setSync]=useState('local');const dbr=useRef({db:null,uid:null,loaded:false,saved:{},busy:false,settings:''});
+ useEffect(()=>{const c=window.claude;if(!c||!c.use){setAccess('none');return}let dead=false;setAccess('checking');
+  const t=setTimeout(()=>{if(!dead)setAccess(a=>a==='checking'?'none':a)},25000);
+  (async()=>{try{const u=await c.use('user');if(dead)return;if(!u){setAccess('none');return}
+   let id=null;try{id=await u.id()}catch(e){}if(dead)return;if(!id){setAccess('none');return}
+   setAccess('ok');try{setOwner(!!(await u.isOwner()))}catch(e){}}catch(e){if(!dead)setAccess('none')}})();
+  return()=>{dead=true;clearTimeout(t)}},[gTry]);
  useEffect(()=>{const c=window.claude;if(!c||!c.use)return;let dead=false;(async()=>{try{const db=await c.use('db');const u=await c.use('user');if(!db||!u||dead)return;const uid=await u.id();if(!uid)return;dbr.current.db=db;dbr.current.uid=uid;setSync('loading');
    const snap=await Promise.race([db.collection('data/users/'+uid).get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
    const got=[];let st=null;const gone=[];(snap.docs||[]).forEach(d=>{const v=d.data()||{};if(v.kind==='evals'&&v.json){try{const er=JSON.parse(v.json);if(Array.isArray(er)){dbr.current.evals=v.json;setRunsS(R=>{const M=[...R];er.forEach(x=>{if(!M.some(y=>y.id===x.id))M.push(x)});M.sort((a,b)=>b.at-a.at);store.set('evals',M.slice(0,20));return M.slice(0,20)})}}catch(e){}}else if(v.kind==='deleted'&&v.id){gone.push(String(v.id));dbr.current.saved[v.id]='deleted'}else if(v.kind==='settings')st=v;else if(v.kind==='trip'&&v.json){try{const t=normalize(JSON.parse(v.json));t.updatedAt=num(v.updatedAt,0);got.push(t);dbr.current.saved[t.id]=v.json}catch(e){}}});
@@ -1473,13 +1490,13 @@ function App({boot}){
   if(e.key==='Escape'){setKeysOpen(false);setHealthOpen(false);return}
   if(typing||mod||e.altKey)return;
   if(e.key==='?'){setKeysOpen(o=>!o);return}
-  if(k==='n'){newTrip();return}if(k==='c'){openCompare();return}if(k==='q'){openQuality();return}
+  if(k==='n'){newTrip();return}if(k==='c'){openCompare();return}if(k==='q'&&owner){openQuality();return}
   if(k==='h'&&trip&&view==='trip'){setHealthOpen(o=>!o);return}
   if(trip&&view==='trip'){if(/^[1-5]$/.test(e.key)){setTab(TABS[+e.key-1][0]);return}if(e.key==='ArrowRight'){goDay(day+1);e.preventDefault()}if(e.key==='ArrowLeft'){goDay(day-1);e.preventDefault()}}};
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[trip,view,day,library,goDay]);
  const B=trip?spend(trip):null;const end=trip?parseD(addDays(trip.depart,trip.days-1)):null;const fmtD=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
  let panel;
- if(view==='quality')panel=<div className="rscroll"><Quality ai={ai} runs={runs} setRuns={setRuns} say={say}/></div>;
+ if(view==='quality'&&owner)panel=<div className="rscroll"><Quality ai={ai} runs={runs} setRuns={setRuns} say={say}/></div>;
  else if(view==='compare')panel=<div className="rscroll"><Compare library={library} launch={launch} home={home} delTrip={delTrip}/></div>;
  else if(view==='discover'||!trip)panel=<div className="rscroll"><Discover ai={ai} trip={trip} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces} library={library} launch={launch} delTrip={delTrip}/></div>;
  else panel=<div className="rscroll" key={trip.id}>
@@ -1487,10 +1504,11 @@ function App({boot}){
   <nav className="tabs2 st" style={{'--i':1}} role="tablist">{TABS.map(([k,n])=><button key={k} role="tab" aria-selected={tab===k} className={tab===k?'on':''} onClick={()=>setTab(k)}>{n}</button>)}</nav>
   <div className="tabc" key={tab}>{tab==='itin'?<ItinTab trip={trip} day={day} goDay={goDay} update={update} ai={ai} web={web}/>:tab==='stay'?<StaysTab trip={trip} update={update} ai={ai} web={web}/>:tab==='gems'?<GemsTab trip={trip} day={day} ai={ai} web={web} update={update} goDay={goDay}/>:tab==='transit'?<TransitTab trip={trip} update={update} ai={ai} web={web}/>:<BudgetVisa setTrav={setTrav} update={update} trip={trip} rates={rates} refreshRates={refreshRates} ratesBusy={ratesBusy} ai={ai} checkVisa={checkVisa} visaBusy={visaBusy}/>}</div>
  </div>;
+ if(access!=='ok')return <Gate state={access} retry={()=>setGTry(n=>n+1)}/>;
  return <>
   <div className="aura"/>
   <div className="app2">
-   <Toolbar trip={trip} newTrip={newTrip} save={save} say={say} undo={undo} canUndo={canUndo} sync={sync} openSettings={()=>{setObFirst(false);setObOpen(true)}} openKeys={()=>setKeysOpen(true)} compare={openCompare} quality={openQuality} view={view} install={install} home={home} setHome={setHome} ai={ai} trav={trav} setTrav={setTrav} library={library} launch={launch} creator={creator} clear={clear} delTrip={delTrip} restore={PRESETS_N.some(p=>!library.some(t=>t.id===p.id))?restore:null} cur={{code:effCur,setCode:setCurCode,opts:curOpts}}/>
+   <Toolbar trip={trip} newTrip={newTrip} save={save} say={say} undo={undo} canUndo={canUndo} sync={sync} openSettings={()=>{setObFirst(false);setObOpen(true)}} openKeys={()=>setKeysOpen(true)} compare={openCompare} quality={owner?openQuality:null} view={view} install={install} home={home} setHome={setHome} ai={ai} trav={trav} setTrav={setTrav} library={library} launch={launch} creator={creator} clear={clear} delTrip={delTrip} restore={PRESETS_N.some(p=>!library.some(t=>t.id===p.id))?restore:null} cur={{code:effCur,setCode:setCurCode,opts:curOpts}}/>
    <div className="split">
     <GlobePane canvas={canvas} labels={labels} trip={view==='trip'?trip:null} day={day} goDay={goDay} globe={globe} explore={explore} places={places} home={home}/>
     <section className={'right'+(agentOpen?' agopen':'')}>
