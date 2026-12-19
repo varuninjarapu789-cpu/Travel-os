@@ -563,6 +563,115 @@ select.inp{appearance:none;background:rgba(0,0,0,.25)}
 .sw.home+.sw.home{margin-left:-2px}
 </style>
 <style>
+/* v7 workspace layout */
+body{background:#07090D}
+.app2{position:fixed;inset:0;z-index:3;display:grid;grid-template-rows:54px minmax(0,1fr)}
+.tb{display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#12151C,#0D1016);position:relative;z-index:20}
+.tb .mark{margin-right:8px}
+.tbtn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);font-size:12.5px;color:#E6E0D6;white-space:nowrap;transition:.2s var(--ease)}
+.tbtn:hover:not(:disabled){border-color:rgba(229,169,109,.45);background:rgba(229,169,109,.08)}
+.tbtn:disabled{opacity:.45;cursor:default}
+.tbtn .pl{font-size:16px;color:var(--gold);line-height:1}
+.tbtn.inst{border-color:rgba(52,211,153,.35);color:#9CEBC9;background:rgba(52,211,153,.07)}
+.tsep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.split{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(440px,1fr);min-height:0}
+.left{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#0B1220,#04060A)}
+.left #gl{position:absolute;inset:0;width:100%;height:100%;opacity:1;z-index:0}
+.left .lbls{position:absolute;inset:0;z-index:2;pointer-events:none}
+.lbl2{position:absolute;left:0;top:0;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;border-radius:12px;background:rgba(14,17,24,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 30px -12px #000;text-align:left;max-width:250px;transform:translate(-999px,-999px);transition:opacity .3s,border-color .3s}
+.lbl2:hover{border-color:rgba(229,169,109,.5)}
+.lbl2.on{border-color:rgba(52,211,153,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 3px rgba(52,211,153,.12),0 12px 30px -12px #000}
+.lbl2 b{display:block;font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.15;color:#F4EEE4}
+.lbl2 span{display:block;font-size:11px;color:var(--mute)}
+.lbl2 em{display:inline-block;margin-top:4px;font-style:normal;font-size:11.5px;color:#1C1209;background:var(--gold);padding:1px 7px;border-radius:6px;font-weight:600}
+.lbl2 .lic{display:grid;font-size:18px;color:#fff;flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:18px;color:#fff;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 55%),linear-gradient(135deg,var(--a,#E5A96D),#3a2a20)}
+.lbl2.home .lic{color:#E6E0D6;background:linear-gradient(135deg,#5b6478,#232833);color:#E6E0D6}
+.gctl{position:absolute;left:16px;right:16px;bottom:16px;z-index:3;max-width:720px;padding:12px 16px;border-radius:16px;display:grid;gap:10px}
+.gct b{font-weight:600;color:#F4EEE4}.gct span{color:#CFC9BE}
+.gcr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.zbtns{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.zbtns button{width:38px;height:34px;color:#CFC9BE;font-size:16px}.zbtns button+button{border-left:1px solid var(--line)}.zbtns button:hover{background:rgba(255,255,255,.06)}
+.dsc{display:flex;flex:1;align-items:center;position:relative;min-width:220px}
+.dsc::before{content:"";position:absolute;left:10px;right:10px;top:9px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 3px,transparent 3px 8px)}
+.dsc button{flex:1;display:grid;justify-items:center;gap:4px;position:relative;font-size:11px;color:var(--mute);padding:0}
+.dsc button i{width:12px;height:12px;border-radius:50%;background:#2a2f3a;border:2px solid #4a4f5a;transition:.3s var(--ease)}
+.dsc button.on i{background:var(--gold);border-color:#FFE2BC;box-shadow:0 0 0 5px rgba(229,169,109,.2),0 0 14px var(--gold);transform:scale(1.2)}
+.dsc button.on{color:var(--gold)}
+.right{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;border-left:1px solid var(--line);background:linear-gradient(180deg,#11141B,#0C0F15)}
+.rscroll{overflow:auto;padding:10px 24px 20px;scrollbar-width:thin;scrollbar-color:#2a2f3a transparent;min-height:0}
+.rtop{display:flex;padding:10px 14px 0;min-height:10px}.backd{font-size:11.5px;color:var(--mute);padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(12,14,20,.8);display:inline-flex;gap:6px;align-items:center}
+.backd svg{width:13px;height:13px}.backd:hover{color:var(--ink);border-color:rgba(229,169,109,.4)}
+.thead{text-align:center;margin-top:0}
+.thead h1{font-size:clamp(26px,2.5vw,38px);text-transform:uppercase;letter-spacing:.02em;font-weight:700}
+.thead p{color:var(--mute);margin:6px 0 0;font-family:var(--serif);font-size:17px}
+.tabs2{display:flex;gap:2px;padding:4px;margin:16px 0 16px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28);overflow-x:auto;scrollbar-width:none}
+.tabs2 button{flex:1 0 auto;min-height:36px;padding:0 12px;border-radius:9px;color:var(--mute);font-family:var(--serif);font-size:16px;font-weight:600;white-space:nowrap;transition:.25s var(--ease)}
+.tabs2 button:hover{color:var(--ink)}
+.tabs2 button.on{background:rgba(229,169,109,.14);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(229,169,109,.3)}
+.tabc{animation:rise .5s var(--ease) both}
+.itl{display:grid;gap:10px}
+.dc{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)),#141822;border:1px solid rgba(255,255,255,.07);border-left:3px solid rgba(229,169,109,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);animation:rise .6s var(--ease) both;animation-delay:calc(var(--i)*50ms);transition:border-color .3s}
+.dc.on{border-color:rgba(229,169,109,.35);border-left-color:var(--gold)}
+.dc{scroll-margin-top:12px}.dch{position:relative;display:grid;gap:4px;width:100%;text-align:left;padding:14px 44px 14px 18px}
+.dct{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.2}
+.dct b{color:var(--gold);font-weight:700}.dct .dot{color:var(--gold);margin:0 8px}
+.dcs{font-size:12.5px;color:#D4CEC4;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dcs .est{color:var(--mute)}
+.dcm{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--mute);margin-top:2px}
+.dwx2{display:inline-flex;gap:4px;align-items:center;color:#D9D3C8}
+.evc{color:var(--gold)}
+.chev{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(-90deg);color:var(--mute);transition:transform .35s var(--ease)}
+.dc.on .chev{transform:translateY(-50%) rotate(0deg);color:var(--gold)}
+.ddet{padding:0 14px 14px;display:grid;gap:12px;animation:rise .5s var(--ease) both}
+.ddet .tl-wrap{border-radius:12px;background:rgba(0,0,0,.2);padding:10px 8px 10px 0}
+.ddside{display:grid;gap:10px}
+.gh .big small{font-size:12px;color:var(--mute)}
+.status{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;font-size:12px!important;border-top:1px solid var(--line);font-size:12.5px;color:#D4CEC4;background:#0E1118}
+.status span{display:inline-flex;align-items:center;gap:6px}.status i{width:1px;height:16px;background:var(--line)}.status .warn{color:#F8B1A9}
+.status .wx{color:#F6C67F}
+.agent{border-top:1px solid var(--line);background:#0F121A}
+.agh{display:flex;align-items:center;gap:10px;width:100%;padding:10px 18px;text-align:left}
+.agh b{font-family:var(--serif);font-size:18px}
+.agi{color:var(--gold);display:grid}
+.agx{color:var(--mute);display:grid}
+.agent:not(.open) .agx svg{transform:rotate(180deg)}
+.aglog{max-height:min(34vh,300px);overflow:auto;padding:4px 18px 6px;display:grid;gap:8px;align-content:start}
+.msg{max-width:90%;padding:10px 14px;border-radius:14px;font-family:var(--serif);font-size:16px;line-height:1.4;animation:rise .4s var(--ease) both;white-space:pre-wrap}
+.msg.a{background:rgba(255,255,255,.06);border-top-left-radius:4px;color:#EDE7DD}
+.msg.u{justify-self:end;background:rgba(229,169,109,.16);border-top-right-radius:4px;color:#F6E3CC}
+.typing{display:flex;gap:5px;padding:14px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25;transform:translateY(-2px)}}
+.sugg2{display:flex;flex-wrap:wrap;gap:6px}.sugg2 button{padding:6px 11px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#CFC9BE;min-height:32px}.sugg2 button:hover{border-color:rgba(229,169,109,.45)}
+.agf{display:flex;gap:8px;padding:8px 18px 16px}
+.agf input{flex:1;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);font-size:15px}
+.agf input:focus{outline:none;border-color:rgba(229,169,109,.5);box-shadow:0 0 0 3px rgba(229,169,109,.1)}
+.agf .go{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--gold);color:#1C1209}.agf .go:disabled{opacity:.4}
+/* inner modules inside the narrower panel */
+.right .mod,.right .mod.wide{max-width:none}
+.right .h{font-size:clamp(24px,2vw,32px)}
+.right .lede{font-size:16px}
+.right .fs,.right .itg,.right .bv{grid-template-columns:1fr}
+.right .ffr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.right .anyg,.right .lensg{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.right .ap.lead{grid-column:1/-1}
+.right .disc .hh{font-size:clamp(38px,3.6vw,54px)}
+.right .console{max-width:none}
+.right .sech h2{font-size:22px}.right .sech h2 small{font-family:var(--mono);font-size:11px;color:var(--mute);font-weight:400;margin-left:8px}
+.gemg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.gemg .gem{position:relative}
+.toast{margin-left:0;left:auto;right:24px;transform:translate(0,20px);bottom:24px}.toast.on{transform:none}
+@media(max-width:980px){.split{grid-template-columns:1fr;grid-template-rows:44vh minmax(0,1fr)}.right{border-left:0;border-top:1px solid var(--line)}.tb{overflow-x:auto}.tb .sw.home{display:none}}
+</style>
+<style>
+/* v7.1 restored: trip HUD + mood glow on the globe pane */
+.left::before{content:"";position:absolute;inset:-15%;z-index:0;pointer-events:none;transition:--a1 2.4s var(--ease),--a2 2.4s var(--ease);background:radial-gradient(42% 40% at 55% 45%,color-mix(in oklab,var(--a1) 22%,transparent),transparent 70%),radial-gradient(36% 32% at 12% 90%,color-mix(in oklab,var(--a2) 30%,transparent),transparent 70%);animation:breathe 14s ease-in-out infinite alternate}
+.left #gl{z-index:1}.left .lbls{z-index:3}.gctl{z-index:4}
+.hud{position:absolute;left:16px;top:16px;z-index:4;width:290px;max-height:calc(100% - 150px);overflow:auto;padding:12px 14px;border-radius:16px;display:grid;gap:6px}
+.hudt{display:flex;align-items:baseline;gap:8px}.hudt b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}.hud .hm{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.hudw{display:flex;align-items:center;gap:6px;font-size:12px;color:#D9D3C8;flex-wrap:wrap}.hudw svg{color:var(--gold)}
+.hudh{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:4px;padding-top:8px;border-top:1px solid var(--line);text-align:left}
+.hud .stopl{margin-top:4px}.hud .stopl .nm{font-size:17px}.hud .stopl .sub{display:block}
+@media(max-width:980px){.hud{display:none}}
+</style>
+<style>
 /* copilot */
 .copi{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(700px,calc(100% - 120px));z-index:7;margin-left:39px}
 .copi form{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;transition:box-shadow .4s}
@@ -595,43 +704,44 @@ window.GlobeEngine=(function(){
 const D2R=Math.PI/180;
 function v3(lat,lon,r){r=r||1;const la=lat*D2R,lo=lon*D2R;return new THREE.Vector3(Math.cos(la)*Math.sin(lo)*r,Math.sin(la)*r,Math.cos(la)*Math.cos(lo)*r)}
 function toLL(v){const n=v.clone().normalize();return{lat:Math.asin(n.y)/D2R,lon:Math.atan2(n.x,n.z)/D2R}}
-function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);return t}
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+function pinTex(fill){const c=document.createElement('canvas');c.width=64;c.height=96;const x=c.getContext('2d');
+ x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.shadowOffsetY=3;
+ x.beginPath();x.moveTo(32,92);x.bezierCurveTo(26,74,8,58,8,34);x.arc(32,34,24,Math.PI,0);x.bezierCurveTo(56,58,38,74,32,92);x.closePath();
+ const g=x.createLinearGradient(0,8,0,92);g.addColorStop(0,'#FFE2BC');g.addColorStop(.5,fill);g.addColorStop(1,'#8E5A2E');x.fillStyle=g;x.fill();
+ x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.55)';x.stroke();
+ x.beginPath();x.arc(32,34,10,0,Math.PI*2);x.fillStyle='#14171F';x.fill();x.beginPath();x.arc(32,34,4.5,0,Math.PI*2);x.fillStyle='#FFE9CC';x.fill();
+ const t=new THREE.CanvasTexture(c);return t}
 const VS='varying vec3 vN;varying vec3 vV;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
-const GOLD=new THREE.Color('#E5A96D'),EM=new THREE.Color('#34D399'),HUB=new THREE.Color('#9C8A78');
+const GOLD=new THREE.Color('#E5A96D'),EM=new THREE.Color('#34D399'),HUB=new THREE.Color('#B9A58E');
+const ARC_FS='uniform float uTime;uniform float uOff;uniform float uSpd;uniform vec3 uC;uniform float uA;varying float vT;void main(){float h=fract(uTime*uSpd+uOff)*1.25;float d=vT-h;float t=d<0.?exp(d*10.):exp(-d*140.);t*=step(vT,h+.02);gl_FragColor=vec4(mix(uC,vec3(1.,.95,.85),t*.6),uA+t*.95);}';
 class Globe{
  constructor(canvas){
   this.canvas=canvas;
-  const r=this.r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+  const r=this.r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',logarithmicDepthBuffer:false});
   this.pr=Math.min(window.devicePixelRatio||1,2);r.setPixelRatio(this.pr);
   this.scene=new THREE.Scene();
-  this.cam=new THREE.PerspectiveCamera(36,1,.1,300);
-  this.holder=new THREE.Group();this.world=new THREE.Group();this.world.rotation.order='XYZ';
-  this.scene.add(this.holder);this.holder.add(this.world);
+  this.cam=new THREE.PerspectiveCamera(36,1,.0004,300);
+  this.world=new THREE.Group();this.world.rotation.order='XYZ';this.scene.add(this.world);
   this.rim=new THREE.Color('#E5A96D');this.rimT=this.rim.clone();
-  this.tex=glowTex();
-  this.u={uTime:{value:0},uRim:{value:this.rim},uSize:{value:2.1*this.pr}};
-  // earth sphere: NASA Blue Marble texture (own file), graded dark to sit in the obsidian UI
-  this.u.uMap={value:null};this.u.uTex={value:0};
+  this.tex=glowTex();this.pinT={gold:pinTex('#E5A96D'),em:pinTex('#34D399'),hub:pinTex('#B9A58E')};
+  this.u={uTime:{value:0},uRim:{value:this.rim},uSize:{value:2.1*this.pr},uMap:{value:null},uTex:{value:0}};
   const VSU='varying vec3 vN;varying vec3 vV;varying vec2 vUv;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
-  const earth=new THREE.Mesh(new THREE.SphereGeometry(1,128,128),new THREE.ShaderMaterial({uniforms:this.u,vertexShader:VSU,fragmentShader:'uniform vec3 uRim;uniform sampler2D uMap;uniform float uTex;varying vec3 vN;varying vec3 vV;varying vec2 vUv;void main(){float f=1.-max(dot(vN,vV),0.);vec3 L=normalize(vec3(-.5,.45,.75));float d=max(dot(vN,L),0.);vec3 obs=vec3(.026,.03,.042)+vec3(.035,.038,.05)*d;vec3 t=uTex>0.?texture2D(uMap,vUv).rgb:vec3(0.);t=pow(t,vec3(1.12));float water=smoothstep(.05,.2,t.b-max(t.r,t.g));float sp=pow(max(dot(reflect(-L,vN),vV),0.),38.)*water*.55;vec3 day=t*(.16+1.02*pow(d,.85))+vec3(.75,.85,1.)*sp;float night=smoothstep(.25,-.05,d);day=mix(day,t*.06+vec3(.01,.015,.03),night*.9);vec3 c=mix(obs,day,uTex)+uRim*pow(f,3.)*.55+vec3(.35,.55,1.)*pow(f,2.4)*.25*uTex;gl_FragColor=vec4(c,1.);}'}));
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(1,192,192),new THREE.ShaderMaterial({uniforms:this.u,vertexShader:VSU,fragmentShader:'uniform vec3 uRim;uniform sampler2D uMap;uniform float uTex;varying vec3 vN;varying vec3 vV;varying vec2 vUv;void main(){float f=1.-max(dot(vN,vV),0.);vec3 L=normalize(vec3(-.45,.5,.75));float d=max(dot(vN,L),0.);vec3 obs=vec3(.026,.03,.042)+vec3(.035,.038,.05)*d;vec3 t=uTex>0.?texture2D(uMap,vUv).rgb:vec3(0.);t=pow(t,vec3(1.08));float water=smoothstep(.05,.2,t.b-max(t.r,t.g));float sp=pow(max(dot(reflect(-L,vN),vV),0.),40.)*water*.5;vec3 day=t*(.22+1.0*pow(d,.8))+vec3(.75,.85,1.)*sp;float night=smoothstep(.22,-.06,d);day=mix(day,t*.07+vec3(.01,.015,.03),night*.85);vec3 c=mix(obs,day,uTex)+uRim*pow(f,3.)*.45+vec3(.35,.55,1.)*pow(f,2.4)*.3*uTex;gl_FragColor=vec4(c,1.);}'}));
   earth.rotation.y=-Math.PI/2;this.world.add(earth);
-  new THREE.TextureLoader().load('earth.jpg',tex=>{tex.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;this.u.uMap.value=tex;this.texOn=true},undefined,()=>{});
-  // atmosphere rim-light
-  this.scene.userData.atm=new THREE.Mesh(new THREE.SphereGeometry(1.13,64,64),new THREE.ShaderMaterial({uniforms:this.u,vertexShader:VS,fragmentShader:'uniform vec3 uRim;varying vec3 vN;varying vec3 vV;void main(){float d=-dot(vN,vV);float i=pow(smoothstep(0.,.47,d),2.4);gl_FragColor=vec4(mix(vec3(.4,.65,1.),uRim,.5)*i*.9,i);}',side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));
-  this.holder.add(this.scene.userData.atm);
-  // land dots from bitmask
+  new THREE.TextureLoader().load('earth.jpg',tex=>{tex.anisotropy=Math.min(16,r.capabilities.getMaxAnisotropy());tex.minFilter=THREE.LinearMipmapLinearFilter;this.u.uMap.value=tex;this.texOn=true},undefined,()=>{});
+  this.atm=new THREE.Mesh(new THREE.SphereGeometry(1.08,96,96),new THREE.ShaderMaterial({uniforms:this.u,vertexShader:VS,fragmentShader:'uniform vec3 uRim;varying vec3 vN;varying vec3 vV;void main(){float d=-dot(vN,vV);float i=pow(smoothstep(0.,.4,d),2.2);gl_FragColor=vec4(mix(vec3(.4,.65,1.),uRim,.4)*i*.95,i);}',side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));
+  this.scene.add(this.atm);
   this.world.add(this.makeLand());
-  // graticule
   const gm=this.gratMat=new THREE.LineBasicMaterial({color:this.rim,transparent:true,opacity:.05,depthWrite:false});
-  for(let la=-60;la<=60;la+=30){const p=[];for(let lo=-180;lo<=180;lo+=3)p.push(v3(la,lo,1.002));this.world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),gm))}
-  for(let lo=-180;lo<180;lo+=30){const p=[];for(let la=-85;la<=85;la+=3)p.push(v3(la,lo,1.002));this.world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),gm))}
-  // starfield
-  const sp=[],sc=[];for(let i=0;i<2200;i++){const v=new THREE.Vector3().randomDirection?new THREE.Vector3().randomDirection():new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();v.multiplyScalar(40+Math.random()*60);sp.push(v.x,v.y,v.z);const b=.35+Math.random()*.65;sc.push(b,b,b*1.08)}
+  for(let la=-60;la<=60;la+=30){const p=[];for(let lo=-180;lo<=180;lo+=2)p.push(v3(la,lo,1.0015));this.world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),gm))}
+  for(let lo=-180;lo<180;lo+=30){const p=[];for(let la=-85;la<=85;la+=2)p.push(v3(la,lo,1.0015));this.world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),gm))}
+  const sp=[],sc=[];for(let i=0;i<2400;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(40+Math.random()*60);sp.push(v.x,v.y,v.z);const b=.35+Math.random()*.65;sc.push(b,b,b*1.08)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));
   this.stars=new THREE.Points(sg,new THREE.PointsMaterial({size:1.3,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.75,depthWrite:false}));this.scene.add(this.stars);
   this.route=new THREE.Group();this.world.add(this.route);
-  this.cur={rx:.6,ry:1.2,dist:3.4,hx:0};this.tgt={rx:.6,ry:1.2,dist:3.4,hx:0};this.vel={x:0,y:0};this.lift=0;this.liftT=9;
-  this.pins=[];this.legs=[];this.labels=[];this.active=-1;this.mode='bg';this.zoomBias=0;
+  this.cur={rx:.6,ry:1.2,alt:2.7};this.tgt={rx:.6,ry:1.2,alt:2.7};this.vel={x:0,y:0};this.lift=0;this.liftT=9;this.fitAlt=2.7;
+  this.pins=[];this.legs=[];this.labels=[];this.active=-1;this.mode='world';this.onPick=null;
   this.bind();
   this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);this.resize();
   this.last=performance.now();this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);
@@ -644,73 +754,79 @@ class Globe{
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
   return new THREE.Points(g,new THREE.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:false,
    vertexShader:'uniform float uSize;varying float vF;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*position);vF=dot(n,normalize(-mv.xyz));gl_PointSize=uSize*(3.2/-mv.z);gl_Position=projectionMatrix*mv;}',
-   fragmentShader:'uniform vec3 uRim;uniform float uTex;varying float vF;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);if(d>.5)discard;float f=max(vF,0.);float a=smoothstep(.5,.15,d)*(.18+.62*pow(f,.8))*(1.-.82*uTex);vec3 c=mix(vec3(.3,.32,.38),vec3(.86,.83,.78),pow(f,1.6));c=mix(c,uRim,.35*(1.-f));gl_FragColor=vec4(c,a);}'}));
+   fragmentShader:'uniform vec3 uRim;uniform float uTex;varying float vF;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);if(d>.5)discard;float f=max(vF,0.);float a=smoothstep(.5,.15,d)*(.18+.62*pow(f,.8))*(1.-uTex);vec3 c=mix(vec3(.3,.32,.38),vec3(.86,.83,.78),pow(f,1.6));c=mix(c,uRim,.35*(1.-f));gl_FragColor=vec4(c,a);}'}));
  }
  bind(){
   const c=this.canvas;let down=false,px=0,py=0,lt=0;
-  c.addEventListener('pointerdown',e=>{if(this.mode==='bg')return;down=true;px=e.clientX;py=e.clientY;lt=performance.now();this.vel.x=this.vel.y=0;c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
-  c.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;const now=performance.now(),dt=Math.max((now-lt)/1000,.008);lt=now;const k=.0042*(this.cur.dist/3);this.tgt.ry+=dx*k;this.tgt.rx=Math.max(-1.25,Math.min(1.25,this.tgt.rx+dy*k));this.cur.ry=this.tgt.ry;this.cur.rx=this.tgt.rx;this.vel.y=dx*k/dt;this.vel.x=dy*k/dt;this.liftT=9});
+  c.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY;lt=performance.now();this.vel.x=this.vel.y=0;c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
+  c.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;const now=performance.now(),dt=Math.max((now-lt)/1000,.008);lt=now;const k=.0042*Math.max(.02,this.cur.alt)/2.6;this.tgt.ry+=dx*k;this.tgt.rx=Math.max(-1.35,Math.min(1.35,this.tgt.rx+dy*k));this.cur.ry=this.tgt.ry;this.cur.rx=this.tgt.rx;this.vel.y=dx*k/dt;this.vel.x=dy*k/dt;this.liftT=9;this.idle=0});
   const up=()=>{down=false;c.style.cursor=''};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
-  c.addEventListener('wheel',e=>{if(this.mode==='bg')return;e.preventDefault();this.zoom(e.deltaY*.0016)},{passive:false});
+  c.addEventListener('wheel',e=>{e.preventDefault();this.zoom(e.deltaY*.0015)},{passive:false});
  }
- zoom(d){this.zoomBias=Math.max(-2.3,Math.min(2.4,this.zoomBias+d));this.applyMode()}
- resetZoom(){this.zoomBias=0;this.applyMode()}
- resize(){const w=this.canvas.clientWidth,h=this.canvas.clientHeight;if(!w||!h)return;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.w=w;this.h=h;this.applyMode()}
- setMode(m){this.mode=m;this.applyMode()}
- applyMode(){const wide=(this.w||1200)>900;if(this.mode==='world'){this.tgt.hx=wide?.95*(this.cam.aspect/1.6):0;this.tgt.dist=(wide?3.9:4.8)+this.zoomBias}else if(this.mode==='atlas'){this.tgt.hx=wide?.22:0;this.tgt.dist=3.9+this.zoomBias}else{this.tgt.hx=wide?1.15*(this.cam.aspect/1.6):0;this.tgt.dist=wide?4.6:5.6}}
+ zoom(d){this.tgt.alt=Math.max(.035,Math.min(3.4,this.tgt.alt*Math.exp(d*1.4)));this.idle=0}
+ resetZoom(){this.tgt.alt=this.fitAlt}
+ resize(){const w=this.canvas.clientWidth,h=this.canvas.clientHeight;if(!w||!h)return;this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();this.w=w;this.h=h}
+ setMode(m){this.mode=m}
  setMood(hex){this.rimT=new THREE.Color(hex)}
- flyTo(lat,lon,quick){let ry=-lon*D2R,rx=lat*D2R;const d=((ry-this.cur.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;ry=this.cur.ry+d;const far=Math.abs(d)+Math.abs(rx-this.cur.rx);this.tgt.ry=ry;this.tgt.rx=Math.max(-1.25,Math.min(1.25,rx));this.vel.x=this.vel.y=0;if(!quick&&far>.25){this.lift=Math.min(1.1,.25+far*.45);this.liftT=0}}
+ flyTo(lat,lon,quick,alt){let ry=-lon*D2R,rx=lat*D2R;const d=((ry-this.cur.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;ry=this.cur.ry+d;const far=Math.abs(d)+Math.abs(rx-this.cur.rx);this.tgt.ry=ry;this.tgt.rx=Math.max(-1.35,Math.min(1.35,rx));this.vel.x=this.vel.y=0;if(alt!=null)this.tgt.alt=alt;if(!quick&&far>.25){this.lift=Math.min(1.2,.3+far*.5);this.liftT=0}}
+ fit(points,minAlt){if(!points.length)return;const c=new THREE.Vector3();points.forEach(p=>c.add(v3(p.lat,p.lon)));if(c.length()<1e-6)c.set(0,0,1);c.normalize();let m=0;points.forEach(p=>{m=Math.max(m,c.angleTo(v3(p.lat,p.lon)))});
+  const alt=Math.max(minAlt||.2,Math.min(2.7,m*3.4+.08));this.fitAlt=alt;const ll=toLL(c);this.flyTo(ll.lat,ll.lon,false,alt);return ll}
+ clearRoute(){while(this.route.children.length){const o=this.route.children.pop();this.route.remove(o);if(!o.isSprite&&o.geometry)o.geometry.dispose();if(o.material){o.material.map=null;o.material.dispose()}}this.pins=[];this.legs=[]}
  setTrip(trip){
-  while(this.route.children.length){const o=this.route.children.pop();this.route.remove(o);if(!o.isSprite&&o.geometry)o.geometry.dispose();if(o.material){o.material.map=null;o.material.dispose()}}
-  if(trip.id!==this.tripId){this.tripId=trip.id;this.zoomBias=0;this.applyMode()}
-  this.pins=[];this.legs=[];
-  const pts=[trip.origin].concat(trip.stops);
+  this.clearRoute();
+  const pts=[trip.origin].concat(trip.stops||[]);
   pts.forEach((p,i)=>{
-   const n=v3(p.lat,p.lon,1).normalize();const col=i===0||p.kind==='hub'?HUB.clone():GOLD.clone();
-   const stem=new THREE.Line(new THREE.BufferGeometry().setFromPoints([n.clone().multiplyScalar(1.004),n.clone().multiplyScalar(1.045)]),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));
-   const head=new THREE.Sprite(new THREE.SpriteMaterial({map:this.tex,color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));head.position.copy(n.clone().multiplyScalar(1.047));head.scale.setScalar(.03);
-   const ring=new THREE.Mesh(new THREE.RingGeometry(.78,1,48),new THREE.MeshBasicMaterial({color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ring.position.copy(n.clone().multiplyScalar(1.005));ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
-   const ring2=ring.clone();ring2.material=ring.material.clone();
-   this.route.add(stem,head,ring,ring2);this.pins.push({n,stem,head,ring,ring2,base:col,ph:i*.37});
+   const n=v3(p.lat,p.lon,1).normalize();const hub=i===0||p.kind==='hub';const col=hub?HUB.clone():GOLD.clone();
+   const pin=new THREE.Sprite(new THREE.SpriteMaterial({map:hub?this.pinT.hub:this.pinT.gold,sizeAttenuation:false,depthWrite:false,transparent:true}));pin.center.set(.5,0);pin.position.copy(n.clone().multiplyScalar(1.0008));pin.scale.set(.022,.033,1);pin.renderOrder=5;
+   const ring=new THREE.Mesh(new THREE.RingGeometry(.7,1,48),new THREE.MeshBasicMaterial({color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ring.position.copy(n.clone().multiplyScalar(1.0006));ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);
+   this.route.add(ring,pin);this.pins.push({n,pin,ring,hub,base:col,ph:i*.37});
   });
   for(let i=0;i<pts.length-1;i++){
-   const A=trip.fan?pts[0]:pts[i];const a=v3(A.lat,A.lon).normalize(),b=v3(pts[i+1].lat,pts[i+1].lon).normalize();const ang=a.angleTo(b);if(ang<1e-4)continue;
-   const N=Math.max(24,Math.round(ang*90)),h=.03+ang*.32,pos=[],at=[],P=[];
-   for(let k=0;k<=N;k++){const t=k/N;const v=a.clone().multiplyScalar(Math.sin((1-t)*ang)/Math.sin(ang)).add(b.clone().multiplyScalar(Math.sin(t*ang)/Math.sin(ang))).normalize().multiplyScalar(1.006+h*Math.sin(Math.PI*t));pos.push(v.x,v.y,v.z);at.push(t);P.push(v)}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aT',new THREE.Float32BufferAttribute(at,1));
-   const mat=new THREE.ShaderMaterial({uniforms:{uTime:this.u.uTime,uOff:{value:i*.31},uSpd:{value:.16/Math.max(.35,Math.sqrt(ang))},uC:{value:GOLD.clone()},uA:{value:.24}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    vertexShader:'attribute float aT;varying float vT;void main(){vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform float uTime;uniform float uOff;uniform float uSpd;uniform vec3 uC;uniform float uA;varying float vT;void main(){float h=fract(uTime*uSpd+uOff)*1.25;float d=vT-h;float t=d<0.?exp(d*10.):exp(-d*140.);t*=step(vT,h+.02);gl_FragColor=vec4(mix(uC,vec3(1.,.95,.85),t*.6),uA+t*.95);}'});
-   const line=new THREE.Line(g,mat);const spark=new THREE.Sprite(new THREE.SpriteMaterial({map:this.tex,color:new THREE.Color('#FFE4C2'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));spark.scale.setScalar(.03);
-   this.route.add(line,spark);this.legs.push({line,spark,P,mat});
+   const A=trip.fan?pts[0]:pts[i];const a=v3(A.lat,A.lon).normalize(),b=v3(pts[i+1].lat,pts[i+1].lon).normalize();const ang=a.angleTo(b);if(ang<1e-5)continue;
+   const ground=ang<.07;const N=Math.max(32,Math.round(ang*160)),h=ground?.0012:.02+ang*.3,P=[];
+   for(let k=0;k<=N;k++){const t=k/N;const v=a.clone().multiplyScalar(Math.sin((1-t)*ang)/Math.sin(ang)).add(b.clone().multiplyScalar(Math.sin(t*ang)/Math.sin(ang))).normalize().multiplyScalar(1.0012+h*Math.sin(Math.PI*t));P.push(v)}
+   const uni={uTime:this.u.uTime,uOff:{value:i*.31},uSpd:{value:.16/Math.max(.35,Math.sqrt(ang*6))},uC:{value:GOLD.clone()},uA:{value:ground?.55:.3}};
+   const curve=new THREE.CatmullRomCurve3(P);const rad=ground?Math.max(.00025,ang*.004):.0007;
+   const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,N,rad,6,false),new THREE.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying float vT;void main(){vT=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:ARC_FS}));
+   const g=new THREE.BufferGeometry().setFromPoints(P);g.setAttribute('aT',new THREE.Float32BufferAttribute(P.map((_,k)=>k/N),1));
+   const line=new THREE.Line(g,new THREE.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'attribute float aT;varying float vT;void main(){vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:ARC_FS}));
+   const spark=new THREE.Sprite(new THREE.SpriteMaterial({map:this.tex,color:new THREE.Color('#FFE4C2'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,sizeAttenuation:false}));spark.scale.setScalar(.018);
+   this.route.add(tube,line,spark);this.legs.push({spark,P,uni});
   }
   this.setActive(this.active);
  }
- setActive(i){this.active=i;this.pins.forEach((p,k)=>{const c=k===i?EM:p.base;p.stem.material.color.copy(c);p.head.material.color.copy(c);p.ring.material.color.copy(c);p.ring2.material.color.copy(c);p.on=k===i});
-  this.legs.forEach((l,k)=>{l.mat.uniforms.uA.value=(i>0&&k===i-1)?.55:.22;l.mat.uniforms.uC.value.copy(k===i-1?EM:GOLD)})}
+ setActive(i){this.active=i;this.pins.forEach((p,k)=>{const on=k===i;p.on=on;p.pin.material.map=on?this.pinT.em:p.hub?this.pinT.hub:this.pinT.gold;p.pin.material.needsUpdate=true;p.ring.material.color.copy(on?EM:p.base)});
+  this.legs.forEach((l,k)=>{l.uni.uC.value.copy(k===i-1?EM:GOLD)})}
  loop(now){
-  requestAnimationFrame(this.loop);if(document.hidden)return;
+  requestAnimationFrame(this.loop);if(document.hidden||!this.w)return;
   const dt=Math.min((now-this.last)/1000,.05);this.last=now;const T=now/1000;this.u.uTime.value=T;
   const a=1-Math.exp(-dt*2.6),c=this.cur,t=this.tgt;
-  if(Math.abs(this.vel.y)+Math.abs(this.vel.x)>.001){t.ry+=this.vel.y*dt;t.rx=Math.max(-1.25,Math.min(1.25,t.rx+this.vel.x*dt));const f=Math.exp(-dt*3.2);this.vel.x*=f;this.vel.y*=f}
-  if(this.mode!=='atlas')t.ry+=dt*(this.mode==='world'?.03:.012);
-  c.rx+=(t.rx-c.rx)*a;c.ry+=(t.ry-c.ry)*a;c.dist+=(t.dist-c.dist)*a;c.hx+=(t.hx-c.hx)*(1-Math.exp(-dt*2));
-  this.liftT+=dt;const L=this.liftT<1.6?this.lift*Math.sin(Math.PI*this.liftT/1.6):0;
-  this.world.rotation.x=c.rx;this.world.rotation.y=c.ry;this.holder.position.x=c.hx;
-  this.cam.position.set(0,0,c.dist+L);this.cam.lookAt(c.hx*.35,0,0);
-  this.rim.lerp(this.rimT,1-Math.exp(-dt*1.4));if(this.texOn&&this.u.uTex.value<1)this.u.uTex.value=Math.min(1,this.u.uTex.value+dt*.8);this.gratMat.color.copy(this.rim);
+  if(Math.abs(this.vel.y)+Math.abs(this.vel.x)>.001){t.ry+=this.vel.y*dt;t.rx=Math.max(-1.35,Math.min(1.35,t.rx+this.vel.x*dt));const f=Math.exp(-dt*3.2);this.vel.x*=f;this.vel.y*=f}
+  this.idle=(this.idle||0)+dt;if(this.mode==='world'&&this.idle>4)t.ry+=dt*.03;
+  c.rx+=(t.rx-c.rx)*a;c.ry+=(t.ry-c.ry)*a;c.alt+=(t.alt-c.alt)*(1-Math.exp(-dt*2.2));
+  this.liftT+=dt;const L=this.liftT<1.7?this.lift*Math.sin(Math.PI*this.liftT/1.7):0;
+  const alt=c.alt+L;
+  this.world.rotation.x=c.rx;this.world.rotation.y=c.ry;
+  const pitch=Math.max(0,Math.min(1,(1.1-alt)/1.0))*.95;
+  this.cam.position.set(0,-Math.sin(pitch)*alt,1+Math.cos(pitch)*alt);
+  const k=Math.max(0,Math.min(1,1-(alt-.35)/2.1));this.cam.up.set(0,1,0);this.cam.lookAt(0,0,k);
+  this.cam.near=Math.max(.0004,alt*.02);this.cam.updateProjectionMatrix();
+  this.rim.lerp(this.rimT,1-Math.exp(-dt*1.4));this.gratMat.color.copy(this.rim);this.gratMat.opacity=.05*Math.min(1,alt);
+  if(this.texOn&&this.u.uTex.value<1)this.u.uTex.value=Math.min(1,this.u.uTex.value+dt*.8);
   this.stars.rotation.y=T*.004;
-  this.pins.forEach(p=>{if(!p.ring)return;const k=((T*.55+p.ph)%1);const s=p.on?.012+k*.05:.008+k*.03;p.ring.scale.setScalar(s);p.ring.material.opacity=(1-k)*(p.on?.9:.55);const k2=((T*.55+p.ph+.5)%1);p.ring2.scale.setScalar(p.on?.012+k2*.05:.008+k2*.03);p.ring2.material.opacity=(1-k2)*(p.on?.6:.3);p.head.scale.setScalar((p.on?.042:.026)*(1+.12*Math.sin(T*3+p.ph*9)))});
-  this.legs.forEach(l=>{const u=l.mat.uniforms;const h=((T*u.uSpd.value+u.uOff.value)%1)*1.25;if(h>1){l.spark.visible=false;return}l.spark.visible=true;const f=h*(l.P.length-1),i=Math.floor(f),j=Math.min(i+1,l.P.length-1);l.spark.position.lerpVectors(l.P[i],l.P[j],f-i)});
+  const rs=Math.max(.002,Math.min(.04,alt*.028));
+  this.pins.forEach(p=>{const k=((T*.55+p.ph)%1);p.ring.scale.setScalar(rs*(p.on?.5+k*1.6:.3+k*1.0));p.ring.material.opacity=(1-k)*(p.on?.8:.45);const s=p.on?1.25:1;p.pin.scale.set(.022*s,.033*s,1)});
+  this.legs.forEach(l=>{const u=l.uni;const h=((T*u.uSpd.value+u.uOff.value)%1)*1.25;if(h>1){l.spark.visible=false;return}l.spark.visible=true;const f=h*(l.P.length-1),i=Math.floor(f),j=Math.min(i+1,l.P.length-1);l.spark.position.lerpVectors(l.P[i],l.P[j],f-i)});
   this.r.render(this.scene,this.cam);
-  if(this.mode==='atlas'&&this.labels.length)this.placeLabels();
+  if(this.labels.length)this.placeLabels();
  }
  placeLabels(){
   const q=new THREE.Quaternion();this.world.getWorldQuaternion(q);const wp=new THREE.Vector3(),n=new THREE.Vector3(),dir=new THREE.Vector3();
   const placed=[],order=this.pins.map((p,i)=>i).sort((a,b)=>(this.pins[b].on?1:0)-(this.pins[a].on?1:0));
-  order.forEach(i=>{const p=this.pins[i],el=this.labels[i];if(!el)return;p.head.getWorldPosition(wp);n.copy(p.n).applyQuaternion(q);dir.copy(this.cam.position).sub(wp).normalize();const f=n.dot(dir);wp.project(this.cam);const x=(wp.x*.5+.5)*this.w+12,y=(-wp.y*.5+.5)*this.h-12;
-   const hit=placed.some(o=>Math.abs(o[0]-x)<90&&Math.abs(o[1]-y)<22);let op=f>.12?Math.min(1,(f-.12)*4):0;if(hit)op=0;else if(op>0)placed.push([x,y]);
-   el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.opacity=op});
+  order.forEach(i=>{const p=this.pins[i],el=this.labels[i];if(!el)return;p.pin.getWorldPosition(wp);n.copy(p.n).applyQuaternion(q);dir.copy(this.cam.position).sub(wp).normalize();const f=n.dot(dir);wp.project(this.cam);const x=(wp.x*.5+.5)*this.w,y=(-wp.y*.5+.5)*this.h;
+   const right=x<this.w-230;const lx=right?x+18:x-18-(el.offsetWidth||180),ly=y-(el.offsetHeight||48)-20;
+   const hit=placed.some(o=>lx<o[2]&&lx+(el.offsetWidth||180)>o[0]&&ly<o[3]&&ly+(el.offsetHeight||48)>o[1]);let op=f>.08&&wp.z<1?Math.min(1,(f-.08)*5):0;if(hit&&!p.on)op=0;else if(op>0)placed.push([lx,ly,lx+(el.offsetWidth||180),ly+(el.offsetHeight||48)]);
+   el.style.transform=`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;el.style.opacity=op;el.style.pointerEvents=op>.5?'auto':'none'});
  }
 }
 Globe.toLL=toLL;Globe.v3=v3;
@@ -870,6 +986,7 @@ function normalize(t){
  t.stays=(t.stays||[]).filter(s=>s&&s.name).map(s=>({id:s.id||uid(),name:String(s.name),area:String(s.area||''),checkin:parseD(s.checkin)?String(s.checkin).slice(0,10):'',checkout:parseD(s.checkout)?String(s.checkout).slice(0,10):'',nightly:num(s.nightly),code:String(s.code||''),kind:s.kind==='Airbnb'?'Airbnb':'Hotel'})).sort((a,b)=>(a.checkin||'z').localeCompare(b.checkin||'z'));
  t.lens=t.lens&&typeof t.lens==='object'&&!Array.isArray(t.lens)?t.lens:{};
  t.places={};Object.entries(t.places0||{}).forEach(([k,v])=>{if(v&&v.skip)t.places[k]={skip:true};else if(v&&isFinite(+v.lat)&&isFinite(+v.lon))t.places[k]={lat:+v.lat,lon:+v.lon,addr:String(v.addr||''),name:String(v.name||'')}});delete t.places0;
+ t.chat=(Array.isArray(t.chat)?t.chat:[]).filter(m=>m&&m.t).slice(-40).map(m=>({r:m.r==='u'?'u':'a',t:String(m.t)}));
  t.daily=Array.isArray(t.daily)?t.daily.slice(0,t.days).map(d=>({date:String(d&&d.date||''),hi:num(d&&d.hi,NaN),lo:num(d&&d.lo,NaN),cond:String(d&&d.cond||''),rain:num(d&&d.rain,0),kind:d&&d.kind==='forecast'?'forecast':'typical',events:(d&&d.events||[]).filter(e=>e&&e.name).slice(0,4).map(e=>({name:String(e.name),where:String(e.where||''),time:String(e.time||''),note:String(e.note||''),url:safeUrl(e.url)}))})):[];
  t.cap=num(t.cap)||Math.round(sum(spend(t))*1.1);
  ['title','region','blurb','archetype','people'].forEach(k=>t[k]=String(t[k]||''));
@@ -878,7 +995,7 @@ function normalize(t){
  return t;
 }
 function spend(t){const b={...t.budget};if((t.stays||[]).length)b.stays=t.stays.reduce((a,s)=>a+nightsOf(s)*s.nightly,0);if((t.flights||[]).some(f=>f.price))b.flights=t.flights.reduce((a,f)=>a+f.price,0);return b}
-const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.daily;delete c.places;return c};
+const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.daily;delete c.places;delete c.chat;return c};
 function sunsetUTCmin(lat,lon,date){const D=Math.PI/180;const start=new Date(date.getFullYear(),0,0);const doy=Math.floor((date-start)/864e5);const g=2*Math.PI/365*(doy-1);
  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
@@ -943,6 +1060,9 @@ const I={
  budget:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/><path d="M4 20h16"/></svg>,
  chev:<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 4.5l3 3 3-3"/></svg>,
  sun:<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>,
+ save:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>,
+ dl:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>,
+ chat:<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="2.4"/></svg>,
  passport:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg>,
  home:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>,
  plane:<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 00-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-6z"/></svg>,
@@ -1012,46 +1132,7 @@ function Switcher({trip,library,launch,creator,home,clear}){
  </div>;
 }
 function CurSeg({code,setCode,opts}){const ix=Math.max(0,opts.indexOf(code));return <div className="seg cur" role="group" aria-label="Currency" title="Show prices in"><span className="knob" style={{left:`calc(3px + ${ix} * (100% - 6px) / ${opts.length})`,width:`calc((100% - 6px) / ${opts.length})`}}/>{opts.map(o=><button key={o} className={o===code?'on':''} onClick={()=>setCode(o)} aria-pressed={o===code}>{o==='USD'?'$':o==='EUR'?'€':o==='INR'?'₹':o}</button>)}</div>}
-function TopBar({trip,module,setModule,install,library,launch,creator,home,setHome,ai,clear,cur,trav,setTrav}){
- const now=useNow();let ms=0;if(trip){const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);ms=Math.max(0,d0-now)}
- return <header className="bar">
-  <div className="mark">Travel <b>OS</b></div>
-  <HomeChip home={home} setHome={setHome} ai={ai}/>
-  <Traveller trav={trav} setTrav={setTrav}/>
-  <Switcher trip={trip} library={library} launch={launch} creator={creator} home={home} clear={clear}/>
-  <span style={{flex:1}}/>
-  {trip&&<div className="cd" title="Countdown to departure"><span className="live"/><Roll v={Math.floor(ms/864e5)}/><small>days</small><span className="hm">{hms(ms%864e5)}</span></div>}
-  {trip&&<div className="cap" title="Typical weather on arrival">{I.sun}<span>{trip.weather.temp}°C</span><span className="hm">{trip.weather.cond}</span></div>}
-  <CurSeg {...cur}/>
-  {install&&<button className="cap" onClick={install.go}>{install.label}</button>}
-  <button className={'tog'+(module==='discover'?' on':'')} onClick={()=>setModule(module==='discover'?'atlas':'discover')}>{React.cloneElement(I.discover,{width:15,height:15})}Trip Forge</button>
- </header>;
-}
-function Dock({module,setModule}){
- const row=useMedia('(max-width:720px)');const idx=MODS.findIndex(m=>m[0]===module);const ref=useRef();
- const pos=useSpring(idx*56);const off=row&&ref.current?(ref.current.clientWidth-56*MODS.length)/2:0;
- return <nav className="dock" aria-label="Modules" ref={ref}>
-  <div className="pillx" style={{transform:row?`translateX(${pos+off+2}px)`:`translateY(${pos}px)`}}/>
-  {MODS.map(([k,n,s])=><button key={k} className={'dk'+(k===module?' on':'')} onClick={()=>setModule(k)} aria-label={n} aria-current={k===module?'page':undefined}>{I[k]}<span className="tip">{n} <span style={{color:'var(--dim)'}}>{s}</span></span></button>)}
- </nav>;
-}
-
 /* ============ world view (no trip) ============ */
-function Hero({creator,home,library,launch,setModule}){
- return <div className="hero">
-  <div className="hero-c glass st" style={{'--i':0}}>
-   <Kick>Travel OS</Kick>
-   <h1 className="hh">Where to next?</h1>
-   <p className="lede">Plan anywhere from {home.name}: one city or a run of them. Claude drafts the days, the stays and the local picks.</p>
-   <NewTripForm creator={creator} home={home}/>
-   <div className="hero-or"><span>or start from a sample</span></div>
-   <div className="chipsr">{library.filter(t=>t.id.startsWith('p-')).map(t=><button key={t.id} className="tchip" onClick={()=>launch(t)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button>)}</div>
-   <button className="btn" style={{marginTop:14}} onClick={()=>setModule('discover')}>Not sure where? Explore Anywhere mode</button>
-  </div>
- </div>;
-}
-function NoTrip({setModule,library,launch,module}){return <div className={'mod'+(module==='atlas'?' notrip-atlas':'')}><div className="empty glass st" style={{'--i':0,padding:24}}><h2 style={{fontSize:30,marginBottom:6}}>No trip loaded yet</h2><p>Find a place in Discover, or open a trip below.</p><div className="chipsr" style={{margin:'10px 0 14px'}}>{library.map(t=><button key={t.id} className="tchip" onClick={()=>launch(t)}><span className="sdot" style={{background:MOODS[t.mood].a1}}/>{t.title}</button>)}</div><button className="btn gold" onClick={()=>setModule('discover')}>Go to Discover</button></div></div>}
-
 /* ============ discover: forge + anywhere ============ */
 const FILTERS=[['Mood',['Editorial Chill','Scenic Road Trip','Nature & Hikes','City & Food','Coastal Luxury']],['Time',['3–4 days','5–7 days','10+ days']],['Budget',['Lean, under $1.5k','Balanced, $1.5k–3.5k','Splurge, $4k+']],['People',['Solo','Couple','Family','Friends']],['Visa',['Domestic / no visa','Visa-free or eVisa','International, any']]];
 function Pill({label,value,options,onChange}){
@@ -1146,34 +1227,6 @@ function Traveller({trav,setTrav}){
 }
 
 /* ============ atlas ============ */
-function Atlas({trip,day,goDay,globe,openStop,drawer,setDrawer}){
- const[scrub,setScrub]=useState(day);const dragging=useRef(false);
- useEffect(()=>{if(!dragging.current)setScrub(day)},[day]);
- const N=trip.days;
- const onScrub=v=>{setScrub(v);const g=globe.current;if(!g)return;const d=Math.floor(v),fr=v-d;const a=trip.stops[trip.itinerary[d].stop],b=trip.stops[trip.itinerary[Math.min(N-1,d+1)].stop];
-  const A=GlobeEngine.v3(a.lat,a.lon),B=GlobeEngine.v3(b.lat,b.lon);const ll=GlobeEngine.toLL(A.lerp(B,fr));g.flyTo(ll.lat,ll.lon,true);g.setActive(trip.itinerary[Math.round(v)].stop+1)};
- const release=()=>{dragging.current=false;goDay(Math.round(scrub))};
- const di=trip.itinerary[Math.round(scrub)]||trip.itinerary[0];const st=trip.stops[di.stop];const ds=drawer!=null?trip.stops[drawer]:null;
- return <>
-  <aside className="at-route glass st" style={{'--i':0}}>
-   <Kick>Atlas</Kick><h2>{trip.title}</h2><div className="lab">{trip.origin.name} to {trip.stops[trip.stops.length-1].name} · {trip.stops.length} stop{trip.stops.length>1?'s':''}</div>
-   <ul className="stopl">{trip.stops.map((s,i)=>{const dd=trip.itinerary.map((d,k)=>d.stop===i?k+1:0).filter(Boolean);return <li key={i}><button className={di.stop===i?'on':''} onClick={()=>openStop(i)}><span className="dot">{i+1}</span><span><span className="nm">{s.name}</span><span className="sub">{dd.length?'Day '+dd.join(', '):'Transit'} · {s.lat.toFixed(2)}°, {s.lon.toFixed(2)}°</span></span></button></li>})}</ul>
-  </aside>
-  <div className="zoom glass st" style={{'--i':1}}><button onClick={()=>globe.current?.zoom(-.35)} aria-label="Zoom in">+</button><button onClick={()=>globe.current?.zoom(.35)} aria-label="Zoom out">−</button><button onClick={()=>{globe.current?.resetZoom();goDay(day)}} aria-label="Recenter" style={{fontSize:14}}>◎</button></div>
-  <div className="scrub glass st" style={{'--i':2}}>
-   <div className="top"><strong>Day {Math.round(scrub)+1} · {di.title}</strong><span className="coords">{(()=>{const w=trip.daily[Math.round(scrub)];return w&&isFinite(w.hi)?<span className="awx"><Wx c={w.cond} size={14}/>{Math.round(w.hi)}°/{Math.round(w.lo)}° {w.cond} &nbsp;</span>:null})()}{st.name} &nbsp;{st.lat.toFixed(3)}° {st.lon.toFixed(3)}°</span></div>
-   <div className="track"><div className="rail"><div className="fill" style={{width:(scrub/Math.max(1,N-1)*100)+'%'}}/>{trip.itinerary.map((d,i)=><React.Fragment key={i}><span className="tick" style={{left:(i/Math.max(1,N-1)*100)+'%'}}/><span className="tl" style={{left:(i/Math.max(1,N-1)*100)+'%'}}>D{i+1}</span></React.Fragment>)}</div>
-    <input id="scrub" type="range" min="0" max={Math.max(0,N-1)} step="0.01" value={scrub} aria-label="Trip day scrubber" onPointerDown={()=>dragging.current=true} onInput={e=>onScrub(+e.target.value)} onChange={e=>onScrub(+e.target.value)} onPointerUp={release} onKeyUp={release}/></div>
-  </div>
-  <aside className={'drawer glass'+(ds?' on':'')} aria-hidden={!ds}>{ds&&<>
-   <button className="x" onClick={()=>setDrawer(null)} aria-label="Close">{I.x}</button>
-   <Kick>Stop {drawer+1} of {trip.stops.length}</Kick><h2>{ds.name}</h2><div className="coords">{ds.lat.toFixed(4)}°, {ds.lon.toFixed(4)}° {ds.code&&' · '+ds.code}</div>
-   {trip.itinerary.map((d,k)=>d.stop!==drawer?null:<div key={k} style={{marginTop:16}}><div className="lab">Day {k+1}</div><div style={{fontFamily:'var(--serif)',fontSize:21,marginBottom:4}}>{d.title}</div>{d.blocks.map((b,j)=><div key={j} className="drow"><span>{b[0]}–{b[1]}</span><span>{b[3]}</span></div>)}</div>)}
-   {trip.gems.filter(g=>g.stop===drawer).map((g,k)=><div key={k} className="gemmini"><div className="ty">Gem</div><b>{g.name}</b><p>{g.note}</p></div>)}
-  </>}</aside>
- </>;
-}
-
 /* ============ flights & stays ============ */
 function parseBookings(txt){
  const fl=[],st=[];const chunks=txt.split(/\n\s*\n/).filter(c=>c.trim());
@@ -1290,43 +1343,6 @@ function StayFinder({trip,ai,web,update}){
    <p className="note">Rates are what Claude found or typical figures. Check live prices before you book.</p></div>}
  </section>;
 }
-function Travel({trip,update,ai,web}){
- const[txt,setTxt]=useState('');const[msg,setMsg]=useState('');const[paste,setPaste]=useState(false);const[addF,setAddF]=useState(false);const[addS,setAddS]=useState(false);
- const d0=trip.depart,lastD=addDays(trip.depart,trip.days-1);const dest=trip.stops.find(s=>s.kind!=='hub')||trip.stops[0];const hub=trip.stops.find(s=>s.code)||dest;
- const blankF={airline:'',num:'',from:trip.origin.code||'',to:hub.code||'',dep:d0+'T09:00',arr:d0+'T13:00',code:'',seat:'',price:''};
- const blankS={name:'',area:dest.name,checkin:d0,checkout:lastD,nightly:'',code:'',kind:'Hotel'};
- const[nf,setNf]=useState(blankF);const[ns,setNs]=useState(blankS);
- const run=()=>{const{fl,st}=parseBookings(txt);if(!fl.length&&!st.length){setMsg('No bookings found. Include the line with the booking reference or confirmation number.');return}update(t=>({...t,flights:[...t.flights,...fl],stays:[...t.stays,...st]}));setMsg(`Added ${fl.length} flight${fl.length===1?'':'s'} and ${st.length} stay${st.length===1?'':'s'}.`);setTxt('')};
- const saveF=e=>{e.preventDefault();if(!nf.from||!nf.to)return;update(t=>({...t,flights:[...t.flights,{...nf,price:num(nf.price)}]}));setNf(blankF);setAddF(false)};
- const saveS=e=>{e.preventDefault();if(!ns.name)return;update(t=>({...t,stays:[...t.stays,{...ns,nightly:num(ns.nightly)}]}));setNs(blankS);setAddS(false)};
- const F=(k,l,p={})=><label className="fld"><span>{l}</span><input id={'nf-'+k} className="inp" value={nf[k]} onChange={e=>setNf({...nf,[k]:e.target.value})} {...p}/></label>;
- const S=(k,l,p={})=><label className="fld"><span>{l}</span><input id={'ns-'+k} className="inp" value={ns[k]} onChange={e=>setNs({...ns,[k]:e.target.value})} {...p}/></label>;
- const sp=spend(trip);
- return <div className="mod wide">
-  <div className="st hdr" style={{'--i':0}}><div><Kick>Flights & Stays</Kick><h1 className="h">{trip.flights.length?`${trip.flights.length} flight${trip.flights.length===1?'':'s'}`:'No flights yet'}, {trip.stays.length} stay{trip.stays.length===1?'':'s'}</h1><p className="lede">{trip.flights.some(f=>f.price)?`${fmtMoney(sp.flights)} in fares`:`${fmtMoney(sp.flights)} set aside for fares`} and {fmtMoney(sp.stays)} in rooms, synced to your budget.</p></div>
-   <button className={'btn'+(paste?' on':'')} onClick={()=>setPaste(p=>!p)} aria-expanded={paste}>Paste booking email</button></div>
-  <div className={'fold'+(paste?' on':'')}><div><div className="glass panel"><textarea id="mail" className="inp" value={txt} onChange={e=>setTxt(e.target.value)} placeholder="Paste a confirmation email. It is read on this page; nothing is sent anywhere." aria-label="Booking email"/>
-   <div className="row2"><button className="btn gold" onClick={run} disabled={!txt.trim()}>Add bookings</button><button className="btn" onClick={()=>setTxt(SAMPLE_MAIL)}>Use a sample email</button><span className="note" role="status">{msg}</span></div></div></div></div>
-  <div className="fs">
-   <div><FareFinder trip={trip} ai={ai} web={web} update={update}/>
-    <section className="st" style={{'--i':3}}>
-     <div className="sech"><h2>Your flights</h2><button className="btn sm" onClick={()=>setAddF(a=>!a)} aria-expanded={addF}>{addF?'Cancel':'+ Add flight'}</button></div>
-     <div className={'fold'+(addF?' on':'')}><div><form className="glass panel fgrid" onSubmit={saveF}>{F('airline','Airline')}{F('num','Flight #',{placeholder:'AA 1234'})}{F('from','From',{placeholder:'BOS',maxLength:4,required:true})}{F('to','To',{placeholder:'LIS',maxLength:4,required:true})}{F('dep','Departs',{type:'datetime-local'})}{F('arr','Arrives',{type:'datetime-local'})}{F('code','Confirmation')}{F('price','Fare, USD',{inputMode:'numeric'})}<button className="btn gold" style={{gridColumn:'1/-1'}}>Save flight</button></form></div></div>
-     {trip.flights.length?trip.flights.map((f,i)=><React.Fragment key={f.id}>{i>0&&<Layover a={trip.flights[i-1]} b={f}/>}<FlightCard f={f} i={i} onDel={()=>update(t=>({...t,flights:t.flights.filter(x=>x.id!==f.id)}))}/></React.Fragment>)
-      :<div className="empty glass"><p>Find a fare above, add a flight, or paste a confirmation.</p></div>}
-    </section></div>
-   <div><StayFinder trip={trip} ai={ai} web={web} update={update}/>
-    <section className="st" style={{'--i':4}}>
-     <div className="sech"><h2>Your stays</h2><button className="btn sm" onClick={()=>setAddS(a=>!a)} aria-expanded={addS}>{addS?'Cancel':'+ Add stay'}</button></div>
-     <div className={'fold'+(addS?' on':'')}><div><form className="glass panel fgrid" onSubmit={saveS}>{S('name','Hotel or Airbnb',{required:true})}{S('area','Neighbourhood')}{S('checkin','Check-in',{type:'date'})}{S('checkout','Check-out',{type:'date'})}{S('nightly','Nightly, USD',{inputMode:'numeric'})}{S('code','Confirmation')}<label className="fld"><span>Type</span><select id="ns-kind" className="inp" value={ns.kind} onChange={e=>setNs({...ns,kind:e.target.value})}><option>Hotel</option><option>Airbnb</option></select></label><button className="btn gold" style={{gridColumn:'1/-1'}}>Save stay</button></form></div></div>
-     {trip.stays.length?trip.stays.map((s,i)=><StayCard key={s.id} s={s} i={i} trip={trip} onDel={()=>update(t=>({...t,stays:t.stays.filter(x=>x.id!==s.id)}))}/>)
-      :<div className="empty glass"><p>Use Stay Finder above, add a stay, or paste a confirmation.</p></div>}
-    </section></div>
-  </div>
-  {trip.id.startsWith('p-')&&<p className="note">Sample trips list suggested hotels with typical rates, not bookings.</p>}
- </div>;
-}
-
 /* ============ itinerary ============ */
 function overlaps(blocks){const o=new Set();for(let i=0;i<blocks.length;i++)for(let j=i+1;j<blocks.length;j++){if(mins(blocks[i][0])<mins(blocks[j][1])&&mins(blocks[j][0])<mins(blocks[i][1])){o.add(i);o.add(j)}}return o}
 function Wx({c,size=14}){const k=/snow|sleet|blizzard/i.test(c)?'snow':/rain|shower|storm|drizzle|monsoon|thunder/i.test(c)?'rain':/cloud|overcast|fog|mist|grey|gray|haze/i.test(c)?'cloud':'sun';
@@ -1426,42 +1442,6 @@ Return JSON only: {"places":[{"index":number,"name":"the real place name","addre
  </div>;
 }
 
-function Itinerary({trip,day,goDay,update,setModule,ai,web}){
- const[view,setView]=useState('timeline');
- const now=useNow();const d=trip.itinerary[day];const ov=overlaps(d.blocks);const ovList=[...ov];const PX=42;
- const hs=d.blocks.map(b=>Math.floor(mins(b[0])/60)),he=d.blocks.map(b=>Math.ceil(mins(b[1])/60));const startH=hs.length?Math.max(0,Math.min(16,Math.min(...hs)-1)):8;const endH=he.length?Math.min(24,Math.max(startH+8,Math.max(...he)+1)):20;
- const dateOf=k=>parseD(addDays(trip.depart,k)).toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'});
- const s=trip.stops[d.stop];const g=nextGolden(s.lat,s.lon,now);const tz=tzNow(trip);
- const gems=[...trip.gems].sort((a,b)=>(b.stop===d.stop)-(a.stop===d.stop));const T={view:'The view',food:'At the table',hidden:'Off the map'};
- const del=k=>update(t=>{t.itinerary[day].blocks.splice(k,1);return t});
- return <div className="mod wide">
-  <div className="st" style={{'--i':0}}><Kick>Itinerary · Day {day+1} of {trip.days}</Kick><h1 className="h">{d.title}</h1><p className="lede">{s.name}, {dateOf(day)}. Picking a day flies the globe there.</p></div>
-  <div className="days st" style={{'--i':1}}>{trip.itinerary.map((x,k)=>{const w=trip.daily[k];const ev=w&&w.events?w.events.length:0;return <button key={k} className={(k===day?'on ':'')+(overlaps(x.blocks).size?'warn':'')} onClick={()=>goDay(k)}><b>Day {k+1}</b><span>{dateOf(k)}</span>{w&&isFinite(w.hi)&&<span className="dwx"><Wx c={w.cond} size={13}/>{Math.round(w.hi)}°{ev>0&&<em>{ev} event{ev>1?'s':''}</em>}</span>}</button>})}</div>
-  <div className="itg">
-   <div>
-    <div className="seg vt st" role="tablist" style={{'--i':2}}><span className="knob" style={{left:view==='map'?'50%':'3px',width:'calc(50% - 3px)'}}/><button role="tab" aria-selected={view==='timeline'} className={view==='timeline'?'on':''} onClick={()=>setView('timeline')}>Timeline</button><button role="tab" aria-selected={view==='map'} className={view==='map'?'on':''} onClick={()=>setView('map')}>Route map</button></div>
-    {view==='map'?<DayMap key={trip.id+day} trip={trip} day={day} ai={ai} web={web} update={update}/>:<>
-    {ov.size>0&&<div className="warnb" key={'w'+day+trip.id}><span style={{color:'var(--red)',fontSize:18}}>!</span><div><div style={{color:'#F8B1A9'}}>Schedule overlap</div><div className="note" style={{color:'#C9A9A4'}}>{d.blocks[ovList[0]][3]} runs into {d.blocks[ovList[1]][3]}. Remove one, or ask the copilot to fix it.</div></div></div>}
-    <div className="tl-wrap glass st" style={{'--i':2}} key={trip.id+day}>
-     <div className="hrs" style={{height:(endH-startH)*PX}}>{Array.from({length:endH-startH+1},(_,k)=><span key={k} style={{top:k*PX}}>{pad(startH+k)}:00</span>)}</div>
-     <div className="lane" style={{height:(endH-startH)*PX}}>{Array.from({length:endH-startH+1},(_,k)=><div key={k} className="hl" style={{top:k*PX}}/>)}
-      {d.blocks.map((b,k)=>{const top=(mins(b[0])/60-startH)*PX,h=Math.max(26,(mins(b[1])-mins(b[0]))/60*PX-3);const isO=ov.has(k);const half=isO?(ovList.indexOf(k)%2?' half2':' half'):'';
-       return <div key={k} className={'blk '+b[2]+(isO?' ov':'')+half} style={{top,height:h,'--i':k}} title={b[3]}>{h>48&&<div className="t">{b[0]}–{b[1]}</div>}<div className="n">{h<=48&&<span className="t" style={{marginRight:8}}>{b[0]}</span>}{b[3]}</div><button className="bdel" onClick={()=>del(k)} aria-label={'Remove '+b[3]}>{I.x}</button></div>})}
-      {!d.blocks.length&&<div className="note" style={{padding:16}}>Nothing planned yet. Add places from Local Lens, or ask the copilot to plan this day.</div>}
-     </div>
-    </div>
-    <div className="legend">{[['Transit','#7DAAE6'],['Explore','#E5A96D'],['Dine','#EC8C78'],['Stay','#34D399'],['Buffer','#8B909B']].map(([n,c])=><span key={n}><i style={{background:c}}/>{n}</span>)}</div></>}
-   </div>
-   <aside className="side">
-    <DayOutlook trip={trip} day={day} ai={ai} web={web} update={update}/>
-    <div className="glass gh st" style={{'--i':4}}><div className="sun"/><div><div className="lab">Next golden hour in {s.name}</div>{g?<><div className="big">{hms(g.gh-now)}</div><div className="note">From {atTz(g.gh,tz)} local, sunset {atTz(g.ss,tz)}. Today’s sun.</div></>:<div style={{fontFamily:'var(--serif)',fontSize:18}}>No sunset today at this latitude</div>}</div></div>
-    <div className="sech" style={{margin:'14px 0 8px'}}><span className="lab">Local gems</span><button className="btn sm" onClick={()=>setModule('lens')}>Find more in Local Lens</button></div>
-    {gems.length?gems.map((x,i)=><article key={x.name+i} className={'gem glass st'+(x.stop===d.stop?' here':'')} style={{'--i':i+5}}><div className="ty">{T[x.type]} · {trip.stops[x.stop].name}</div><h3>{x.name}</h3><p>{x.note}</p></article>)
-     :<div className="empty glass"><p>No gems yet. Local Lens finds restaurants, cafés and sights for each stop.</p></div>}
-   </aside>
-  </div>
- </div>;
-}
 /* ============ local lens ============ */
 const LCATS=[['eat','Eat','restaurants worth a reservation and great casual spots',[13*60,19*60+30],90,'dine'],['coffee','Coffee & bakeries','cafés, bakeries and breakfast places',[9*60,15*60+30],60,'dine'],['drinks','Drinks','bars, wine bars and rooftops',[19*60,21*60],90,'dine'],['see','See & do','sights, museums, walks and viewpoints',[10*60,15*60],150,'explore'],['hidden','Hidden corners','lesser-known places locals love',[10*60,16*60],120,'explore'],['shop','Shops & markets','markets, design shops and local makers',[11*60,16*60],90,'explore'],['night','Nightlife','live music, clubs and late-night food',[21*60,22*60],120,'explore']];
 const QCAT=['q','Search',null,[12*60,15*60,19*60],90,'explore'];
@@ -1559,28 +1539,187 @@ function localEdit(trip,cmd){
  m=/(?:raise|increase|set)\s+(?:the\s+)?(?:total\s+)?budget\s+(by|to)\s+\$?(\d+)/i.exec(cmd);if(m){t.cap=m[1].toLowerCase()==='to'?+m[2]:t.cap+ +m[2];out.push('budget ceiling now $'+t.cap)}
  return out.length?{trip:t,summary:'Done offline: '+out.join('; ')+'.'}:null;
 }
-function Copilot({ai,trip,apply}){
- const[q,setQ]=useState('');const[busy,setBusy]=useState(false);const secs=useTicker(busy);
- const dn=trip?trip.stops.find(s=>s.kind!=='hub')?.name||trip.title:'';
- const S=trip?['Fix any schedule overlaps',`Add a rest day in ${dn}`,'Cut hotel budget by $50/night',`Add a day trip from ${dn}`]:[];
- const run=async text=>{
-  text=(text||q).trim();if(!text||busy||!trip)return;setBusy(true);
-  try{
-   if(!ai){const r=localEdit(trip,text);apply(r?r.trip:null,r?r.summary:'The copilot needs Claude for that edit, and it isn\u2019t available in this view. Hotel cuts and budget changes still work offline.');setBusy(false);setQ('');return}
-   const r=await askJSON(ai,`You are the copilot inside Travel OS. Apply the traveller's edit to the active trip and return JSON only: {"trip": <the complete updated trip, same schema and field names as the input>, "summary": "<one short sentence saying what changed, with numbers>"}.
-Keep everything not affected by the edit unchanged, including "id", "origin", "flights" and "stays" unless the edit is about them. Hotel costs come from "stays" (nightly × nights). If you add days, places or move stops, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay.
-Edit: "${text}"
-Active trip: ${JSON.stringify(forAI(trip))}`,{ms:100000});
-   if(!r||!r.trip)throw new Error('The copilot returned no trip.');
-   apply(normalize({...r.trip,id:trip.id,origin:trip.origin,lens:trip.lens,places:trip.places,daily:r.trip.days===trip.days||(r.trip.itinerary||[]).length===trip.days?trip.daily:[],depart:r.trip.depart||trip.depart}),String(r.summary||'Trip updated.'));setQ('');
-  }catch(e){const r=localEdit(trip,text);apply(r?r.trip:null,r?aiErr(e)+' '+r.summary:aiErr(e))}
-  setBusy(false);
- };
- return <div className={'copi'+(busy?' busy':'')}>
-  {trip&&<div className="sugg">{S.map(s=><button key={s} type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{setQ(s);run(s)}}>{s}</button>)}</div>}
-  <form className="glass" onSubmit={e=>{e.preventDefault();run()}}><span className="spk" aria-hidden="true"/><input id="copilot" value={q} onChange={e=>setQ(e.target.value)} placeholder={!trip?'Load a trip to use the copilot':busy?`Rewriting the trip… ${secs}s`:`Tell the copilot what to change in ${trip.title}`} aria-label="Copilot command" disabled={busy||!trip}/><button className="go" aria-label="Send" disabled={busy||!trip}>{I.send}</button></form>
+/* ============ v7 workspace: globe left, trip panel right ============ */
+let FAHR=false;
+const tmp=c=>isFinite(c)?(FAHR?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C'):'—';
+const stayOn=(t,k)=>{const d=addDays(t.depart,k);return t.stays.find(s=>s.checkin&&s.checkin<=d&&d<s.checkout)};
+const routeKm=t=>{let km=0;for(let i=1;i<t.stops.length;i++)km+=hav(t.stops[i-1],t.stops[i]);return km};
+const latin=s=>String(s==null?'':s).replace(/→/g,'->').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'');
+
+async function exportPDF(trip,say){
+ try{
+  if(!window.jspdf)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=res;s.onerror=()=>rej(new Error('The PDF tool didn\u2019t load.'));document.head.appendChild(s)});
+  const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});let y=64;const L=56,W=500;
+  const line=(txt,size=10,style='normal',col=[35,35,40],gap=4)=>{doc.setFont(style==='serif'?'times':'helvetica',style==='serif'?'bold':style);doc.setFontSize(size);doc.setTextColor(...col);doc.splitTextToSize(latin(txt),W).forEach(p=>{if(y>742){doc.addPage();y=64}doc.text(p,L,y);y+=size+gap})};
+  const rule=()=>{doc.setDrawColor(229,169,109);doc.setLineWidth(1);doc.line(L,y,L+W,y);y+=16};
+  const B=spend(trip),tot=sum(B),end=addDays(trip.depart,trip.days-1);
+  line(trip.title.toUpperCase(),22,'serif',[20,20,24],6);line(`${trip.region} - ${trip.days} days - ${trip.depart} to ${end} - ${trip.people} - Est. ${fmtMoney(tot,'USD')}`,10,'normal',[110,110,118]);y+=6;rule();
+  trip.itinerary.forEach((d,k)=>{line(`Day ${k+1} - ${d.title}`,13,'bold',[20,20,24],5);const w=trip.daily[k];line(`${parseD(addDays(trip.depart,k)).toDateString()} - ${trip.stops[d.stop].name}${w&&isFinite(w.hi)?` - ${Math.round(w.hi)}/${Math.round(w.lo)} C, ${w.cond}`:''}`,9,'normal',[120,120,128]);
+   d.blocks.forEach(b=>line(`${b[0]}-${b[1]}   ${b[3]}`,10));(w&&w.events||[]).forEach(e=>line(`Event: ${e.name}${e.time?' ('+e.time+')':''}`,9,'italic',[150,100,50]));y+=8});
+  if(trip.stays.length){rule();line('Where to stay',13,'bold');trip.stays.forEach(s=>line(`${s.name}, ${s.area} - ${s.checkin} to ${s.checkout} - ${fmtMoney(s.nightly,'USD')}/night${s.code?' - Conf. '+s.code:''}`,10))}
+  if(trip.flights.length){y+=6;line('Flights',13,'bold');trip.flights.forEach(f=>line(`${f.from} to ${f.to} ${f.airline} ${f.num} - departs ${f.dep.replace('T',' ')}${f.code?' - Conf. '+f.code:''}`,10))}
+  y+=6;rule();line('Budget',13,'bold');Object.entries(B).forEach(([k,v])=>line(`${k[0].toUpperCase()+k.slice(1)}: ${fmtMoney(v,'USD')}`,10));line(`Total: ${fmtMoney(tot,'USD')} of ${fmtMoney(trip.cap,'USD')}`,10,'bold');
+  y+=6;line('Entry and safety',13,'bold');line(`${trip.visa.label}. ${trip.visa.notes}`,10);line(`Emergency: ${trip.emergency.general} (police ${trip.emergency.police}, medical ${trip.emergency.ambulance})`,10);
+  if(trip.gems.length){y+=6;line('Local gems',13,'bold');trip.gems.forEach(g=>line(`${g.name} (${trip.stops[g.stop].name}): ${g.note}`,10))}
+  y+=10;line('Made with Travel OS. Prices and rules change; confirm before booking.',8,'italic',[140,140,148]);
+  const blob=doc.output('blob');const dl=await window.claude?.use?.('downloads');
+  if(!dl){say('Downloads aren\u2019t available in this view.',false);return}
+  await dl.save({filename:latin(trip.title).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.pdf',data:blob});say('PDF ready.')
+ }catch(e){if(e&&/declin|cancel|abort/i.test(e.code||e.message||''))return;say('Export failed: '+((e&&e.message)||'unknown error'),false)}
+}
+
+function Toolbar({trip,newTrip,save,exportIt,install,home,setHome,ai,trav,setTrav,library,launch,creator,clear,cur}){
+ return <header className="tb">
+  <div className="mark">Travel <b>OS</b></div>
+  <button className="tbtn" onClick={newTrip}><span className="pl">+</span>New Trip</button>
+  <button className="tbtn" onClick={save} disabled={!trip}>{I.save}Save</button>
+  <button className="tbtn" onClick={exportIt} disabled={!trip}>{I.dl}Export PDF</button>
+  <span className="tsep"/>
+  <Switcher trip={trip} library={library} launch={launch} creator={creator} home={home} clear={clear}/>
+  <span style={{flex:1}}/>
+  <HomeChip home={home} setHome={setHome} ai={ai}/>
+  <Traveller trav={trav} setTrav={setTrav}/>
+  <CurSeg {...cur}/>
+  {install&&(install.state==='installed'?<span className="tbtn inst"><span className="live"/>Installed App</span>:<button className="tbtn" onClick={install.go}>{install.label}</button>)}
+ </header>;
+}
+
+function TripHud({trip,day,goDay}){
+ const now=useNow();const[open,setOpen]=useState(true);const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);const ms=Math.max(0,d0-now);
+ const w=trip.daily[day];
+ return <div className="hud glass">
+  <div className="hudt"><span className="live"/><span className="lab">Departs in</span><b><Roll v={Math.floor(ms/864e5)}/>d</b><span className="hm">{hms(ms%864e5)}</span></div>
+  <div className="hudw">{I.sun}<span>{w&&isFinite(w.hi)?`Day ${day+1}: ${tmp(w.hi)} · ${w.cond}`:`${tmp(trip.weather.temp)} · ${trip.weather.cond}`}</span><span className="hm">{MOODS[trip.mood].label}</span></div>
+  <button className="hudh" onClick={()=>setOpen(o=>!o)} aria-expanded={open}><span className="lab">Stops · {trip.origin.name} to {trip.stops[trip.stops.length-1].name}</span><span className="agx">{open?I.x:I.chev}</span></button>
+  {open&&<ul className="stopl">{trip.stops.map((s,i)=>{const dd=trip.itinerary.map((d,k)=>d.stop===i?k+1:0).filter(Boolean);const on=trip.itinerary[day]?.stop===i;return <li key={i}><button className={on?'on':''} onClick={()=>{const k=trip.itinerary.findIndex(d=>d.stop===i);if(k>=0)goDay(k)}}><span className="dot">{i+1}</span><span><span className="nm">{s.name}</span><span className="sub">{dd.length?'Day '+dd.join(', '):'Transit'}{s.code?' · '+s.code:''}</span></span></button></li>})}</ul>}
  </div>;
 }
+function GlobePane({canvas,labels,trip,day,goDay,globe,explore,places,home,sel}){
+ const pts=explore?[home,...places]:trip?[trip.origin,...trip.stops]:[home];
+ const km=trip&&!explore?routeKm(trip):0;const mi=FAHR;
+ const stayFor=i=>{if(!trip)return null;const s=trip.stops[i];return trip.stays.find(x=>fold(x.area).includes(fold(s.name))||fold(x.name).includes(fold(s.name)))};
+ return <section className="left" aria-label="3D globe">
+  <canvas id="gl" ref={canvas} aria-label="3D globe showing the trip route"/>
+  <div className="lbls" aria-hidden={!trip&&!explore}>{pts.map((p,i)=>{if(i===0&&!explore&&trip)return <div key={'o'+i} ref={el=>labels.current[i]=el} className="lbl2 home"><span className="lic">{I.home}</span><div><b>{p.name}</b><span>Home · {p.code}</span></div></div>;
+   if(i===0)return <div key={'h'+i} ref={el=>labels.current[i]=el} className="lbl2 home"><span className="lic">{I.home}</span><div><b>{p.name}</b><span>Home</span></div></div>;
+   if(explore){const q=places[i-1];return <button key={'x'+i} ref={el=>labels.current[i]=el} className="lbl2" onClick={()=>sel&&sel(i-1)}><span className="lic" style={{'--a':(MOODS[q.mood]||MOODS.coastal).a1}}>{i}</span><div><b>{q.name}</b><span>{q.country}{q.estCost?' · ≈'+fmtMoney(q.estCost):''}</span></div></button>}
+   const si=i-1,s=trip.stops[si];const st=stayFor(si);const dd=trip.itinerary.map((d,k)=>d.stop===si?k+1:0).filter(Boolean);const on=trip.itinerary[day]?.stop===si;
+   return <button key={'s'+i} ref={el=>labels.current[i]=el} className={'lbl2'+(on?' on':'')} onClick={()=>{const k=trip.itinerary.findIndex(d=>d.stop===si);if(k>=0)goDay(k)}}><span className="lic" style={{'--a':MOODS[trip.mood].a1}}>{s.kind==='hub'?I.plane:i}</span><div><b>{s.kind==='hub'?s.name:`Stop ${i}: ${s.name}`}</b><span>{dd.length?'Day '+dd.join(', '):'Transit'}{s.code?' · '+s.code:''} · {Math.abs(s.lat).toFixed(2)}°{s.lat>=0?'N':'S'}</span>{st&&st.nightly>0&&<em>{fmtMoney(st.nightly)}/night</em>}</div></button>})}</div>
+  {trip&&!explore&&<TripHud trip={trip} day={day} goDay={goDay}/>}
+  <div className="gctl glass">
+   <div className="gct"><b>{explore?`Exploring ${places.length} ideas from ${home.code}`:trip?'3D Globe View':'The world'}</b>{trip&&!explore&&<span> · Route {mi?Math.round(km*.621).toLocaleString()+' mi':Math.round(km).toLocaleString()+' km'} · {trip.stops.length} stop{trip.stops.length>1?'s':''}</span>}</div>
+   <div className="gcr">
+    <div className="zbtns"><button onClick={()=>globe.current?.zoom(-.5)} aria-label="Zoom in">+</button><button onClick={()=>globe.current?.zoom(.5)} aria-label="Zoom out">−</button><button onClick={()=>globe.current?.resetZoom()} aria-label="Fit route">◎</button></div>
+    {trip&&!explore&&<div className="dsc" role="tablist" aria-label="Days">{trip.itinerary.map((d,k)=><button key={k} role="tab" aria-selected={k===day} className={k===day?'on':''} onClick={()=>goDay(k)} title={d.title}><i/><span>Day {k+1}</span></button>)}</div>}
+   </div>
+  </div>
+ </section>;
+}
+
+function DayDetail({trip,day,update,ai,web}){
+ const now=useNow(15000);const[view,setView]=useState('timeline');const d=trip.itinerary[day];const ov=overlaps(d.blocks);const ovList=[...ov];const PX=40;
+ const hs=d.blocks.map(b=>Math.floor(mins(b[0])/60)),he=d.blocks.map(b=>Math.ceil(mins(b[1])/60));const startH=hs.length?Math.max(0,Math.min(16,Math.min(...hs)-1)):8;const endH=he.length?Math.min(24,Math.max(startH+8,Math.max(...he)+1)):20;
+ const s=trip.stops[d.stop];const g=nextGolden(s.lat,s.lon,now);const tz=tzNow(trip);
+ const del=k=>update(t=>{t.itinerary[day].blocks.splice(k,1);return t});
+ return <div className="ddet">
+  <div className="seg vt" role="tablist"><span className="knob" style={{left:view==='map'?'50%':'3px',width:'calc(50% - 3px)'}}/><button role="tab" aria-selected={view==='timeline'} className={view==='timeline'?'on':''} onClick={()=>setView('timeline')}>Timeline</button><button role="tab" aria-selected={view==='map'} className={view==='map'?'on':''} onClick={()=>setView('map')}>Route map</button></div>
+  {view==='map'?<DayMap key={trip.id+day} trip={trip} day={day} ai={ai} web={web} update={update}/>:<>
+   {ov.size>0&&<div className="warnb"><span style={{color:'var(--red)',fontSize:18}}>!</span><div><div style={{color:'#F8B1A9'}}>Schedule overlap</div><div className="note" style={{color:'#C9A9A4'}}>{d.blocks[ovList[0]][3]} runs into {d.blocks[ovList[1]][3]}. Remove one, or ask the agent to fix it.</div></div></div>}
+   <div className="tl-wrap" key={trip.id+day}>
+    <div className="hrs" style={{height:(endH-startH)*PX}}>{Array.from({length:endH-startH+1},(_,k)=><span key={k} style={{top:k*PX}}>{pad(startH+k)}:00</span>)}</div>
+    <div className="lane" style={{height:(endH-startH)*PX}}>{Array.from({length:endH-startH+1},(_,k)=><div key={k} className="hl" style={{top:k*PX}}/>)}
+     {d.blocks.map((b,k)=>{const top=(mins(b[0])/60-startH)*PX,h=Math.max(26,(mins(b[1])-mins(b[0]))/60*PX-3);const isO=ov.has(k);const half=isO?(ovList.indexOf(k)%2?' half2':' half'):'';
+      return <div key={k} className={'blk '+b[2]+(isO?' ov':'')+half} style={{top,height:h,'--i':k}} title={b[3]}>{h>48&&<div className="t">{b[0]}–{b[1]}</div>}<div className="n">{h<=48&&<span className="t" style={{marginRight:8}}>{b[0]}</span>}{b[3]}</div><button className="bdel" onClick={()=>del(k)} aria-label={'Remove '+b[3]}>{I.x}</button></div>})}
+     {!d.blocks.length&&<div className="note" style={{padding:16}}>Nothing planned yet. Add places from Local Gems, or ask the agent to plan this day.</div>}
+    </div>
+   </div></>}
+  <div className="ddside"><DayOutlook trip={trip} day={day} ai={ai} web={web} update={update}/>
+   <div className="glass gh"><div className="sun"/><div><div className="lab">Next golden hour in {s.name}</div>{g?<><div className="big">{hms(g.gh-now).slice(0,5)}<small> h</small></div><div className="note">From {atTz(g.gh,tz)} local, sunset {atTz(g.ss,tz)}.</div></>:<div style={{fontFamily:'var(--serif)',fontSize:18}}>No sunset today at this latitude</div>}</div></div></div>
+ </div>;
+}
+function ItinTab({trip,day,goDay,update,ai,web}){
+ const B=spend(trip);const share=(B.food+B.experiences+B.transit)/trip.days;
+ const refs=useRef([]);const first=useRef(true);useEffect(()=>{if(first.current){first.current=false;return}const el=refs.current[day];el&&el.scrollIntoView({block:'start',behavior:'smooth'})},[day]);
+ return <div className="itl">{trip.itinerary.map((d,k)=>{const st=stayOn(trip,k);const est=share+(st?st.nightly:0);const w=trip.daily[k];const open=k===day;const summ=d.blocks.filter(b=>b[2]!=='buffer').map(b=>`${b[0]} ${b[3]}`).join(' • ');
+  return <article key={k} ref={el=>refs.current[k]=el} className={'dc'+(open?' on':'')} style={{'--i':k}}>
+   <button className="dch" onClick={()=>goDay(open?k:k)} aria-expanded={open}>
+    <div className="dct"><b>DAY {k+1}</b><span className="dot">•</span>{d.title}</div>
+    <div className="dcs">{summ||'Free day'}{st?` • Stay: ${st.name} ${fmtMoney(st.nightly)}/night`:''}<span className="est"> Est: {fmtMoney(est)}</span></div>
+    <div className="dcm"><span>{parseD(addDays(trip.depart,k)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · {trip.stops[d.stop].name}</span>{w&&isFinite(w.hi)&&<span className="dwx2"><Wx c={w.cond} size={13}/>{tmp(w.hi)}</span>}{w&&w.events&&w.events.length>0&&<span className="evc">{w.events.length} event{w.events.length>1?'s':''}</span>}</div>
+    <span className="chev">{I.chev}</span>
+   </button>
+   {open&&<DayDetail trip={trip} day={k} update={update} ai={ai} web={web}/>}
+  </article>})}</div>;
+}
+function StaysTab({trip,update,ai,web}){
+ const[add,setAdd]=useState(false);const dest=trip.stops.find(s=>s.kind!=='hub')||trip.stops[0];const blank={name:'',area:dest.name,checkin:trip.depart,checkout:addDays(trip.depart,trip.days-1),nightly:'',code:'',kind:'Hotel'};const[ns,setNs]=useState(blank);
+ const S=(k,l,p={})=><label className="fld"><span>{l}</span><input id={'ns-'+k} className="inp" value={ns[k]} onChange={e=>setNs({...ns,[k]:e.target.value})} {...p}/></label>;
+ const save=e=>{e.preventDefault();if(!ns.name)return;update(t=>({...t,stays:[...t.stays,{...ns,nightly:num(ns.nightly)}]}));setNs(blank);setAdd(false)};
+ const nights=trip.stays.reduce((a,s)=>a+nightsOf(s),0);
+ return <div>
+  <StayFinder trip={trip} ai={ai} web={web} update={update}/>
+  <div className="sech"><h2>Your stays <small>{nights} of {Math.max(0,trip.days-1)} nights covered</small></h2><button className="btn sm" onClick={()=>setAdd(a=>!a)} aria-expanded={add}>{add?'Cancel':'+ Add stay'}</button></div>
+  <div className={'fold'+(add?' on':'')}><div><form className="glass panel fgrid" onSubmit={save}>{S('name','Hotel or Airbnb',{required:true})}{S('area','Neighbourhood')}{S('checkin','Check-in',{type:'date'})}{S('checkout','Check-out',{type:'date'})}{S('nightly','Nightly, USD',{inputMode:'numeric'})}{S('code','Confirmation')}<label className="fld"><span>Type</span><select id="ns-kind" className="inp" value={ns.kind} onChange={e=>setNs({...ns,kind:e.target.value})}><option>Hotel</option><option>Airbnb</option></select></label><button className="btn gold" style={{gridColumn:'1/-1'}}>Save stay</button></form></div></div>
+  {trip.stays.length?trip.stays.map((s,i)=><StayCard key={s.id} s={s} i={i} trip={trip} onDel={()=>update(t=>({...t,stays:t.stays.filter(x=>x.id!==s.id)}))}/>):<div className="empty glass"><p>Use Stay Finder above, or add a stay you’ve booked.</p></div>}
+ </div>;
+}
+function TransitTab({trip,update,ai,web}){
+ const[add,setAdd]=useState(false);const[paste,setPaste]=useState(false);const[txt,setTxt]=useState('');const[msg,setMsg]=useState('');
+ const hub=trip.stops.find(s=>s.code)||trip.stops[0];const blank={airline:'',num:'',from:trip.origin.code||'',to:hub.code||'',dep:trip.depart+'T09:00',arr:trip.depart+'T13:00',code:'',seat:'',price:''};const[nf,setNf]=useState(blank);
+ const F=(k,l,p={})=><label className="fld"><span>{l}</span><input id={'nf-'+k} className="inp" value={nf[k]} onChange={e=>setNf({...nf,[k]:e.target.value})} {...p}/></label>;
+ const save=e=>{e.preventDefault();if(!nf.from||!nf.to)return;update(t=>({...t,flights:[...t.flights,{...nf,price:num(nf.price)}]}));setNf(blank);setAdd(false)};
+ const run=()=>{const{fl,st}=parseBookings(txt);if(!fl.length&&!st.length){setMsg('No bookings found. Include the line with the booking reference.');return}update(t=>({...t,flights:[...t.flights,...fl],stays:[...t.stays,...st]}));setMsg(`Added ${fl.length} flight${fl.length===1?'':'s'} and ${st.length} stay${st.length===1?'':'s'}.`);setTxt('')};
+ return <div>
+  <FareFinder trip={trip} ai={ai} web={web} update={update}/>
+  <div className="sech"><h2>Your flights</h2><div style={{display:'flex',gap:6}}><button className="btn sm" onClick={()=>setPaste(p=>!p)} aria-expanded={paste}>Paste email</button><button className="btn sm" onClick={()=>setAdd(a=>!a)} aria-expanded={add}>{add?'Cancel':'+ Add flight'}</button></div></div>
+  <div className={'fold'+(paste?' on':'')}><div><div className="glass panel"><textarea id="mail" className="inp" value={txt} onChange={e=>setTxt(e.target.value)} placeholder="Paste a confirmation email. It’s read on this page; nothing is sent anywhere." aria-label="Booking email"/><div className="row2"><button className="btn gold" onClick={run} disabled={!txt.trim()}>Add bookings</button><button className="btn" onClick={()=>setTxt(SAMPLE_MAIL)}>Use a sample</button><span className="note" role="status">{msg}</span></div></div></div></div>
+  <div className={'fold'+(add?' on':'')}><div><form className="glass panel fgrid" onSubmit={save}>{F('airline','Airline')}{F('num','Flight #',{placeholder:'AA 1234'})}{F('from','From',{maxLength:4,required:true})}{F('to','To',{maxLength:4,required:true})}{F('dep','Departs',{type:'datetime-local'})}{F('arr','Arrives',{type:'datetime-local'})}{F('code','Confirmation')}{F('price','Fare, USD',{inputMode:'numeric'})}<button className="btn gold" style={{gridColumn:'1/-1'}}>Save flight</button></form></div></div>
+  {trip.flights.length?trip.flights.map((f,i)=><React.Fragment key={f.id}>{i>0&&<Layover a={trip.flights[i-1]} b={f}/>}<FlightCard f={f} i={i} onDel={()=>update(t=>({...t,flights:t.flights.filter(x=>x.id!==f.id)}))}/></React.Fragment>):<div className="empty glass"><p>Find a fare above, add a flight, or paste a confirmation email.</p></div>}
+ </div>;
+}
+function GemsTab({trip,day,ai,web,update}){
+ const T={view:'The view',food:'At the table',hidden:'Off the map'};
+ return <div><Lens trip={trip} day={day} ai={ai} web={web} update={update}/>
+  {trip.gems.length>0&&<><div className="sech" style={{marginTop:18}}><h2>Saved gems</h2></div><div className="gemg">{trip.gems.map((x,i)=><article key={x.name+i} className="gem glass"><button className="del" onClick={()=>update(t=>({...t,gems:t.gems.filter((_,j)=>j!==i)}))} aria-label={'Remove '+x.name}>{I.x}</button><div className="ty">{T[x.type]} · {trip.stops[x.stop].name}</div><h3>{x.name}</h3><p>{x.note}</p></article>)}</div></>}
+ </div>;
+}
+function StatusStrip({trip,day}){
+ const w=trip.daily[day];const wx=w&&isFinite(w.hi)?`${tmp(w.hi)} · ${w.cond}`:`${tmp(trip.weather.temp)} · ${trip.weather.cond}`;
+ const V={domestic:'No passport control','visa-free':'No visa needed',evisa:'eVisa required','visa-required':'Visa required',check:'Check entry rules'}[trip.visa.status];
+ let lay=null;for(let i=1;i<trip.flights.length;i++){const a=trip.flights[i-1],b=trip.flights[i];if(a.arr&&b.dep&&a.to===b.from){const m=Math.round((parseDT(b.dep)-parseDT(a.arr))/6e4);if(m>=0&&m<1440&&(lay==null||m<lay))lay=m}}
+ return <div className="status"><span><Wx c={w&&w.cond||trip.weather.cond} size={15}/>Weather: {wx}</span><i/><span className={trip.visa.status==='visa-required'?'warn':''}>Visa: {V}</span><i/><span className={lay!=null&&lay<60?'warn':''}>Layover buffer: {lay==null?'no connections':durTxt(lay)}</span></div>;
+}
+function Agent({ai,trip,update,open,setOpen}){
+ const[q,setQ]=useState('');const[busy,setBusy]=useState(false);const secs=useTicker(busy);const log=useRef();
+ const chat=trip?trip.chat:[];useEffect(()=>{log.current&&(log.current.scrollTop=log.current.scrollHeight)},[chat.length,busy,open]);
+ const dn=trip?trip.stops.find(s=>s.kind!=='hub')?.name||trip.title:'';
+ const S=trip?[`Swap Day 2 for a day trip from ${dn}`,'Keep hotels under $250/night','Fix any schedule overlaps','Add a slow morning to every day']:[];
+ const say=(r,t)=>update(x=>({...x,chat:[...x.chat,{r,t}]}));
+ const run=async text=>{text=(text||q).trim();if(!text||busy||!trip)return;setQ('');setOpen(true);say('u',text);setBusy(true);
+  try{
+   if(!ai){const r=localEdit(trip,text);if(r)update(x=>({...normalize({...r.trip,chat:x.chat}),chat:[...x.chat,{r:'a',t:r.summary}]}));else say('a','I need Claude for that change, and it isn\u2019t available in this view. Hotel cuts and budget changes still work offline.');setBusy(false);return}
+   const r=await askJSON(ai,`You are the AI travel agent inside Travel OS. Traveller: ${TRAV_TXT()}. Apply their request to the active trip and return JSON only: {"trip": <the complete updated trip, same schema and field names as the input>, "summary": "<one or two friendly sentences in first person saying exactly what you changed, with numbers>"}.
+Keep everything not affected unchanged, including "id", "origin" and bookings with confirmation codes. Hotel costs come from "stays" (nightly × nights): for hotel budget changes, swap to real hotels that fit and update nightly rates. If you add or move places, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay. If the request is only a question, answer it in "summary" and return the trip unchanged.
+Recent conversation: ${JSON.stringify(trip.chat.slice(-6))}
+Request: "${text}"
+Active trip: ${JSON.stringify(forAI(trip))}`,{ms:110000});
+   if(!r||!r.trip)throw new Error('I didn\u2019t get a trip back.');
+   const nt=normalize({...r.trip,id:trip.id,origin:trip.origin,lens:trip.lens,places:trip.places,daily:(r.trip.itinerary||[]).length===trip.days?trip.daily:[],depart:r.trip.depart||trip.depart});
+   update(x=>({...nt,chat:[...x.chat,{r:'a',t:String(r.summary||'Done.')}]}));
+  }catch(e){const r=localEdit(trip,text);if(r)update(x=>({...normalize({...r.trip,chat:x.chat}),chat:[...x.chat,{r:'a',t:aiErr(e)+' '+r.summary}]}));else say('a',aiErr(e))}
+  setBusy(false)};
+ return <div className={'agent'+(open?' open':'')}>
+  <button className="agh" onClick={()=>setOpen(o=>!o)} aria-expanded={open}><span className="agi">{I.chat}</span><b>AI Travel Agent</b>{busy&&<span className="note">working… {secs}s</span>}<span style={{flex:1}}/><span className="agx">{open?I.x:I.chev}</span></button>
+  {open&&<div className="aglog" ref={log}>
+   {!chat.length&&<div className="msg a">{trip?`I can change anything about ${trip.title}: swap days, move hotels, tighten the budget or answer questions. What would you like?`:'Load or plan a trip and I can reshape it for you.'}</div>}
+   {chat.map((m,i)=><div key={i} className={'msg '+m.r}>{m.t}</div>)}
+   {busy&&<div className="msg a typing"><i/><i/><i/></div>}
+   {trip&&!chat.length&&<div className="sugg2">{S.map(s=><button key={s} onClick={()=>run(s)}>{s}</button>)}</div>}
+  </div>}
+  <form className="agf" onSubmit={e=>{e.preventDefault();run()}}><input id="agent-q" value={q} onChange={e=>setQ(e.target.value)} onFocus={()=>setOpen(true)} placeholder={trip?'Ask agent to modify route, swap hotels, adjust budget…':'Load a trip to use the agent'} disabled={!trip} aria-label="Message the travel agent"/><button className="go" disabled={!trip||busy||!q.trim()} aria-label="Send">{I.send}</button></form>
+ </div>;
+}
+const TABS=[['itin','Itinerary'],['stay','Where to Stay'],['gems','Local Gems'],['transit','Flights & Layovers'],['visa','Budget & Visa']];
 
 /* ============ app ============ */
 const PRESETS_N=PRESETS.map(p=>{const n=normalize(p);n.visa.for='united states|';return n});
@@ -1588,74 +1727,76 @@ function App({boot}){
  const safe=(f,d)=>{try{return f()}catch(e){return d}};
  const[home,setHomeS]=useState(()=>{const h=boot.home||store.get('home',null);return h&&isFinite(+h.lat)?h:BOS});
  const setHome=h=>{setHomeS(h);store.set('home',h)};
- const v3ok=x=>x&&x.lens!==undefined;
- const[trip,setTrip]=useState(()=>safe(()=>v3ok(boot.trip)?normalize(boot.trip):null,null));
- const[library,setLibrary]=useState(()=>safe(()=>boot.library&&boot.library.length&&v3ok(boot.library[0])?boot.library.map(normalize):PRESETS_N,PRESETS_N));
- const[module,setModule]=useState(()=>MODS.some(m=>m[0]===boot.module)?boot.module:'discover');const[day,setDay]=useState(boot.day||0);
- const[results,setResults]=useState(()=>safe(()=>boot.results&&boot.results.length&&v3ok(boot.results[0])?boot.results.map(normalize):PRESETS_N.slice(0,3),PRESETS_N.slice(0,3)));
- const[places,setPlaces]=useState(boot.places||[]);const[tab,setTab]=useState(boot.tab||'forge');
- const[drawer,setDrawer]=useState(null);const[toast,setToast]=useState(null);const[ai,setAi]=useState(null);const[web,setWeb]=useState(false);const[install,setInstall]=useState(null);
+ FAHR=/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky)|Pacific\/Honolulu)/.test(home.tzName||'America/New_York');
  const[trav,setTravS]=useState(()=>{const t=store.get('trav',null);return t&&t.passport?t:{passport:'United States',status:''}});const setTrav=t=>{setTravS(t);store.set('trav',t)};
  TRAV=trav;
+ const loadLib=()=>{const saved=store.get('library',null);const L=PRESETS_N.slice();if(Array.isArray(saved))saved.forEach(x=>{try{const n=normalize(x);const i=L.findIndex(y=>y.id===n.id);if(i>=0)L[i]=n;else L.push(n)}catch(e){}});return L};
+ const[library,setLibrary]=useState(()=>safe(()=>boot.library&&boot.library.length&&boot.library[0].chat?boot.library.map(normalize):loadLib(),PRESETS_N));
+ const[trip,setTrip]=useState(()=>safe(()=>boot.trip&&boot.trip.chat?normalize(boot.trip):null,null));
+ const[view,setView]=useState(()=>boot.view||(boot.trip?'trip':'discover'));const[tab,setTab]=useState(boot.tab2||'itin');const[day,setDay]=useState(boot.day||0);
+ const[places,setPlaces]=useState(boot.places||[]);const[agentOpen,setAgentOpen]=useState(false);
+ const[toast,setToast]=useState(null);const[ai,setAi]=useState(null);const[web,setWeb]=useState(false);const[install,setInstall]=useState(null);
  const[curCode,setCurCodeS]=useState(()=>store.get('cur','USD'));const setCurCode=c=>{setCurCodeS(c);store.set('cur',c)};
  const[rates,setRates]=useState(()=>store.get('rates',{EUR:0.86,INR:88,fetched:0,live:false}));const[ratesBusy,setRatesBusy]=useState(false);
  const curOpts=['USD','EUR','INR',...(trip&&!['USD','EUR','INR'].includes(trip.currencyLocal)?[trip.currencyLocal]:[])];const effCur=curOpts.includes(curCode)?curCode:'USD';
  CUR={code:effCur,rate:effCur==='USD'?1:(rates[effCur]||(trip&&effCur===trip.currencyLocal?trip.fx:1))};
  const canvas=useRef(),globe=useRef(),labels=useRef([]),st=useRef();
- st.current={trip,library,module,day,results,places,tab,home};
+ st.current={trip,library,view,tab2:tab,day,places,home};
  useEffect(()=>{window.claude?.hot?.snapshot?.(()=>st.current)},[]);
  useEffect(()=>{document.getElementById('boot')?.remove();try{globe.current=new GlobeEngine(canvas.current)}catch(e){console.error(e)}
   const c=window.claude;if(c&&c.use){c.use('sample').then(async s=>{if(!s)return;setAi(()=>s);try{const l=await s.limits?.();setWeb(!!(l&&l.webSearch))}catch(e){}}).catch(()=>{});
-   c.use('desktop').then(async d=>{if(!d||d.fs||!d.install)return;try{const s=await d.install.state();if(s==='available')setInstall({label:'Install as app',go:()=>d.install.request()});else if(s==='installed'&&d.install.open)setInstall({label:'Open app',go:()=>d.install.open()})}catch(e){}}).catch(()=>{})}},[]);
+   c.use('desktop').then(async d=>{if(!d||!d.install)return;try{const s=await d.install.state();if(s==='available')setInstall({state:s,label:'Install as app',go:()=>d.install.request()});else if(s==='installed')setInstall({state:s})}catch(e){}}).catch(()=>{})}},[]);
+ const say=(m,ok=true)=>setToast({m,ok,id:Date.now()});
+ useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(t=>t&&t.id===toast.id?{...t,gone:1}:t),5200);return()=>clearTimeout(id)},[toast]);
  const mood=trip?trip.mood:'coastal';
  useEffect(()=>{const m=MOODS[mood];document.documentElement.style.setProperty('--a1',m.a1);document.documentElement.style.setProperty('--a2',m.a2);globe.current?.setMood(m.rim)},[mood]);
- const explore=module==='discover'&&places.length>0;
- const geoKey=explore?'explore|'+home.code+places.map(p=>p.name).join():trip?trip.id+'|'+JSON.stringify([trip.origin,trip.stops]):'none|'+home.code+home.lat;
+ const explore=view==='discover'&&places.length>0;
+ const geoKey=explore?'explore|'+home.code+places.map(p=>p.name).join():trip&&view==='trip'?trip.id+'|'+JSON.stringify([trip.origin,trip.stops]):'none|'+home.code+home.lat;
  useEffect(()=>{const g=globe.current;if(!g)return;
-  if(explore){g.setTrip({id:'explore',origin:home,stops:places.map(p=>({...p,kind:'stay'})),fan:true});g.setActive(-1);g.flyTo(places[0].lat*.6+home.lat*.4,places[0].lon)}
-  else if(trip){const k=Math.min(day,trip.days-1);g.setTrip(trip);const si=trip.itinerary[k].stop,s=trip.stops[si];g.setActive(si+1);g.flyTo(s.lat,s.lon)}
-  else if(false){g.setTrip({id:'explore',origin:home,stops:places.map(p=>({...p,kind:'stay'})),fan:true});g.setActive(-1);g.flyTo(home.lat*.5,home.lon+40)}
-  else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.flyTo(home.lat,home.lon)}},[geoKey]);
- const atlasLike=module==='atlas';
- useEffect(()=>{const g=globe.current;if(!g)return;g.setMode(atlasLike?(trip?'atlas':'world'):'bg');if(module!=='atlas')setDrawer(null)},[module,!!trip]);
- useEffect(()=>{if(globe.current)globe.current.labels=module==='atlas'&&trip?labels.current.slice(0,trip.stops.length+1):[]},[module,geoKey]);
- const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);const si=trip.itinerary[k].stop,s=trip.stops[si];globe.current?.flyTo(s.lat,s.lon);globe.current?.setActive(si+1)},[trip]);
- const openStop=i=>{const s=trip.stops[i];setDrawer(i);globe.current?.flyTo(s.lat,s.lon);globe.current?.setActive(i+1);const k=trip.itinerary.findIndex(d=>d.stop===i);if(k>=0)setDay(k)};
- const say=(m,ok=true)=>setToast({m,ok,id:Date.now()});
+  if(explore){g.setTrip({id:'explore',origin:home,stops:places.map(p=>({...p,kind:'stay'})),fan:true});g.setActive(-1);g.setMode('explore');g.fit([home,...places],.5)}
+  else if(trip&&view==='trip'){g.setTrip(trip);g.setMode('trip');const loc=trip.stops.filter(s=>s.kind!=='hub');g.fit(loc.length?loc:trip.stops,.24);const k=Math.min(day,trip.days-1);g.setActive(trip.itinerary[k].stop+1)}
+  else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.setMode('world');g.flyTo(home.lat,home.lon,false,2.6);g.fitAlt=2.6}
+  const n=explore?places.length+1:trip&&view==='trip'?trip.stops.length+1:1;g.labels=labels.current.slice(0,n)},[geoKey]);
+ const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);setView('trip');setTab('itin');const si=trip.itinerary[k].stop,s=trip.stops[si];const g=globe.current;if(g){g.flyTo(s.lat,s.lon,false,Math.max(.2,g.fitAlt*.85));g.setActive(si+1)}},[trip]);
+ const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setView('trip');setTab('itin');say(`${t.title} is loaded. Flying there now.`)};
+ const clear=()=>{setTrip(null);setView('discover')};
+ const creator=useCreator({ai,home,launch,say});
+ useEffect(()=>{if(trip)setLibrary(L=>L.some(x=>x.id===trip.id)?L.map(x=>x.id===trip.id?trip:x):L)},[trip]);
+ useEffect(()=>{const id=setTimeout(()=>store.set('library',library.filter(t=>!t.id.startsWith('p-')||t.chat.length||Object.keys(t.lens).length||t.flights.length)),800);return()=>clearTimeout(id)},[library]);
+ const update=fn=>setTrip(prev=>{if(!prev)return prev;try{return normalize(fn(JSON.parse(JSON.stringify(prev))))}catch(e){setTimeout(()=>say(e.message,false),0);return prev}});
  const refreshRates=async()=>{if(!ai||ratesBusy)return;setRatesBusy(true);const loc=trip&&!['USD','EUR','INR'].includes(trip.currencyLocal)?trip.currencyLocal:null;
   try{const r=await askJSON(ai,`${web?'Use web search to find':'Give'} today's mid-market exchange rates for the US dollar. Return JSON only: {"EUR":number (euros per 1 USD),"INR":number (Indian rupees per 1 USD)${loc?`,"${loc}":number (${loc} per 1 USD)`:''},"asOf":"date and time of the rate","source":"https source url or empty"}.`,{ms:60000,web});
-   const nr={...rates,live:web,fetched:Date.now(),asOf:String(r&&r.asOf||''),source:safeUrl(r&&r.source)};['EUR','INR',loc].filter(Boolean).forEach(k=>{if(num(r&&r[k])>0)nr[k]=num(r[k])});setRates(nr);store.set('rates',nr);say(`Exchange rates updated${nr.asOf?' ('+nr.asOf+')':''}.`)}catch(e){say(aiErr(e),false)}setRatesBusy(false)};
+   const nr={...rates,live:web,fetched:Date.now(),asOf:String(r&&r.asOf||''),source:safeUrl(r&&r.source)};['EUR','INR',loc].filter(Boolean).forEach(k=>{if(num(r&&r[k])>0)nr[k]=num(r[k])});setRates(nr);store.set('rates',nr)}catch(e){say(aiErr(e),false)}setRatesBusy(false)};
+ useEffect(()=>{if(ai&&(curCode!=='USD'||tab==='visa')&&(!rates.fetched||Date.now()-rates.fetched>12*36e5))refreshRates()},[ai,curCode,tab==='visa']);
  const[visaBusy,setVisaBusy]=useState(false);
  const checkVisa=async()=>{if(!ai||!trip||visaBusy)return;setVisaBusy(true);const id=trip.id;const key=travKey();
-  try{const r=await askJSON(ai,`${web?'Use web search to check':'Give'} current entry rules for a ${TRAV_TXT()} visiting ${[...new Set(trip.stops.map(s=>s.name))].join(', ')} (${trip.region}) as a tourist from ${trip.depart} for ${trip.days} days. Consider any visa or residence they hold (some grant visa-free entry or eVisa eligibility). Return JSON only: {"status":"domestic|visa-free|evisa|visa-required","label":"short headline, e.g. 'eVisa required, apply online'","notes":"one or two sentences: what to do, cost and lead time if known","passportMonths":number (months of passport validity required beyond the stay),"source":"https official source or empty"}.`,{ms:90000,web});
-   update(t=>t.id!==id?t:{...t,visa:{status:r.status,label:String(r.label||''),notes:String(r.notes||'')+(safeUrl(r.source)?' Source: '+safeUrl(r.source):''),passportMonths:num(r.passportMonths,6),for:key}});}catch(e){say('Couldn’t check entry rules: '+aiErr(e),false)}setVisaBusy(false)};
+  try{const r=await askJSON(ai,`${web?'Use web search to check':'Give'} current entry rules for a ${TRAV_TXT()} visiting ${[...new Set(trip.stops.map(s=>s.name))].join(', ')} (${trip.region}) as a tourist from ${trip.depart} for ${trip.days} days. Consider any visa or residence they hold. Return JSON only: {"status":"domestic|visa-free|evisa|visa-required","label":"short headline","notes":"one or two sentences: what to do, cost and lead time if known","passportMonths":number,"source":"https official source or empty"}.`,{ms:90000,web});
+   update(t=>t.id!==id?t:{...t,visa:{status:r.status,label:String(r.label||''),notes:String(r.notes||'')+(safeUrl(r.source)?' Source: '+safeUrl(r.source):''),passportMonths:num(r.passportMonths,6),for:key}})}catch(e){say('Couldn\u2019t check entry rules: '+aiErr(e),false)}setVisaBusy(false)};
  useEffect(()=>{if(ai&&trip&&trip.visa.for!==travKey())checkVisa()},[ai,trip&&trip.id,trav.passport,trav.status]);
- useEffect(()=>{if(ai&&(curCode!=='USD'||module==='budget')&&(!rates.fetched||Date.now()-rates.fetched>12*36e5))refreshRates()},[ai,curCode,module==='budget']);
- useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(t=>t&&t.id===toast.id?{...t,gone:1}:t),5600);return()=>clearTimeout(id)},[toast]);
- const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setDrawer(null);setModule('atlas');say(`${t.title} is loaded. Flying there now.`)};
- const clear=()=>{setTrip(null);setModule('discover')};
- const creator=useCreator({ai,home,launch,say});
- const commit=nt=>{setTrip(nt);setDay(d=>Math.min(d,nt.days-1))};
- useEffect(()=>{if(trip)setLibrary(L=>L.some(x=>x.id===trip.id)?L.map(x=>x.id===trip.id?trip:x):L)},[trip]);
- const apply=(nt,summary)=>{if(nt)commit(nt);say(summary,!!nt)};
- const update=fn=>setTrip(prev=>{if(!prev)return prev;try{return normalize(fn(JSON.parse(JSON.stringify(prev))))}catch(e){setTimeout(()=>say(e.message,false),0);return prev}});
- let view;
- if(module==='discover')view=<Discover ai={ai} trip={trip} launch={launch} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces} library={library}/>;
- else if(!trip)view=<NoTrip setModule={setModule} library={library} launch={launch} module={module}/>;
- else view={atlas:<Atlas trip={trip} day={day} goDay={goDay} globe={globe} openStop={openStop} drawer={drawer} setDrawer={setDrawer}/>,travel:<Travel trip={trip} update={update} ai={ai} web={web}/>,itinerary:<Itinerary trip={trip} day={day} goDay={goDay} update={update} setModule={setModule} ai={ai} web={web}/>,lens:<Lens trip={trip} day={day} ai={ai} web={web} update={update}/>,budget:<BudgetVisa trip={trip} rates={rates} refreshRates={refreshRates} ratesBusy={ratesBusy} ai={ai} checkVisa={checkVisa} visaBusy={visaBusy}/>}[module];
- const pts=trip?[trip.origin,...trip.stops]:[];
+ const save=()=>{store.set('library',library);say('Saved in this browser. Your trips will be here next time.')};
+ const B=trip?spend(trip):null;const end=trip?parseD(addDays(trip.depart,trip.days-1)):null;const fmtD=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ let panel;
+ if(view==='discover'||!trip)panel=<div className="rscroll"><Discover ai={ai} trip={trip} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces} library={library} launch={launch}/></div>;
+ else panel=<div className="rscroll" key={trip.id}>
+  <div className="thead st" style={{'--i':0}}><h1>{trip.title}</h1><p>{trip.days}-Day Curated Route · {fmtD(parseD(trip.depart))}–{fmtD(end)}, {end.getFullYear()} · Est: {fmtMoney(sum(B))}</p></div>
+  <nav className="tabs2 st" style={{'--i':1}} role="tablist">{TABS.map(([k,n])=><button key={k} role="tab" aria-selected={tab===k} className={tab===k?'on':''} onClick={()=>setTab(k)}>{n}</button>)}</nav>
+  <div className="tabc" key={tab}>{tab==='itin'?<ItinTab trip={trip} day={day} goDay={goDay} update={update} ai={ai} web={web}/>:tab==='stay'?<StaysTab trip={trip} update={update} ai={ai} web={web}/>:tab==='gems'?<GemsTab trip={trip} day={day} ai={ai} web={web} update={update}/>:tab==='transit'?<TransitTab trip={trip} update={update} ai={ai} web={web}/>:<BudgetVisa trip={trip} rates={rates} refreshRates={refreshRates} ratesBusy={ratesBusy} ai={ai} checkVisa={checkVisa} visaBusy={visaBusy}/>}</div>
+ </div>;
  return <>
   <div className="aura"/>
-  <canvas id="gl" ref={canvas} className={module==='atlas'?(trip?'':'world'):'bg'} aria-label="3D globe showing the trip route"/>
-  <div className="vign"/>
   <datalist id="cities">{CITIES.map(c=><option key={c.name} value={c.name}/>)}</datalist><datalist id="countries">{PASSPORTS.map(c=><option key={c} value={c}/>)}</datalist>
-  {module==='atlas'&&trip&&<div className="lbls" aria-hidden="true" key={trip.id}>{pts.map((p,i)=><div key={i} ref={el=>labels.current[i]=el} className={'lbl'+(i>0&&trip.itinerary[day]?.stop===i-1?' on':'')}><b>{i===0?'Home':i}</b>{p.code||p.name}</div>)}</div>}
-  <div className="os">
-   <TopBar trip={trip} module={module} setModule={setModule} install={install} library={library} launch={launch} creator={creator} home={home} setHome={setHome} ai={ai} clear={clear} cur={{code:effCur,setCode:setCurCode,opts:curOpts}} trav={trav} setTrav={setTrav}/>
-   <Dock module={module} setModule={setModule}/>
-   <main className={'stage'+(module==='atlas'?' atlas':'')} key={module+'|'+(trip?trip.id:'none')}>{view}</main>
+  <div className="app2">
+   <Toolbar trip={trip} newTrip={()=>{setView('discover');setPlaces([])}} save={save} exportIt={()=>trip&&exportPDF(trip,say)} install={install} home={home} setHome={setHome} ai={ai} trav={trav} setTrav={setTrav} library={library} launch={launch} creator={creator} clear={clear} cur={{code:effCur,setCode:setCurCode,opts:curOpts}}/>
+   <div className="split">
+    <GlobePane canvas={canvas} labels={labels} trip={view==='trip'?trip:null} day={day} goDay={goDay} globe={globe} explore={explore} places={places} home={home}/>
+    <section className={'right'+(agentOpen?' agopen':'')}>
+     <div className="rtop">{view==='trip'&&trip&&<button className="backd" onClick={()=>setView('discover')}>{I.discover} Discover new places</button>}{view==='discover'&&trip&&<button className="backd" onClick={()=>setView('trip')}>← Back to {trip.title}</button>}</div>
+     {panel}
+     {view==='trip'&&trip&&<StatusStrip trip={trip} day={day}/>}
+     <Agent ai={ai} trip={view==='trip'?trip:null} update={update} open={agentOpen} setOpen={setAgentOpen}/>
+    </section>
+   </div>
   </div>
-  <Copilot ai={ai} trip={trip} apply={apply}/>
   <div className={'toast glass'+(toast&&!toast.gone?' on':'')} role="status"><span className="live" style={{background:toast&&!toast.ok?'var(--gold)':undefined}}/>{toast?.m}</div>
  </>;
 }
