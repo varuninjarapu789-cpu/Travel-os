@@ -505,6 +505,39 @@ select.inp{appearance:none;background:rgba(0,0,0,.25)}
 .gc .mid .big{font-size:24px}
 </style>
 <style>
+/* v5 */
+.lensbar{gap:12px}
+.lsearch{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 14px;border-radius:14px;border:1px solid rgba(229,169,109,.3);background:rgba(0,0,0,.3);transition:box-shadow .3s,border-color .3s}
+.lsearch:focus-within{border-color:rgba(229,169,109,.6);box-shadow:0 0 0 4px rgba(229,169,109,.1)}
+.lsearch svg{color:var(--gold);flex:none}
+.lsearch input{flex:1;background:none;border:0;min-height:44px;font-family:var(--serif);font-size:18px}.lsearch input:focus{outline:none}.lsearch input::placeholder{color:var(--dim);font-style:italic}
+.lclear{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}.lclear:hover{background:rgba(255,255,255,.06)}
+.lrow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;transition:opacity .3s}
+.lrow.dim{opacity:.4}
+.lrow.foot{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:720px){.lrow{grid-template-columns:1fr}.lrow.foot{grid-template-columns:1fr}}
+.skel{min-height:180px;background:linear-gradient(100deg,rgba(255,255,255,.02) 30%,rgba(255,255,255,.07) 50%,rgba(255,255,255,.02) 70%) 0 0/200% 100%,rgba(13,16,23,.68);animation:shim 1.4s linear infinite}
+@keyframes shim{to{background-position:-200% 0,0 0}}
+.seg.vt{margin-bottom:10px}.seg.vt button{min-width:130px}
+.daymap{display:grid;gap:12px;animation:rise .6s var(--ease) both}
+.mapbox{overflow:hidden;border-radius:18px;padding:0;background:radial-gradient(120% 100% at 50% 0%,rgba(30,34,46,.9),rgba(10,12,18,.92));min-height:320px}
+.mapbox svg{display:block}
+.flow{animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-26}}
+.ping{transform-box:fill-box;transform-origin:center;animation:pingc 2.4s ease-out infinite}@keyframes pingc{from{transform:scale(.6);opacity:.6}to{transform:scale(1.5);opacity:0}}
+.mpin{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i)*90ms);cursor:default}
+.mapempty{display:grid;place-items:center;text-align:center;padding:20px}.mapempty p{font-family:var(--serif);font-size:18px;color:#C9C3B8;margin:0 0 10px}
+.mapside{display:grid;gap:10px}
+.mtot{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.mtot div{display:grid}.mtot b{font-size:20px;font-weight:500}.mtot .btn{margin-left:auto}
+.legs{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.legs li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;transition:background .2s}
+.legs li.on,.legs li:hover{background:rgba(255,255,255,.04)}
+.legs b{display:block;font-family:var(--serif);font-size:17px;line-height:1.2}.legs .note{display:block}
+.lt{color:var(--gold);font-size:12px}
+.leg{display:grid;justify-items:end;font-size:11px;color:var(--mute);text-decoration:none;padding:4px 8px;border-radius:8px;border:1px dashed rgba(255,255,255,.12)}
+.leg:hover{border-color:rgba(229,169,109,.5);color:var(--gold)}
+.awx{display:inline-flex;align-items:center;gap:5px;color:#D9D3C8}
+</style>
+<style>
 /* copilot */
 .copi{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(700px,calc(100% - 120px));z-index:7;margin-left:39px}
 .copi form{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;transition:box-shadow .4s}
@@ -782,6 +815,7 @@ const store={get(k,d){try{const v=localStorage.getItem('tos.'+k);return v?JSON.p
 
 function normalize(t){
  t=JSON.parse(JSON.stringify(t||{}));
+ t.places0=t.places&&typeof t.places==='object'&&!Array.isArray(t.places)?t.places:{};
  t.id=t.id?String(t.id):'t-'+uid();
  t.stops=(t.stops||[]).filter(s=>s&&s.lat!==''&&s.lon!==''&&isFinite(+s.lat)&&isFinite(+s.lon)).map(s=>({name:String(s.name||'Stop'),code:s.code?String(s.code).toUpperCase().slice(0,4):'',lat:+s.lat,lon:+s.lon,kind:['hub','stay','day'].includes(s.kind)?s.kind:'day'}));
  if(!t.stops.length)throw new Error('The trip came back without any places to put on the globe.');
@@ -801,6 +835,7 @@ function normalize(t){
  t.flights=(t.flights||[]).filter(f=>f&&f.from&&f.to).map(f=>({id:f.id||uid(),airline:String(f.airline||''),num:String(f.num||''),from:String(f.from).toUpperCase().slice(0,4),to:String(f.to).toUpperCase().slice(0,4),dep:parseDT(f.dep)?String(f.dep).slice(0,16):'',arr:parseDT(f.arr)?String(f.arr).slice(0,16):'',code:String(f.code||''),seat:String(f.seat||''),price:num(f.price)})).sort((a,b)=>(a.dep||'z').localeCompare(b.dep||'z'));
  t.stays=(t.stays||[]).filter(s=>s&&s.name).map(s=>({id:s.id||uid(),name:String(s.name),area:String(s.area||''),checkin:parseD(s.checkin)?String(s.checkin).slice(0,10):'',checkout:parseD(s.checkout)?String(s.checkout).slice(0,10):'',nightly:num(s.nightly),code:String(s.code||''),kind:s.kind==='Airbnb'?'Airbnb':'Hotel'})).sort((a,b)=>(a.checkin||'z').localeCompare(b.checkin||'z'));
  t.lens=t.lens&&typeof t.lens==='object'&&!Array.isArray(t.lens)?t.lens:{};
+ t.places={};Object.entries(t.places0||{}).forEach(([k,v])=>{if(v&&v.skip)t.places[k]={skip:true};else if(v&&isFinite(+v.lat)&&isFinite(+v.lon))t.places[k]={lat:+v.lat,lon:+v.lon,addr:String(v.addr||''),name:String(v.name||'')}});delete t.places0;
  t.daily=Array.isArray(t.daily)?t.daily.slice(0,t.days).map(d=>({date:String(d&&d.date||''),hi:num(d&&d.hi,NaN),lo:num(d&&d.lo,NaN),cond:String(d&&d.cond||''),rain:num(d&&d.rain,0),kind:d&&d.kind==='forecast'?'forecast':'typical',events:(d&&d.events||[]).filter(e=>e&&e.name).slice(0,4).map(e=>({name:String(e.name),where:String(e.where||''),time:String(e.time||''),note:String(e.note||''),url:safeUrl(e.url)}))})):[];
  t.cap=num(t.cap)||Math.round(sum(spend(t))*1.1);
  ['title','region','blurb','archetype','people'].forEach(k=>t[k]=String(t[k]||''));
@@ -809,7 +844,7 @@ function normalize(t){
  return t;
 }
 function spend(t){const b={...t.budget};if((t.stays||[]).length)b.stays=t.stays.reduce((a,s)=>a+nightsOf(s)*s.nightly,0);if((t.flights||[]).some(f=>f.price))b.flights=t.flights.reduce((a,f)=>a+f.price,0);return b}
-const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.daily;return c};
+const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.daily;delete c.places;return c};
 function sunsetUTCmin(lat,lon,date){const D=Math.PI/180;const start=new Date(date.getFullYear(),0,0);const doy=Math.floor((date-start)/864e5);const g=2*Math.PI/365*(doy-1);
  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
@@ -1084,7 +1119,7 @@ function Atlas({trip,day,goDay,globe,openStop,drawer,setDrawer}){
   </aside>
   <div className="zoom glass st" style={{'--i':1}}><button onClick={()=>globe.current?.zoom(-.35)} aria-label="Zoom in">+</button><button onClick={()=>globe.current?.zoom(.35)} aria-label="Zoom out">−</button><button onClick={()=>{globe.current?.resetZoom();goDay(day)}} aria-label="Recenter" style={{fontSize:14}}>◎</button></div>
   <div className="scrub glass st" style={{'--i':2}}>
-   <div className="top"><strong>Day {Math.round(scrub)+1} · {di.title}</strong><span className="coords">{st.name} &nbsp;{st.lat.toFixed(3)}° {st.lon.toFixed(3)}°</span></div>
+   <div className="top"><strong>Day {Math.round(scrub)+1} · {di.title}</strong><span className="coords">{(()=>{const w=trip.daily[Math.round(scrub)];return w&&isFinite(w.hi)?<span className="awx"><Wx c={w.cond} size={14}/>{Math.round(w.hi)}°/{Math.round(w.lo)}° {w.cond} &nbsp;</span>:null})()}{st.name} &nbsp;{st.lat.toFixed(3)}° {st.lon.toFixed(3)}°</span></div>
    <div className="track"><div className="rail"><div className="fill" style={{width:(scrub/Math.max(1,N-1)*100)+'%'}}/>{trip.itinerary.map((d,i)=><React.Fragment key={i}><span className="tick" style={{left:(i/Math.max(1,N-1)*100)+'%'}}/><span className="tl" style={{left:(i/Math.max(1,N-1)*100)+'%'}}>D{i+1}</span></React.Fragment>)}</div>
     <input id="scrub" type="range" min="0" max={Math.max(0,N-1)} step="0.01" value={scrub} aria-label="Trip day scrubber" onPointerDown={()=>dragging.current=true} onInput={e=>onScrub(+e.target.value)} onChange={e=>onScrub(+e.target.value)} onPointerUp={release} onKeyUp={release}/></div>
   </div>
@@ -1254,6 +1289,7 @@ function Travel({trip,update,ai,web}){
 function overlaps(blocks){const o=new Set();for(let i=0;i<blocks.length;i++)for(let j=i+1;j<blocks.length;j++){if(mins(blocks[i][0])<mins(blocks[j][1])&&mins(blocks[j][0])<mins(blocks[i][1])){o.add(i);o.add(j)}}return o}
 function Wx({c,size=14}){const k=/snow|sleet|blizzard/i.test(c)?'snow':/rain|shower|storm|drizzle|monsoon|thunder/i.test(c)?'rain':/cloud|overcast|fog|mist|grey|gray|haze/i.test(c)?'cloud':'sun';
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={'wx '+k} aria-hidden="true">{k==='sun'?<><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></>:<><path d="M7 17h10a4 4 0 00.5-8A6 6 0 006 10a3.5 3.5 0 001 7z"/>{k==='rain'&&<path d="M9 20l-1 2M13 20l-1 2M17 20l-1 2"/>}{k==='snow'&&<path d="M9 21h.01M13 21h.01M17 21h.01" strokeWidth="2.6"/>}</>}</svg>}
+const AUTOWX=new Set();
 function DayOutlook({trip,day,ai,web,update}){
  const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');const[added,setAdded]=useState({});
  const dd=trip.daily[day];
@@ -1266,6 +1302,7 @@ Events: 0 to 3 things actually scheduled at that place on that date or spanning 
 Return JSON only: {"days":[{"date":"YYYY-MM-DD","hi":number,"lo":number,"cond":"short phrase","rain":number (chance of rain %),"kind":"forecast|typical","events":[{"name":"","where":"venue or area","time":"time or 'all day'","note":"one short sentence","url":"https source or empty"}]}]}, one entry per day in order.`,{ms:150000,web});
    const days=(r?.days||[]);if(!days.length)throw new Error('No weather came back. Try again.');
    update(t=>({...t,daily:t.itinerary.map((_,k)=>days.find(x=>x.date===addDays(t.depart,k))||days[k]||{})}))}catch(x){setErr(aiErr(x))}setBusy(false)};
+ useEffect(()=>{if(ai&&!trip.daily.length&&!AUTOWX.has(trip.id)){AUTOWX.add(trip.id);run()}},[ai,trip.id]);
  const addEv=ev=>{const bl=trip.itinerary[day].blocks;const sl=slot(bl,120,[19*60,15*60,11*60]);if(!sl){setErr('No free two-hour slot on this day.');return}update(t=>{t.itinerary[day].blocks.push([toHM(sl[0]),toHM(sl[1]),'explore',ev.name]);return t});setAdded(a=>({...a,[ev.name]:toHM(sl[0])}))};
  return <div className="glass outlook st" style={{'--i':3}}>
   <div className="sech"><span className="lab">Day {day+1} outlook · {trip.stops[trip.itinerary[day].stop].name}</span><button className="btn sm" onClick={run} disabled={busy}>{busy?`${secs}s`:trip.daily.length?'Refresh':'Check weather & events'}</button></div>
@@ -1277,7 +1314,78 @@ Return JSON only: {"days":[{"date":"YYYY-MM-DD","hi":number,"lo":number,"cond":"
   {dd&&isFinite(dd.hi)&&(!dd.events||!dd.events.length)&&<p className="note" style={{margin:'8px 0 0'}}>No notable events found for this day.</p>}
  </div>;
 }
+const hav=(a,b)=>{const r=Math.PI/180;const dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r;const x=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*6371*Math.asin(Math.sqrt(x))};
+const ll=p=>p.lat.toFixed(5)+','+p.lon.toFixed(5);
+const gDir=(pts,mode)=>{const o=pts[0],d=pts[pts.length-1],w=pts.slice(1,-1).slice(0,8);return`https://www.google.com/maps/dir/?api=1&origin=${ll(o)}&destination=${ll(d)}${w.length?'&waypoints='+encodeURIComponent(w.map(ll).join('|')):''}&travelmode=${mode}`};
+const legMode=km=>km<1.6?{m:'walk',min:Math.round(km/4.8*60),g:'walking'}:{m:km<8?'transit or taxi':'drive',min:Math.round(km/(km<8?18:40)*60+5),g:km<8?'transit':'driving'};
+const MAPTRIED=new Set();
+function DayMap({trip,day,ai,web,update}){
+ const box=useRef();const[W,setW]=useState(640);
+ useEffect(()=>{const el=box.current;if(!el)return;const ro=new ResizeObserver(()=>setW(el.clientWidth||640));ro.observe(el);return()=>ro.disconnect()},[]);
+ const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');const[sel,setSel]=useState(-1);
+ const d=trip.itinerary[day];const date=addDays(trip.depart,day);const stop=trip.stops[d.stop];
+ const stay=trip.stays.find(s=>s.checkin&&s.checkin<=date&&date<s.checkout)||trip.stays.find(s=>s.checkout===date);
+ const items=[...(stay?[{title:stay.name,time:'Base',type:'stay',key:fold(stay.name),hint:stay.area}]:[]),...d.blocks.filter(b=>b[2]!=='transit'&&b[2]!=='buffer').map(b=>({title:b[3],time:b[0],type:b[2],key:fold(b[3])}))];
+ const seen=new Set();const uniq=items.filter(it=>{if(seen.has(it.key))return false;seen.add(it.key);return true});
+ const pts=uniq.map(it=>({...it,...(trip.places[it.key]||{})})).filter(p=>isFinite(p.lat)&&isFinite(p.lon));
+ const missing=uniq.filter(it=>!trip.places[it.key]);
+ const locate=async()=>{if(!ai){setErr('Mapping needs Claude, and it isn\u2019t available in this view.');return}if(!missing.length)return;setBusy(true);setErr('');
+  try{const r=await askJSON(ai,`Find map coordinates for these stops on day ${day+1} of a trip, all in or near ${stop.name} (${trip.region}). For a generic activity with no specific place (like "Long lunch" or "Afternoon wander"), pick a fitting, well-known spot near the others and name it; if that makes no sense, return null coordinates.
+${missing.map((m,i)=>`${i+1}. ${m.title}${m.hint?' ('+m.hint+')':''}`).join('\n')}
+Return JSON only: {"places":[{"index":number,"name":"the real place name","address":"street address","lat":number or null,"lon":number or null}]}.`,{ms:90000,web});
+   const add={};(r?.places||[]).forEach(p=>{const m=missing[num(p.index,0)-1];if(!m)return;add[m.key]=isFinite(+p.lat)&&isFinite(+p.lon)&&p.lat!==null?{lat:+p.lat,lon:+p.lon,addr:String(p.address||''),name:String(p.name||'')}:{skip:true}});
+   missing.forEach(m=>{if(!add[m.key])add[m.key]={skip:true}});update(t=>({...t,places:{...t.places,...add}}))}catch(x){setErr(aiErr(x))}setBusy(false)};
+ useEffect(()=>{const k=trip.id+':'+day;if(ai&&missing.length&&!MAPTRIED.has(k)){MAPTRIED.add(k);locate()}},[ai,day,trip.id]);
+ // projection
+ const H=Math.round(Math.max(320,Math.min(500,W*.62))),P=56;
+ let proj=null,scaleBar=null;
+ if(pts.length){const la0=pts.reduce((a,p)=>a+p.lat,0)/pts.length,k=Math.cos(la0*Math.PI/180);const xs=pts.map(p=>p.lon*k),ys=pts.map(p=>p.lat);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const minSpan=.008;if(x1-x0<minSpan){const c=(x0+x1)/2;x0=c-minSpan/2;x1=c+minSpan/2}if(y1-y0<minSpan){const c=(y0+y1)/2;y0=c-minSpan/2;y1=c+minSpan/2}
+  const s=Math.min((W-2*P)/(x1-x0),(H-2*P)/(y1-y0));const cx=(x0+x1)/2,cy=(y0+y1)/2;proj=p=>[W/2+(p.lon*k-cx)*s,H/2-(p.lat-cy)*s];
+  const mPerPx=111320/s;const nice=[50,100,200,250,500,1000,2000,5000,10000,20000,50000].find(m=>m/mPerPx>=70)||50000;scaleBar={px:nice/mPerPx,label:nice>=1000?nice/1000+' km':nice+' m'}}
+ const XY=pts.map(p=>proj(p));
+ const path=XY.map((p,i)=>{if(!i)return`M${p[0].toFixed(1)},${p[1].toFixed(1)}`;const q=XY[i-1];const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;const dx=p[0]-q[0],dy=p[1]-q[1];const bend=.18;return`Q${(mx-dy*bend).toFixed(1)},${(my+dx*bend).toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`}).join(' ');
+ const legs=pts.slice(1).map((p,i)=>{const km=hav(pts[i],p);return{a:pts[i],b:p,km,...legMode(km)}});
+ const totKm=legs.reduce((a,l)=>a+l.km,0),totMin=legs.reduce((a,l)=>a+l.min,0);const allWalk=legs.every(l=>l.m==='walk');
+ const COL={stay:'#34D399',dine:'#EC8C78',explore:'#E5A96D'};
+ return <div className="daymap">
+  <div className="mapbox glass" ref={box}>
+   {pts.length>0?<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Route map for day ${day+1}`}>
+    <defs><pattern id="mg" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,.035)"/></pattern>
+     <radialGradient id="mglow" cx="50%" cy="50%" r="60%"><stop offset="0" stopColor="rgba(229,169,109,.10)"/><stop offset="1" stopColor="rgba(229,169,109,0)"/></radialGradient>
+     <filter id="mblur"><feGaussianBlur stdDeviation="4"/></filter></defs>
+    <rect width={W} height={H} fill="url(#mg)"/><rect width={W} height={H} fill="url(#mglow)"/>
+    {XY.map((p,i)=><circle key={'h'+i} cx={p[0]} cy={p[1]} r="46" fill="none" stroke="rgba(255,255,255,.04)"/>)}
+    <path d={path} fill="none" stroke="rgba(229,169,109,.45)" strokeWidth="7" filter="url(#mblur)"/>
+    <path d={path} fill="none" stroke="#E5A96D" strokeWidth="2.2" strokeLinecap="round"/>
+    <path d={path} fill="none" stroke="#FFF1DC" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="4 22" className="flow"/>
+    {XY.map((p,i)=>{const it=pts[i];const on=sel===i;const right=p[0]<W-170;return <g key={i} className="mpin" onMouseEnter={()=>setSel(i)} onMouseLeave={()=>setSel(-1)} style={{'--i':i}}>
+     <circle cx={p[0]} cy={p[1]} r={on?16:13} fill="#0E1118" stroke={COL[it.type]||'#E5A96D'} strokeWidth="2"/>
+     <circle cx={p[0]} cy={p[1]} r="22" fill="none" stroke={COL[it.type]||'#E5A96D'} opacity=".35" className="ping"/>
+     <text x={p[0]} y={p[1]+4} textAnchor="middle" fontSize="11" fontFamily="JetBrains Mono, monospace" fill={COL[it.type]||'#E5A96D'}>{it.type==='stay'?'⌂':i+(pts[0].type==='stay'?0:1)}</text>
+     <g transform={`translate(${right?p[0]+22:p[0]-22},${p[1]-12})`}><text textAnchor={right?'start':'end'} fontSize="14" fontFamily="Cormorant Garamond, serif" fontWeight="600" fill="#F2ECE2">{(it.name||it.title).slice(0,32)}</text><text y="15" textAnchor={right?'start':'end'} fontSize="10.5" fontFamily="JetBrains Mono, monospace" fill="#8B909B">{it.time}</text></g>
+    </g>})}
+    {scaleBar&&<g transform={`translate(18,${H-22})`}><path d={`M0 0V6H${scaleBar.px.toFixed(1)}V0`} fill="none" stroke="#8B909B"/><text x={scaleBar.px+8} y="7" fontSize="10.5" fill="#8B909B" fontFamily="JetBrains Mono, monospace">{scaleBar.label}</text></g>}
+    <g transform={`translate(${W-30},28)`}><path d="M0 -12L5 4L0 1L-5 4Z" fill="#E5A96D"/><text y="18" textAnchor="middle" fontSize="10" fill="#8B909B" fontFamily="JetBrains Mono, monospace">N</text></g>
+   </svg>:<div className="mapempty" style={{height:H}}>{busy?<Busy secs={secs} limit={90} text={`Placing day ${day+1} on the map`}/>:<div><p>{uniq.length?'This day’s places aren’t on the map yet.':'No places on this day yet. Add some from Local Lens.'}</p>{uniq.length>0&&<button className="btn gold" onClick={locate}>Map this day</button>}</div>}</div>}
+  </div>
+  <div className="mapside">
+   {pts.length>1&&<div className="mtot"><div><span className="lab">Route</span><b>{totKm<1?Math.round(totKm*1000)+' m':totKm.toFixed(1)+' km'}</b></div><div><span className="lab">Moving</span><b>~{totMin>=60?Math.floor(totMin/60)+'h '+pad(totMin%60)+'m':totMin+' min'}</b></div>
+    <a className="btn gold sm" href={gDir(pts,allWalk?'walking':'transit')} target="_blank" rel="noopener">Open route in Google Maps {I.ext}</a></div>}
+   {busy&&pts.length>0&&<div className="note">Placing the rest… {secs}s</div>}
+   {err&&<div className="note err" role="alert">{err}</div>}
+   <ol className="legs">{pts.map((p,i)=><li key={i} onMouseEnter={()=>setSel(i)} onMouseLeave={()=>setSel(-1)} className={sel===i?'on':''}>
+    <span className="lt">{p.time}</span><div style={{minWidth:0}}><b>{p.name||p.title}</b>{p.addr&&<span className="note">{p.addr}</span>}</div>
+    {i<legs.length&&<a className="leg" href={gDir([legs[i].a,legs[i].b],legs[i].g)} target="_blank" rel="noopener" title="Directions for this leg"><span>{legs[i].km<1?Math.round(legs[i].km*1000)+' m':legs[i].km.toFixed(1)+' km'}</span><span>~{legs[i].min} min {legs[i].m}</span></a>}
+   </li>)}</ol>
+   {missing.length>0&&!busy&&pts.length>0&&<button className="btn sm" onClick={locate}>Map {missing.length} more</button>}
+   <p className="note">Distances are straight-line estimates. Street maps can’t load inside Travel OS, so “Open in Google Maps” gives turn-by-turn directions.</p>
+  </div>
+ </div>;
+}
+
 function Itinerary({trip,day,goDay,update,setModule,ai,web}){
+ const[view,setView]=useState('timeline');
  const now=useNow();const d=trip.itinerary[day];const ov=overlaps(d.blocks);const ovList=[...ov];const PX=42;
  const hs=d.blocks.map(b=>Math.floor(mins(b[0])/60)),he=d.blocks.map(b=>Math.ceil(mins(b[1])/60));const startH=hs.length?Math.max(0,Math.min(16,Math.min(...hs)-1)):8;const endH=he.length?Math.min(24,Math.max(startH+8,Math.max(...he)+1)):20;
  const dateOf=k=>parseD(addDays(trip.depart,k)).toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short'});
@@ -1289,6 +1397,8 @@ function Itinerary({trip,day,goDay,update,setModule,ai,web}){
   <div className="days st" style={{'--i':1}}>{trip.itinerary.map((x,k)=>{const w=trip.daily[k];const ev=w&&w.events?w.events.length:0;return <button key={k} className={(k===day?'on ':'')+(overlaps(x.blocks).size?'warn':'')} onClick={()=>goDay(k)}><b>Day {k+1}</b><span>{dateOf(k)}</span>{w&&isFinite(w.hi)&&<span className="dwx"><Wx c={w.cond} size={13}/>{Math.round(w.hi)}°{ev>0&&<em>{ev} event{ev>1?'s':''}</em>}</span>}</button>})}</div>
   <div className="itg">
    <div>
+    <div className="seg vt st" role="tablist" style={{'--i':2}}><span className="knob" style={{left:view==='map'?'50%':'3px',width:'calc(50% - 3px)'}}/><button role="tab" aria-selected={view==='timeline'} className={view==='timeline'?'on':''} onClick={()=>setView('timeline')}>Timeline</button><button role="tab" aria-selected={view==='map'} className={view==='map'?'on':''} onClick={()=>setView('map')}>Route map</button></div>
+    {view==='map'?<DayMap key={trip.id+day} trip={trip} day={day} ai={ai} web={web} update={update}/>:<>
     {ov.size>0&&<div className="warnb" key={'w'+day+trip.id}><span style={{color:'var(--red)',fontSize:18}}>!</span><div><div style={{color:'#F8B1A9'}}>Schedule overlap</div><div className="note" style={{color:'#C9A9A4'}}>{d.blocks[ovList[0]][3]} runs into {d.blocks[ovList[1]][3]}. Remove one, or ask the copilot to fix it.</div></div></div>}
     <div className="tl-wrap glass st" style={{'--i':2}} key={trip.id+day}>
      <div className="hrs" style={{height:(endH-startH)*PX}}>{Array.from({length:endH-startH+1},(_,k)=><span key={k} style={{top:k*PX}}>{pad(startH+k)}:00</span>)}</div>
@@ -1298,7 +1408,7 @@ function Itinerary({trip,day,goDay,update,setModule,ai,web}){
       {!d.blocks.length&&<div className="note" style={{padding:16}}>Nothing planned yet. Add places from Local Lens, or ask the copilot to plan this day.</div>}
      </div>
     </div>
-    <div className="legend">{[['Transit','#7DAAE6'],['Explore','#E5A96D'],['Dine','#EC8C78'],['Stay','#34D399'],['Buffer','#8B909B']].map(([n,c])=><span key={n}><i style={{background:c}}/>{n}</span>)}</div>
+    <div className="legend">{[['Transit','#7DAAE6'],['Explore','#E5A96D'],['Dine','#EC8C78'],['Stay','#34D399'],['Buffer','#8B909B']].map(([n,c])=><span key={n}><i style={{background:c}}/>{n}</span>)}</div></>}
    </div>
    <aside className="side">
     <DayOutlook trip={trip} day={day} ai={ai} web={web} update={update}/>
@@ -1312,46 +1422,54 @@ function Itinerary({trip,day,goDay,update,setModule,ai,web}){
 }
 /* ============ local lens ============ */
 const LCATS=[['eat','Eat','restaurants worth a reservation and great casual spots',[13*60,19*60+30],90,'dine'],['coffee','Coffee & bakeries','cafés, bakeries and breakfast places',[9*60,15*60+30],60,'dine'],['drinks','Drinks','bars, wine bars and rooftops',[19*60,21*60],90,'dine'],['see','See & do','sights, museums, walks and viewpoints',[10*60,15*60],150,'explore'],['hidden','Hidden corners','lesser-known places locals love',[10*60,16*60],120,'explore'],['shop','Shops & markets','markets, design shops and local makers',[11*60,16*60],90,'explore'],['night','Nightlife','live music, clubs and late-night food',[21*60,22*60],120,'explore']];
+const QCAT=['q','Search',null,[12*60,15*60,19*60],90,'explore'];
+const cleanItems=r=>(r&&r.items||[]).filter(x=>x&&x.name).map(x=>({name:String(x.name),area:String(x.area||''),price:String(x.price||''),why:String(x.why||''),bestTime:String(x.bestTime||''),url:safeUrl(x.url),lat:num(x.lat,NaN),lon:num(x.lon,NaN),addr:String(x.address||'')}));
 function Lens({trip,day,ai,web,update}){
  const real=trip.stops.map((s,i)=>i).filter(i=>trip.stops[i].kind!=='hub');const pool=real.length?real:trip.stops.map((s,i)=>i);
  const cur0=trip.itinerary[day]?.stop??0;
- const[stops,setStops]=useState(()=>[pool.includes(cur0)?cur0:pool[0]]);const[cats,setCats]=useState(['eat','see']);
- const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');const[added,setAdded]=useState({});const[target,setTarget]=useState(-1);
- const tog=(arr,set,v)=>set(arr.includes(v)?(arr.length>1?arr.filter(x=>x!==v):arr):[...arr,v]);
- const combos=stops.flatMap(si=>cats.map(c=>[si,c]));const tooMany=combos.length>8;
- const run=async()=>{if(!ai){setErr('Local Lens needs Claude, and it isn\u2019t available in this view.');return}if(tooMany){setErr('Pick up to 8 stop-and-category combinations at a time.');return}setBusy(true);setErr('');
-  const per=combos.length<=2?6:combos.length<=4?4:3;
-  const ask=combos.map(([si,c])=>`- ${trip.stops[si].name} | ${c} (${LCATS.find(x=>x[0]===c)[2]})`).join('\n');
-  try{const r=await askJSON(ai,`You are Local Lens, a sharp local guide for ${trip.region}. Travellers: ${trip.people.toLowerCase()}, visiting around ${trip.depart}. For each line below give ${per} picks. ${web?'Use web search to confirm each place is open and currently well regarded.':''} Mix well-known and lesser-known; skip tourist traps.
-${ask}
-Return JSON only: {"groups":[{"stop":"stop name exactly as given","cat":"category key exactly as given","items":[{"name":"","area":"neighbourhood","price":"$, $$, $$$ or Free","why":"one vivid sentence on what to order or do","bestTime":"short phrase","url":"https source link or empty"}]}]}.`,{ms:150000,web});
-   const next={};(r?.groups||[]).forEach((g,gi)=>{const gs=fold(g.stop);let si=stops.find(i=>fold(trip.stops[i].name)===gs);if(si===undefined)si=stops.find(i=>gs.includes(fold(trip.stops[i].name))||fold(trip.stops[i].name).includes(gs));if(si===undefined&&stops.length===1)si=stops[0];if(si===undefined&&combos[gi])si=combos[gi][0];const gc=fold(g.cat);let c=(LCATS.find(x=>x[0]===gc)||LCATS.find(x=>gc.includes(x[0])||fold(x[1]).includes(gc)||gc.includes(fold(x[1]).split(' ')[0]))||[])[0];if(!c&&combos[gi])c=combos[gi][1];if(si===undefined||!c)return;next[si+':'+c]=(g.items||[]).filter(x=>x&&x.name).map(x=>({name:String(x.name),area:String(x.area||''),price:String(x.price||''),why:String(x.why||''),bestTime:String(x.bestTime||''),url:safeUrl(x.url)}))});
-   if(!Object.keys(next).length)throw new Error('Nothing came back. Try fewer options.');update(t=>({...t,lens:{...t.lens,...next}}))}catch(x){setErr(aiErr(x))}setBusy(false)};
- const addTo=(it,si,c)=>{const C=LCATS.find(x=>x[0]===c);let days=target>=0?[target]:[...trip.itinerary.map((d,k)=>d.stop===si?k:-1).filter(k=>k>=0),...trip.itinerary.map((d,k)=>k)];
-  for(const k of days){const sl=slot(trip.itinerary[k].blocks,C[4],C[3]);if(sl){update(t=>{t.itinerary[k].blocks.push([toHM(sl[0]),toHM(sl[1]),C[5],it.name]);return t});setAdded(a=>({...a,[it.name]:`Day ${k+1}, ${toHM(sl[0])}`}));return}}
+ const[stops,setStops]=useState(()=>[pool.includes(cur0)?cur0:pool[0]]);const[cats,setCats]=useState(['eat']);const[q,setQ]=useState('');
+ const[pending,setPending]=useState([]);const busy=pending.length>0;const secs=useTicker(busy);const[err,setErr]=useState('');const[added,setAdded]=useState({});const[target,setTarget]=useState(-1);
+ const tog=(arr,set,v)=>set(arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]);
+ const query=q.trim();
+ const jobs=query?stops.map(si=>({key:`${si}:q:${fold(query)}`,si,c:'q',label:`“${query}”`,desc:`places matching "${query}"`})):stops.flatMap(si=>cats.map(c=>{const C=LCATS.find(x=>x[0]===c);return{key:si+':'+c,si,c,label:C[1],desc:C[2]}}));
+ const tooMany=jobs.length>8;
+ const run=async()=>{setErr('');if(!ai){setErr('Local Lens needs Claude, and it isn\u2019t available in this view.');return}if(!stops.length){setErr('Pick at least one stop.');return}if(!query&&!cats.length){setErr('Pick a category or type what you’re looking for.');return}if(tooMany){setErr('That’s more than 8 searches at once. Pick fewer stops or categories.');return}
+  setPending(jobs.map(j=>j.key));const n=jobs.length<=2?6:4;const fails=[];
+  await Promise.all(jobs.map(async j=>{try{
+   const r=await askJSON(ai,`You are Local Lens, a sharp local guide. List ${n} ${j.desc} in or near ${trip.stops[j.si].name} (${trip.region}) for ${trip.people.toLowerCase()} travellers visiting around ${trip.depart}. ${web?'Use web search to confirm each place exists, is open and is currently well regarded.':''} Mix well-known and lesser-known; skip tourist traps. Return JSON only: {"items":[{"name":"","area":"neighbourhood","address":"street address","lat":number,"lon":number,"price":"$, $$, $$$ or Free","why":"one vivid sentence on what to order or do","bestTime":"short phrase","url":"https source link or empty"}]}.`,{ms:120000,web});
+   const L=cleanItems(r);if(!L.length)throw new Error('nothing came back');update(t=>({...t,lens:{...t.lens,[j.key]:L}}))}
+   catch(e){fails.push(`${j.label} in ${trip.stops[j.si].name}: ${aiErr(e)}`)}finally{setPending(p=>p.filter(k=>k!==j.key))}}));
+  if(fails.length)setErr(fails.join(' · '))};
+ const addTo=(it,si,c)=>{const C=c==='q'?QCAT:LCATS.find(x=>x[0]===c);const days=target>=0?[target]:[...trip.itinerary.map((d,k)=>d.stop===si?k:-1).filter(k=>k>=0),...trip.itinerary.map((d,k)=>k)];
+  for(const k of days){const sl=slot(trip.itinerary[k].blocks,C[4],C[3]);if(sl){update(t=>{t.itinerary[k].blocks.push([toHM(sl[0]),toHM(sl[1]),C[5],it.name]);if(isFinite(it.lat)&&isFinite(it.lon))t.places={...t.places,[fold(it.name)]:{lat:it.lat,lon:it.lon,addr:it.addr}};return t});setAdded(a=>({...a,[it.name]:`Day ${k+1}, ${toHM(sl[0])}`}));return}}
   setErr(`No free ${C[4]}-minute slot ${target>=0?'on day '+(target+1):'on any day'}. Remove something first.`)};
  const gem=(it,si,c)=>{update(t=>({...t,gems:[...t.gems,{name:it.name,type:c==='see'?'view':c==='hidden'?'hidden':'food',stop:si,note:it.why}]}));setAdded(a=>({...a,['g'+it.name]:1}))};
- const shown=combos.filter(([si,c])=>(trip.lens[si+':'+c]||[]).length);
- const title=stops.length===1?trip.stops[stops[0]].name:`${stops.length} stops`;
+ // show every result we have for the selected stops: category picks first, then saved searches
+ const keys=Object.keys(trip.lens).filter(k=>stops.includes(+k.split(':')[0])&&(trip.lens[k]||[]).length);
+ const ordered=[...jobs.map(j=>j.key).filter(k=>keys.includes(k)||pending.includes(k)),...keys.filter(k=>!jobs.some(j=>j.key===k))];
+ const labelOf=k=>{const[si,c,...rest]=k.split(':');return{si:+si,c,label:c==='q'?`“${rest.join(':')}”`:(LCATS.find(x=>x[0]===c)||[])[1]||c}};
+ const title=stops.length===1?trip.stops[stops[0]].name:stops.length?`${stops.length} stops`:'your stops';
  return <div className="mod wide">
-  <div className="st" style={{'--i':0}}><Kick>Local Lens</Kick><h1 className="h">{cats.length===1?LCATS.find(x=>x[0]===cats[0])[1]:'Where to eat, drink and go'} in {title}</h1><p className="lede">Choose as many stops and categories as you like. {web?'Picks are checked on the web, with sources.':'Picks come from Claude’s knowledge; check hours before you go.'}</p></div>
-  <div className="lensbar glass st" style={{'--i':1}}>
-   <div className="segw" role="group" aria-label="Stops">{pool.map(i=><button type="button" key={i} className={'lchip'+(stops.includes(i)?' on':'')} aria-pressed={stops.includes(i)} onClick={()=>tog(stops,setStops,i)}>{stops.includes(i)&&<span className="tick">{I.check}</span>}{trip.stops[i].name}</button>)}</div>
-   <div className="segw" role="group" aria-label="Categories">{LCATS.map(c=><button type="button" key={c[0]} className={'lchip lc2'+(cats.includes(c[0])?' on':'')} aria-pressed={cats.includes(c[0])} onClick={()=>tog(cats,setCats,c[0])}>{cats.includes(c[0])&&<span className="tick">{I.check}</span>}{c[1]}</button>)}</div>
-  </div>
-  <form className="lensact st" style={{'--i':2}} onSubmit={e=>{e.preventDefault();run()}}><button type="submit" className="btn gold" disabled={busy||tooMany}>{busy?`Looking ${secs}s`:`Find ${combos.length} set${combos.length>1?'s':''} of picks`}</button>
-   <label className="fld inline"><span>Add picks to</span><select id="lens-day" className="inp" value={target} onChange={e=>setTarget(+e.target.value)}><option value={-1}>Best free slot, on that stop’s days</option>{trip.itinerary.map((d,k)=><option key={k} value={k}>Day {k+1} · {d.title}</option>)}</select></label>
-   {tooMany&&<span className="note err">Up to 8 combinations at a time.</span>}</form>
-  {busy&&<Busy secs={secs} limit={150} text={`Asking around ${title}`}/>}
+  <div className="st" style={{'--i':0}}><Kick>Local Lens</Kick><h1 className="h">Where to eat, drink and go in {title}</h1><p className="lede">Pick stops and categories, or search for anything. {web?'Picks are checked on the web, with sources.':'Picks come from Claude’s knowledge; check hours before you go.'}</p></div>
+  <form className="lensbar glass st" style={{'--i':1}} onSubmit={e=>{e.preventDefault();run()}}>
+   <div className="lsearch">{I.search}<input id="lens-q" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search anything: “ramen”, “rooftop bar with a view”, “vintage shops”" aria-label="Search places"/>{q&&<button type="button" className="lclear" onClick={()=>setQ('')} aria-label="Clear search">{I.x}</button>}<button type="submit" className="btn gold" disabled={busy||tooMany}>{busy?`Searching ${secs}s`:'Search'}</button></div>
+   <div className="lrow"><span className="lab">Stops</span><div className="segw" role="group" aria-label="Stops">{pool.map(i=><button type="button" key={i} className={'lchip'+(stops.includes(i)?' on':'')} aria-pressed={stops.includes(i)} onClick={()=>tog(stops,setStops,i)}>{stops.includes(i)&&<span className="tick">{I.check}</span>}{trip.stops[i].name}</button>)}</div></div>
+   <div className={'lrow'+(query?' dim':'')}><span className="lab">{query?'Categories (off while searching)':'Categories'}</span><div className="segw" role="group" aria-label="Categories">{LCATS.map(c=><button type="button" key={c[0]} className={'lchip lc2'+(cats.includes(c[0])?' on':'')} aria-pressed={cats.includes(c[0])} onClick={()=>tog(cats,setCats,c[0])}>{cats.includes(c[0])&&<span className="tick">{I.check}</span>}{c[1]}</button>)}</div></div>
+   <div className="lrow foot"><span className="note">{tooMany?<span className="err">That’s {jobs.length} searches. Pick 8 or fewer.</span>:jobs.length?`Search will run ${jobs.length} quick lookup${jobs.length>1?'s':''} at once.`:'Pick a stop and a category, or type a search.'}</span>
+    <label className="fld inline"><span>Add picks to</span><select id="lens-day" className="inp" value={target} onChange={e=>setTarget(+e.target.value)}><option value={-1}>Best free slot, on that stop’s days</option>{trip.itinerary.map((d,k)=><option key={k} value={k}>Day {k+1} · {d.title}</option>)}</select></label></div>
+  </form>
   {err&&<div className="panel glass err" role="alert">{err}</div>}
-  {shown.length?shown.map(([si,c])=>{const C=LCATS.find(x=>x[0]===c);return <section key={si+c} className="lsec"><h2 className="lsh">{C[1]} <span>· {trip.stops[si].name}</span></h2><div className="lensg">{trip.lens[si+':'+c].map((it,i)=><Tilt key={it.name+i} className="li glass st" style={{'--i':i}}>
-   <div className="aph"><span className="ty">{it.area}</span>{it.price&&<span className="chip">{it.price}</span>}</div>
-   <h3>{it.name}</h3><p>{it.why}</p>
-   {it.bestTime&&<div className="note">Best: {it.bestTime}</div>}
-   <div className="la">{added[it.name]?<span className="chip e">Added · {added[it.name]}</span>:<button className="btn sm gold" onClick={()=>addTo(it,si,c)}>Add to plan</button>}{added['g'+it.name]?<span className="chip">Saved</span>:<button className="btn sm" onClick={()=>gem(it,si,c)}>Save as gem</button>}<Src url={it.url}/></div>
-  </Tilt>)}</div></section>}):!busy&&<div className="empty glass st" style={{'--i':3}}><p>Select stops and categories above, then press Find.</p></div>}
+  {ordered.length?ordered.map(k=>{const{si,c,label}=labelOf(k);const items=trip.lens[k]||[];const wait=pending.includes(k);return <section key={k} className="lsec"><h2 className="lsh">{label} <span>· {trip.stops[si]?.name}</span>{wait&&<span className="orb sm" style={{marginLeft:10,display:'inline-block',verticalAlign:'middle'}}/>}</h2>
+   {wait&&!items.length?<div className="lensg">{[0,1,2].map(i=><div key={i} className="li glass skel"/>)}</div>:
+   <div className="lensg">{items.map((it,i)=><Tilt key={it.name+i} className="li glass st" style={{'--i':i}}>
+    <div className="aph"><span className="ty">{it.area}</span>{it.price&&<span className="chip">{it.price}</span>}</div>
+    <h3>{it.name}</h3><p>{it.why}</p>
+    {it.bestTime&&<div className="note">Best: {it.bestTime}</div>}
+    <div className="la">{added[it.name]?<span className="chip e">Added · {added[it.name]}</span>:<button type="button" className="btn sm gold" onClick={()=>addTo(it,si,c)}>Add to plan</button>}{added['g'+it.name]?<span className="chip">Saved</span>:<button type="button" className="btn sm" onClick={()=>gem(it,si,c)}>Save as gem</button>}{isFinite(it.lat)&&<a className="lnk" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.name+' '+(it.addr||trip.stops[si].name))}`} target="_blank" rel="noopener">Map {I.ext}</a>}<Src url={it.url}/></div>
+   </Tilt>)}</div>}</section>}):!busy&&<div className="empty glass st" style={{'--i':3}}><p>Pick a stop and a category, or type a search, then press Search.</p></div>}
  </div>;
 }
+
 /* ============ budget & visa ============ */
 function BudgetVisa({trip,rates,refreshRates,ratesBusy,ai}){
  const now=useNow();const[exp,setExp]=useState('');
@@ -1412,7 +1530,7 @@ Keep everything not affected by the edit unchanged, including "id", "origin", "f
 Edit: "${text}"
 Active trip: ${JSON.stringify(forAI(trip))}`,{ms:100000});
    if(!r||!r.trip)throw new Error('The copilot returned no trip.');
-   apply(normalize({...r.trip,id:trip.id,origin:trip.origin,lens:trip.lens,daily:r.trip.days===trip.days||(r.trip.itinerary||[]).length===trip.days?trip.daily:[],depart:r.trip.depart||trip.depart}),String(r.summary||'Trip updated.'));setQ('');
+   apply(normalize({...r.trip,id:trip.id,origin:trip.origin,lens:trip.lens,places:trip.places,daily:r.trip.days===trip.days||(r.trip.itinerary||[]).length===trip.days?trip.daily:[],depart:r.trip.depart||trip.depart}),String(r.summary||'Trip updated.'));setQ('');
   }catch(e){const r=localEdit(trip,text);apply(r?r.trip:null,r?aiErr(e)+' '+r.summary:aiErr(e))}
   setBusy(false);
  };
@@ -1467,9 +1585,10 @@ function App({boot}){
  const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setDrawer(null);setModule('atlas');say(`${t.title} is loaded. Flying there now.`)};
  const clear=()=>{setTrip(null);setModule('atlas')};
  const creator=useCreator({ai,home,launch,say});
- const commit=nt=>{setTrip(nt);setLibrary(L=>L.map(x=>x.id===nt.id?nt:x));setDay(d=>Math.min(d,nt.days-1))};
+ const commit=nt=>{setTrip(nt);setDay(d=>Math.min(d,nt.days-1))};
+ useEffect(()=>{if(trip)setLibrary(L=>L.some(x=>x.id===trip.id)?L.map(x=>x.id===trip.id?trip:x):L)},[trip]);
  const apply=(nt,summary)=>{if(nt)commit(nt);say(summary,!!nt)};
- const update=fn=>{try{commit(normalize(fn(JSON.parse(JSON.stringify(trip)))))}catch(e){say(e.message,false)}};
+ const update=fn=>setTrip(prev=>{if(!prev)return prev;try{return normalize(fn(JSON.parse(JSON.stringify(prev))))}catch(e){setTimeout(()=>say(e.message,false),0);return prev}});
  let view;
  if(module==='discover')view=<Discover ai={ai} trip={trip} results={results} setResults={setResults} launch={launch} home={home} creator={creator} globe={globe} places={places} setPlaces={setPlaces} tab={tab} setTab={setTab}/>;
  else if(!trip)view=module==='atlas'?<Hero creator={creator} home={home} library={library} launch={launch} setModule={m=>{setModule(m);setTab('any')}}/>:<NoTrip setModule={setModule}/>;
