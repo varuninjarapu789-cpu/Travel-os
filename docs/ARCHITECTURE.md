@@ -2,17 +2,7 @@
 
 Travel OS has no servers of its own. Everything runs inside Claude, on the traveller's own account.
 
-```
-Traveller's computer                Claude (on the traveller's account)
-┌──────────────────────────┐        ┌───────────────────────────────┐
-│ Travel OS                │  asks  │ AI: trip building, agent,     │
-│ (in Claude, or installed │ ─────► │ searches, extraction          │
-│  as a desktop app)       │ ◄───── │                               │
-│                          │ answers│ Private storage: trips and    │
-│ Globe, itinerary, budget │ ─────► │ settings, one space per person│
-│ Trip check rules         │ ◄───── │                               │
-└──────────────────────────┘        └───────────────────────────────┘
-```
+![What runs where](design/architecture.svg)
 
 | Part | Where it lives | Who can see it |
 |---|---|---|

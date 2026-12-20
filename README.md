@@ -10,6 +10,13 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/release-v21.1-E5A96D?style=flat-square" alt="Release v21.1">
+  <img src="https://img.shields.io/badge/checks-363%20passing-34D399?style=flat-square" alt="363 checks passing">
+  <img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini">
+  <img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT licence">
+</p>
+
+<p align="center">
   <a href="docs/CASE_STUDY.md">Case study</a> ·
   <a href="docs/AI_DESIGN.md">How the AI works</a> ·
   <a href="docs/TEST_REPORT.md">Test report</a> ·
@@ -37,14 +44,28 @@ Enter where you're leaving from, rough dates, a budget and a vibe. Travel OS dra
 
 <table>
   <tr>
-    <td><img src="screenshots/03-itinerary.png" alt="Itinerary"></td>
-    <td><img src="screenshots/08-trip-check.png" alt="Trip check"></td>
-    <td><img src="screenshots/phone-4trip.png" alt="Phone layout" width="220"></td>
+    <td width="50%"><img src="screenshots/agent-review.jpg" alt="The agent's proposed changes, waiting for approval"></td>
+    <td width="50%"><img src="screenshots/trip-check.jpg" alt="Trip check"></td>
   </tr>
   <tr>
-    <td align="center">Itinerary on the globe</td>
-    <td align="center">Trip check</td>
-    <td align="center">Phone layout</td>
+    <td><b>You approve every change.</b> The agent lists what it would change, time by time. Nothing applies until you say so.</td>
+    <td><b>Rules check the AI.</b> Trip check flags packed days, missing nights, budget and passport issues, each with a fix.</td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/ways-to-travel.jpg" alt="Ways to travel"></td>
+    <td><img src="screenshots/budget-visa.jpg" alt="Budget and visa"></td>
+  </tr>
+  <tr>
+    <td><b>Ways to travel.</b> Flight, train, bus, ferry and car per leg, cheapest or fastest first.</td>
+    <td><b>Budget and visa.</b> A running total against your ceiling, and entry rules for your passport.</td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/compare.jpg" alt="Compare trips"></td>
+    <td><img src="screenshots/open-edition-ai.jpg" alt="Choose your AI"></td>
+  </tr>
+  <tr>
+    <td><b>Compare trips.</b> Up to three side by side, with the best value in each row highlighted.</td>
+    <td><b>Choose your AI.</b> The open edition runs on Claude, GPT or Gemini with your own key.</td>
   </tr>
 </table>
 
@@ -80,6 +101,8 @@ I run operations and AI data delivery programs for large technology and healthca
 - No API keys exist anywhere in the app, and AI use counts against the viewer's own Claude plan.
 - Every AI request carries a guard against instructions hidden in pasted emails or web pages.
 - Events and facts without a confirming source are dropped.
+
+![What runs where](docs/design/architecture.svg)
 
 More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

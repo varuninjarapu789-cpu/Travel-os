@@ -2,6 +2,10 @@
 
 Newest first. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
+## v21.1: Repository polish
+- Six-feature screenshot gallery with captions, status badges, and a "What runs where" diagram.
+- Every version tagged, so each release appears on GitHub.
+
 ## v21: Bring your own AI
 - An open edition that runs on your own computer with Claude, GPT or Gemini on your own API key, including live web search on all three.
 - The key stays in the browser and goes only to the chosen provider. Trips are saved in the browser.
