@@ -1,6 +1,11 @@
-# Release notes
+# Changelog
 
-Newest first. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
+All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
+
+## v21.2: Repository standards
+- README restructured: quick start near the top, table of contents, credits, contributing and licence sections.
+- Added CONTRIBUTING, CODE_OF_CONDUCT and SECURITY files, issue forms and a pull request template.
+- Release notes moved to CHANGELOG.md at the top level.
 
 ## v21.1: Repository polish
 - Six-feature screenshot gallery with captions, status badges, and a "What runs where" diagram.

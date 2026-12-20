@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/release-v21.1-E5A96D?style=flat-square" alt="Release v21.1">
+  <img src="https://img.shields.io/badge/release-v21.2-E5A96D?style=flat-square" alt="Release v21.2">
   <img src="https://img.shields.io/badge/checks-363%20passing-34D399?style=flat-square" alt="363 checks passing">
   <img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini">
   <img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT licence">
@@ -20,8 +20,18 @@
   <a href="docs/CASE_STUDY.md">Case study</a> ·
   <a href="docs/AI_DESIGN.md">How the AI works</a> ·
   <a href="docs/TEST_REPORT.md">Test report</a> ·
-  <a href="docs/RELEASES.md">Release notes</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="docs/RUN_WITH_YOUR_OWN_AI.md">Run with your own AI</a>
+</p>
+
+<p align="center">
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#why-i-built-it">Why I built it</a> ·
+  <a href="#how-it-was-run">How it was run</a> ·
+  <a href="#numbers">Numbers</a> ·
+  <a href="#privacy-and-safety">Privacy and safety</a> ·
+  <a href="#repository">Repository</a>
 </p>
 
 ![Travel OS as a desktop app](screenshots/desktop-app.png)
@@ -69,15 +79,22 @@ Enter where you're leaving from, rough dates, a budget and a vibe. Travel OS dra
   </tr>
 </table>
 
+## Quick start
+
+| Edition | How to use it |
+|---|---|
+| Hosted | Ask the owner for an email invite, sign in with your Claude account (a free plan works), and optionally install it as a desktop app from the Claude desktop app. |
+| Open | Download this repository, start a small local web server in `src`, open `standalone.html`, then choose Claude, GPT or Gemini and paste your own API key. Step by step: [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md). |
+
 ## Why I built it
 
-I run operations and AI data delivery programs for large technology and healthcare clients. I wanted to see how far I could take a real product with Claude as my build partner, while running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics.
+I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 releases and 363 automated checks.
 
 ## How it was run
 
 | Practice | In this project |
 |---|---|
-| Releases | 20 versions, each with scope, testing and release notes ([RELEASES.md](docs/RELEASES.md)) |
+| Releases | 20 versions, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
 | Testing | 363 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
 | Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
 | Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
@@ -111,19 +128,23 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Folder | What's inside |
 |---|---|
 | [`src/`](src) | The app: page and styles, app source, globe map, icons |
-| [`docs/`](docs) | Case study, AI design, architecture, token report, own-AI guide, release notes, test report, backlog |
+| [`docs/`](docs) | Case study, AI design, architecture, token report, own-AI guide, test report, backlog |
+| [`CHANGELOG.md`](CHANGELOG.md) | Every release, newest first |
 | [`docs/design/`](docs/design) | Critique, design system, accessibility audit, UX copy, handoff spec, icon and logo sources |
 | [`docs/research/`](docs/research) | Usability test kit, synthesis template, SUS scoring sheet |
 | [`screenshots/`](screenshots) | Desktop app, desktop screens, phone screens |
 | [`tests/`](tests) | Automated browser checks and a sample trip |
 
-## Using it
-
-| Edition | How |
-|---|---|
-| Hosted | Runs inside Claude and installs as a desktop app. Anyone the owner invites uses it with their own Claude account; a free plan works. |
-| Open | Runs on your own computer with **Claude, GPT or Gemini** on your own API key, live web search included. See [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md). |
-
 ## Credits
 
-Planned, specified, tested and shipped by Varun Injarapu. Built with Claude.
+- Planned, specified, tested and shipped by Varun Injarapu. Built with Claude.
+- Libraries: [three.js](https://threejs.org) (MIT), [React](https://react.dev) (MIT), [jsPDF](https://github.com/parallax/jsPDF) (MIT).
+- Typefaces: Cormorant Garamond, Instrument Sans and JetBrains Mono, from Google Fonts (SIL Open Font License).
+
+## Contributing
+
+Ideas and bug reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and please report security issues privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Varun Injarapu

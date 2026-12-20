@@ -1,0 +1,31 @@
+name: Bug report
+description: Something in Travel OS isn't working as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options: [Hosted (inside Claude), Open (own API key)]
+    validations: {required: true}
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI in use
+      options: [Claude, GPT, Gemini]
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: 1. Opened the Kyoto sample trip  2. Asked the agent to …
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations: {required: true}
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot or anything else
+      description: Please remove API keys, real trips and personal details first.
