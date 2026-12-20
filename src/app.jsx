@@ -159,6 +159,7 @@ function normalize(t){
  ['title','region','blurb','archetype','people'].forEach(k=>t[k]=String(t[k]||''));t.tripType=t.tripType==='oneway'?'oneway':'round';
  if(!t.people)t.people='Couple';
  if(!t.title)t.title=t.stops.find(s=>s.kind!=='hub')?.name||t.stops[0].name;
+ const tc=tripCountry(t);if(tc&&t.visa.status!=='domestic'&&resCountries().includes(tc))t.visa={...t.visa,status:'domestic',label:'Domestic trip: no visa needed',notes:'You’re travelling within the country you live in. Carry your passport and residence documents, and ID that airlines and trains accept.'};
  return t;
 }
 function spend(t){const b={...t.budget};if((t.stays||[]).length)b.stays=t.stays.reduce((a,s)=>a+nightsOf(s)*s.nightly,0);if((t.flights||[]).some(f=>f.price))b.flights=t.flights.reduce((a,f)=>a+f.price,0);return b}
@@ -909,6 +910,7 @@ async function buildTrip(ai,args,{origin,home,id,onFit,prefs}={}){
  if(cap&&tot>cap*1.05)fixes.push(`The estimate is $${Math.round(tot)}, but my total budget is $${cap.toLocaleString('en-US')} including flights. Bring the whole trip to $${cap.toLocaleString('en-US')} or less: switch to cheaper real hotels, swap paid activities for free ones, and lower the food estimate if needed.`);
  tripLegs(t).forEach(l=>{const r=timingIssue(t,l);if(r)fixes.push(`On Day ${l.k+1}, getting from ${l.a.name} to ${l.b.name}${r.modes.length?' by '+r.modes.join(' or '):''} takes about ${durTxt(r.est)} door to door, but the plan allows ${durTxt(r.tm)}. Give that journey realistic time and move the rest of the day to fit.`)});
  if(fixes.length){onFit&&onFit();try{const res=await agentCall(ai,t,fixes.join(' ')+' Keep the same days, cities and journey home.',{prefs});t=normalize({...res.trip,cap:cap||res.trip.cap,chat:[]})}catch(e){}}
+ if(!t.stays.length){const ps=plannedStays(t);if(ps.length)t.stays=ps}
  return t}
 /* agent: one call that plans in steps and proposes changes for review */
 function agentContext(trip){
@@ -986,19 +988,30 @@ const MODE_WORDS=[['flight',/\b(fly|flight|plane)\b/i],['train',/\b(train|amtrak
 function timingIssue(trip,l){if(l.km>2500||l.km<40)return null;const d=trip.itinerary[l.k];if(!d)return null;
  const first=s=>fold(s.name).split(/[ ,]/)[0];const names=[first(l.a),first(l.b)].filter(x=>x.length>2);
  const legBlocks=d.blocks.filter(x=>x[2]==='transit'&&(MODE_WORDS.some(([,re])=>re.test(x[3]))||names.some(n=>fold(x[3]).includes(n)))&&!/\b(subway|metro|tube|walk|path train|tram)\b/i.test(x[3]));
- if(!legBlocks.length)return null;const tm=legBlocks.reduce((a,x)=>a+mins(x[1])-mins(x[0]),0);if(!tm)return null;
+ if(!legBlocks.length)return null;let lo=d.blocks.indexOf(legBlocks[0]),hi=d.blocks.indexOf(legBlocks[legBlocks.length-1]);
+ while(lo>0&&d.blocks[lo-1][2]==='transit'&&mins(d.blocks[lo][0])-mins(d.blocks[lo-1][1])<=30)lo--;
+ while(hi<d.blocks.length-1&&d.blocks[hi+1][2]==='transit'&&mins(d.blocks[hi+1][0])-mins(d.blocks[hi][1])<=30)hi++;
+ const tm=Math.max(legBlocks.reduce((a,x)=>a+mins(x[1])-mins(x[0]),0),mins(d.blocks[hi][1])-mins(d.blocks[lo][0]));if(!tm)return null;
  const modes=[...new Set(legBlocks.flatMap(x=>MODE_WORDS.filter(([,re])=>re.test(x[3])).map(([m])=>m)))];
  const w=trip.ways.legs.find(x=>x.key===l.key);const opts=w?w.options.filter(o=>o.min>0):[];
  const pick=modes.length?opts.filter(o=>modes.includes(o.mode)):opts;let est=pick.length?Math.min(...pick.map(o=>o.min)):0;const known=!!est;if(known&&modes.length===1&&modes[0]==='flight')est=Math.max(45,est-180);
- if(!est){const ground=l.km/80*60+20,air=l.km>350?l.km/750*60+90:9e9;est=modes.length?Math.min(...modes.map(m=>m==='flight'?(l.km/750*60+30):m==='ferry'?l.km/35*60+30:ground)):Math.min(ground,air)}
+ if(!est){const ground=l.km/80*60+20,air=l.km>350?l.km/750*60+90:9e9;est=modes.length?Math.min(...modes.map(m=>m==='flight'?(l.km/750*60+30):m==='ferry'?l.km/35*60+30:m==='train'?l.km/120*60+20:m==='bus'?l.km/65*60+20:ground)):Math.min(ground,air)}
  return est>75&&tm<est*.75?{tm,est:Math.round(est/15)*15,modes,known}:null}
+const isWet=w=>!!w&&(w.rain>=60||/storm|thunder|heavy|downpour|snow/i.test(w.cond||'')||(/rain|shower/i.test(w.cond||'')&&!(w.rain>0&&w.rain<50)));
+const resCountries=()=>{const r=[fold(TRAV.passport||'')];const st=TRAV.status||'';
+ [[/\b(h-?1b|h-?4|f-?1|l-?1|o-?1|j-?1|green card|ead|us (permanent )?resident)\b/i,'united states'],[/uk residence|\bbrp\b|\bilr\b|uk (skilled worker|resident)/i,'united kingdom'],[/canad(a|ian) (pr|permanent|work permit|study permit)/i,'canada'],[/uae residence|emirates id/i,'united arab emirates']].forEach(([re,c])=>{if(re.test(st))r.push(c)});return r.filter(Boolean)};
+const tripCountry=t=>fold((String(t.region||'').split(',').pop()||'').trim());
+const tripEnd=t=>addDays(t.depart,t.days-1);
+const plannedStays=t=>{const out=[];const known=t.stays.map(s=>fold(s.name));t.itinerary.forEach((d,i)=>d.blocks.forEach(b=>{const m=/check(?:-| )?in (?:at|to) (?:the )?(.+?)(?:\s+and\b|,|\(|$)/i.exec(b[3]);if(m){const n=m[1].trim().replace(/[.;]+$/,'');if(n.length>2&&!known.some(k=>k.includes(fold(n))||fold(n).includes(k))&&!out.some(o=>o.name===n))out.push({name:n,day:i})}}));
+ return out.map((o,j)=>({id:uid(),name:o.name,area:(t.stops[t.itinerary[o.day].stop]||{}).name||'',checkin:addDays(t.depart,o.day),checkout:j+1<out.length?addDays(t.depart,out[j+1].day):addDays(t.depart,t.days-(t.tripType==='oneway'?0:1)),nightly:0,code:'',kind:/guest ?house|b&b|\binn\b/i.test(o.name)?'Guesthouse':'Hotel'}))};
 function healthCheck(trip){
- const out=[];const add=(sev,id,title,detail,fix)=>out.push({sev,id,title,detail,fix});
+ const out=[];const add=(sev,id,title,detail,fix)=>out.push({sev,id,title,detail,fix});const wetTyp=[];
+ if(tripEnd(trip)<ymd(new Date()))return[{sev:'info',id:'past',title:'This trip has ended',detail:`It ran ${trip.depart} to ${tripEnd(trip)}, so there is nothing left to check.`,fix:null}];
  trip.itinerary.forEach((d,i)=>{for(let k=1;k<d.blocks.length;k++){const p=d.blocks[k-1],b=d.blocks[k];if(mins(b[0])<mins(p[1])){add('warn','ov'+i,`Day ${i+1}: times overlap`,`“${b[3]}” starts at ${b[0]}, before “${p[3]}” ends at ${p[1]}.`,{kind:'local',label:'Shift later plans',fn:t=>{const bl=t.itinerary[i].blocks;for(let j=1;j<bl.length;j++){const e=mins(bl[j-1][1]),s=mins(bl[j][0]);if(s<e){const dur=Math.max(15,mins(bl[j][1])-s);const ns=Math.min(e,24*60-15);bl[j]=[toHM(ns),toHM(Math.min(24*60-1,ns+dur)),bl[j][2],bl[j][3]]}}return t}});break}}
   const busy=d.blocks.filter(b=>!['buffer','stay'].includes(b[2])).reduce((a,b)=>a+mins(b[1])-mins(b[0]),0);const rest=d.blocks.some(b=>b[2]==='buffer');
   if(busy>11*60||(busy>8*60&&!rest))add('info','pk'+i,`Day ${i+1} is packed`,`${Math.round(busy/60)} hours scheduled${rest?'':' with no breaks'}.`,{kind:'agent',label:'Ask agent to ease it',text:`Day ${i+1} is too packed. Make it more relaxed: keep the highlights, drop or shorten the rest, and add a rest break.`});
   const w=trip.daily[i];const outdoor=d.blocks.filter(b=>b[2]==='explore'&&!/museum|gallery|class|spa|market|indoor|temple|church|shop/i.test(b[3])).length;
-  if(w&&(/rain|storm|shower|snow|thunder/i.test(w.cond)||w.rain>=60)&&outdoor)add('warn','wx'+i,`Day ${i+1}: ${w.cond||'rain'} with ${outdoor} outdoor plan${outdoor>1?'s':''}`,`${w.rain?w.rain+'% chance of rain. ':''}Swap for indoor options or move them to a drier day.`,{kind:'agent',label:'Re-plan this day',text:`It's forecast to be ${(w.cond||'rainy').toLowerCase()} on Day ${i+1}. Re-plan Day ${i+1} with indoor options, or move outdoor plans to a drier day if one fits.`});
+  if(isWet(w)&&outdoor&&w.kind==='typical')wetTyp.push(i+1);else if(isWet(w)&&outdoor)add('warn','wx'+i,`Day ${i+1}: ${w.cond||'rain'} with ${outdoor} outdoor plan${outdoor>1?'s':''}`,`${w.rain?w.rain+'% chance of rain. ':''}Swap for indoor options or move them to a drier day.`,{kind:'agent',label:'Re-plan this day',text:`It's forecast to be ${(w.cond||'rainy').toLowerCase()} on Day ${i+1}. Re-plan Day ${i+1} with indoor options, or move outdoor plans to a drier day if one fits.`});
   const nx=trip.itinerary[i+1];if(nx&&d.blocks.length&&nx.blocks.length){const late=mins(d.blocks[d.blocks.length-1][1]),early=mins(nx.blocks[0][0]);if(late>=23*60&&early<8*60)add('info','sl'+i,`Short night after Day ${i+1}`,`Day ${i+1} ends at ${d.blocks[d.blocks.length-1][1]} and Day ${i+2} starts at ${nx.blocks[0][0]}.`,{kind:'agent',label:'Ask agent to fix',text:`Day ${i+1} ends late and Day ${i+2} starts early. Give me at least 8 hours between them.`})}
  });
  const tot=sum(spend(trip));if(tot>trip.cap*1.001){const over=Math.ceil((tot-trip.cap)/50)*50;add('warn','bud',`Over budget by ${fmtMoney(tot-trip.cap)}`,`Estimate ${fmtMoney(tot)} against a ${fmtMoney(trip.cap)} ceiling.`,{kind:'agent',label:`Ask agent to cut ${fmtMoney(over)}`,text:`Cut $${over} from this trip so the total fits my $${Math.round(trip.cap)} ceiling. Start with hotels, then paid activities. Tell me what you cut.`})}
@@ -1014,13 +1027,14 @@ function healthCheck(trip){
  const outS=trip.stays.filter(x=>x.checkin&&x.checkout&&(x.checkin<trip.depart||x.checkout>addDays(tEnd,1)));
  if(outS.length)add('warn','sdates',`${outS[0].name} is booked outside your trip dates`,`${outS[0].checkin} to ${outS[0].checkout}, but the trip runs ${trip.depart} to ${tEnd}.`,{kind:'nav',label:'Open Where to Stay',tab:'stay'});
  tripLegs(trip).forEach(l=>{const r=timingIssue(trip,l);if(r)add('warn','tt'+l.key,`Day ${l.k+1}: ${l.a.name} to ${l.b.name} looks too short`,`The plan allows ${durTxt(r.tm)}${r.modes.length?` by ${r.modes.join(' or ')}`:''}; that usually takes at least ${durTxt(r.est)}${r.known?' (from the Transport comparison)':''}.`,{kind:'agent',label:'Ask agent to fix the timing',text:`On Day ${l.k+1}, getting from ${l.a.name} to ${l.b.name}${r.modes.length?' by '+r.modes.join(' or '):''} usually takes about ${durTxt(r.est)}, but the plan allows ${durTxt(r.tm)}. Fix the travel time and move the rest of that day to fit.`})});
- const b=bookStat(trip);if(b.covered<b.need)add('warn','nights',`${b.need-b.covered} night${b.need-b.covered>1?'s':''} without a place to stay`,`${b.covered} of ${b.need} nights are covered.`,{kind:'nav',label:'Open Where to Stay',tab:'stay'});
+ const b=bookStat(trip);const ps=b.covered<b.need?plannedStays(trip):[];if(b.covered<b.need)add('warn','nights',`${b.need-b.covered} night${b.need-b.covered>1?'s':''} without a place to stay`,ps.length?`Your plan checks in at ${ps.map(x=>x.name).join(' and ')}, but ${ps.length>1?'they aren’t':'it isn’t'} in Where to Stay yet. ${b.covered} of ${b.need} nights are covered.`:`${b.covered} of ${b.need} nights are covered.`,ps.length?{kind:'local',label:`Add ${ps.length>1?'these stays':'this stay'} to Where to Stay`,fn:t=>{t.stays=[...t.stays,...plannedStays(t)];return t}}:{kind:'nav',label:'Open Where to Stay',tab:'stay'});
  for(let i=1;i<trip.flights.length;i++){const a=trip.flights[i-1],c=trip.flights[i];if(a.arr&&c.dep&&a.to===c.from){const m=Math.round((parseDT(c.dep)-parseDT(a.arr))/6e4);if(m>=0&&m<60)add('warn','lay'+i,`Tight connection in ${a.to}`,`Only ${durTxt(m)} between ${a.num||a.from+'→'+a.to} and ${c.num||c.from+'→'+c.to}. Most airports need 60–90 minutes.`,{kind:'nav',label:'Open Flights',tab:'transit'})}}
  const ret=parseD(addDays(trip.depart,trip.days-1));const need=new Date(ret);need.setMonth(need.getMonth()+trip.visa.passportMonths);const pe=parseD(TRAV.pexp||'');
  if(!pe)add('info','pp','Passport expiry not set','Add it once and every trip checks it against the entry rules.',{kind:'settings',label:'Add expiry date'});
  else if(pe<need)add('warn','pp','Passport expires too soon',`It expires ${pe.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}; this trip needs it valid until ${need.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}.`,{kind:'nav',label:'Open entry rules',tab:'visa'});
+ if(wetTyp.length)add('info','wxt',`Rain is typical on ${wetTyp.length} day${wetTyp.length>1?'s':''}`,`Days ${wetTyp.join(', ')} usually see rain at this time of year. This is typical weather, not a forecast; check again 10 days before you go.`,{kind:'agent',label:'Add indoor backups',text:`Rain is typical on Days ${wetTyp.join(', ')}. For each of those days, add one indoor backup idea near the outdoor plans, without removing anything.`});
  if(['evisa','visa-required'].includes(trip.visa.status))add(trip.visa.status==='visa-required'?'warn':'info','visa',trip.visa.label,trip.visa.notes||'Check lead times before you book.',{kind:'nav',label:'Open entry rules',tab:'visa'});
- return out.sort((x,y)=>(x.sev==='warn'?0:1)-(y.sev==='warn'?0:1));
+ const rank=x=>x.sev!=='warn'?9:/^(nights|stin|visa|pexp|tt|bud|ov)/.test(x.id)?0:/^wx/.test(x.id)?2:1;return out.sort((x,y)=>rank(x)-rank(y));
 }
 function Health({trip,onClose,update,ask,setTab,openSettings}){
  const mref=useRef();useModal(mref,onClose);
@@ -1460,7 +1474,7 @@ function Agent({ai,trip,update,open,setOpen,undo,canUndo,ask,clearAsk,onHealth})
  const chat=trip?trip.chat:[];useEffect(()=>{log.current&&(log.current.scrollTop=log.current.scrollHeight)},[chat.length,busy,open,!!pend]);
  useEffect(()=>{setPend(null)},[trip&&trip.id]);
  const dn=trip?trip.stops.find(s=>s.kind!=='hub')?.name||trip.title:'';
- const rainy=trip?trip.itinerary.findIndex((d,i)=>{const w=trip.daily[i];return w&&(/rain|storm|shower|snow|thunder/i.test(w.cond)||w.rain>=60)&&d.blocks.some(b=>b[2]==='explore')}):-1;
+ const rainy=trip?trip.itinerary.findIndex((d,i)=>isWet(trip.daily[i])&&d.blocks.some(b=>b[2]==='explore')):-1;
  const S=trip?[`Swap Day 2 for a day trip from ${dn}`,'Keep hotels under $250/night','Fix any schedule overlaps','Add a slow morning to every day']:[];
  const T=trip?[[rainy>=0?`Re-plan rainy Day ${rainy+1}`:'Re-plan a day for rain',rainy>=0?`It's forecast to rain on Day ${rainy+1}. Re-plan Day ${rainy+1} with indoor options, or move outdoor plans to a drier day.`:`Check the weather for each day and re-plan the wettest day with indoor options.`],['Cut $500','Cut $500 from this trip total. Start with hotels, then paid activities. Tell me what you cut.'],['Make it more relaxed','Make this trip more relaxed: fewer stops per day, later starts and a rest break every afternoon. Keep the highlights.'],...(PREFS.trim()?[['Apply my preferences',`Go through every day and make sure it follows my preferences (${PREFS.trim().slice(0,80)}). Fix anything that doesn't.`]]:[])]:[];
  const say=(r,t,extra)=>update(x=>({...x,chat:[...x.chat,{r,t,...(extra||{})}]}),true);
@@ -1611,7 +1625,7 @@ function App({boot}){
  useEffect(()=>{if(ai&&(curCode!=='USD'||tab==='visa')&&(!rates.fetched||Date.now()-rates.fetched>12*36e5))refreshRates()},[ai,curCode,tab==='visa']);
  const[visaBusy,setVisaBusy]=useState(false);
  const checkVisa=async manual=>{if(!ai||!trip||visaBusy)return;setVisaBusy(true);const id=trip.id;const key=travKey();
-  try{const r=await askJSON(ai,`${web?'Use web search to check':'Give'} current entry rules for a ${TRAV_TXT()} visiting ${[...new Set(trip.stops.map(s=>s.name))].join(', ')} (${trip.region}) as a tourist from ${trip.depart} for ${trip.days} days. Consider any visa or residence they hold. Return JSON only: {"status":"domestic|visa-free|evisa|visa-required","label":"short headline","notes":"one or two sentences: what to do, cost and lead time if known","passportMonths":number,"source":"https official source or empty"}.`,{ms:90000,web});
+  try{const r=await askJSON(ai,`${web?'Use web search to check':'Give'} current entry rules for a ${TRAV_TXT()} visiting ${[...new Set(trip.stops.map(s=>s.name))].join(', ')} (${trip.region}) as a tourist from ${trip.depart} for ${trip.days} days, starting from ${(trip.origin&&trip.origin.name)||home.name}. Consider any visa or residence they hold; if the places are in the country they live in or are a citizen of, the status is "domestic". Return JSON only: {"status":"domestic|visa-free|evisa|visa-required","label":"short headline","notes":"one or two sentences: what to do, cost and lead time if known","passportMonths":number,"source":"https official source or empty"}.`,{ms:90000,web});
    update(t=>t.id!==id?t:{...t,visa:{status:r.status,label:String(r.label||''),notes:String(r.notes||'')+(safeUrl(r.source)?' Source: '+safeUrl(r.source):''),passportMonths:num(r.passportMonths,6),for:key}},true)}catch(e){if(manual)say('Couldn\u2019t check entry rules: '+aiErr(e),false)}setVisaBusy(false)};
  useEffect(()=>{if(ai&&trip&&trip.visa.for!==travKey())checkVisa(false)},[ai,trip&&trip.id,trav.passport,trav.status]);
  const save=async()=>{store.set('library',library);if(dbr.current.loaded){await pushSync(true);say(dbr.current.db?'Saved to your Claude account. Your trips sync across devices.':'Saved in this browser.')}else say('Saved in this browser. Your trips will be here next time.')};
