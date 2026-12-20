@@ -2,6 +2,12 @@
 
 Newest first. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
+## v21: Bring your own AI
+- An open edition that runs on your own computer with Claude, GPT or Gemini on your own API key, including live web search on all three.
+- The key stays in the browser and goes only to the chosen provider. Trips are saved in the browser.
+- Messages name the AI in use instead of always saying Claude.
+- The hosted Claude edition is unchanged.
+
 ## v20.4: Desktop polish
 - Brighter, slightly bolder icon so it stands out in the Dock.
 - Pop-up messages appear at the top of the globe instead of covering the AI Travel Agent bar.

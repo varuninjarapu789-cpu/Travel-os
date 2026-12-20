@@ -1,4 +1,4 @@
-# Test report (v20.3)
+# Test report (v21)
 
 Run on December 20, 2026. All tests run in a real browser against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the scorecard.
 
@@ -21,7 +21,8 @@ Run on December 20, 2026. All tests run in a real browser against a fake Claude 
 | Changes-only agent and fun facts | New in v18 | 6 / 6 |
 | Dates, guide, font | New in v20 | 18 / 18 |
 | App icon and install button | New in v20.3 | 11 / 11 |
-| **Total** | | **333 / 333** |
+| Open edition: Claude, GPT and Gemini | New in v21 | 30 / 30 |
+| **Total** | | **363 / 363** |
 
 ## Other checks
 

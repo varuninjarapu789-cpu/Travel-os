@@ -22,6 +22,10 @@ Traveller's computer                Claude (on the traveller's account)
 | Trip check rules | Inside the app; no AI involved | Only that person |
 | Booking and fare links | Open the airline, rail, hotel or search site in the browser | The traveller chooses |
 
+## The open edition
+
+The same app can run outside Claude. A single swap point in `src/standalone.js` sends AI requests to Claude, GPT or Gemini on the traveller's own key, and saves trips in the browser. The hosted edition never loads it.
+
 ## What this means
 
 - **No API keys** anywhere, so there is nothing to leak.

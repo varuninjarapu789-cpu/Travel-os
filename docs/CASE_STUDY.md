@@ -1,6 +1,6 @@
 # Case study: building Travel OS with Claude
 
-**Role:** Product owner, project manager and tester. **Built with:** Claude. **Timeline:** 20 releases.
+**Role:** Product owner, project manager and tester. **Built with:** Claude. **Timeline:** 21 releases.
 
 ## The problem
 
@@ -36,7 +36,7 @@ I treated it like a client program.
 
 ## Results
 
-- 333 automated checks passing.
+- 363 automated checks passing.
 - Usable in under a second on a modern laptop.
 - About 23k AI tokens and 18 requests to plan and refine a typical trip.
 - AI quality scorecard: 47% of strict cases passed at v10. This is the number I'm working to raise.

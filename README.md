@@ -13,7 +13,8 @@
   <a href="docs/CASE_STUDY.md">Case study</a> ·
   <a href="docs/AI_DESIGN.md">How the AI works</a> ·
   <a href="docs/TEST_REPORT.md">Test report</a> ·
-  <a href="docs/RELEASES.md">Release notes</a>
+  <a href="docs/RELEASES.md">Release notes</a> ·
+  <a href="docs/RUN_WITH_YOUR_OWN_AI.md">Run with your own AI</a>
 </p>
 
 ![Travel OS as a desktop app](screenshots/desktop-app.png)
@@ -56,7 +57,7 @@ I run operations and AI data delivery programs for large technology and healthca
 | Practice | In this project |
 |---|---|
 | Releases | 20 versions, each with scope, testing and release notes ([RELEASES.md](docs/RELEASES.md)) |
-| Testing | 333 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
+| Testing | 363 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
 | Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
 | Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
 | AI quality | A 30-case scorecard, a usage log, and a token report per trip ([AI design](docs/AI_DESIGN.md), [tokens](docs/TOKEN_REPORT.md)) |
@@ -66,7 +67,7 @@ I run operations and AI data delivery programs for large technology and healthca
 
 | Measure | Result |
 |---|---|
-| Automated checks passing | 333 of 333 |
+| Automated checks passing | 363 of 363 |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
 | Text contrast failures | 102 → 4, and those 4 are measuring errors |
 | AI scorecard | 47% of strict cases passed at v10; being rerun |
@@ -87,7 +88,7 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Folder | What's inside |
 |---|---|
 | [`src/`](src) | The app: page and styles, app source, globe map, icons |
-| [`docs/`](docs) | Case study, AI design, architecture, token report, release notes, test report, backlog |
+| [`docs/`](docs) | Case study, AI design, architecture, token report, own-AI guide, release notes, test report, backlog |
 | [`docs/design/`](docs/design) | Critique, design system, accessibility audit, UX copy, handoff spec, icon and logo sources |
 | [`docs/research/`](docs/research) | Usability test kit, synthesis template, SUS scoring sheet |
 | [`screenshots/`](screenshots) | Desktop app, desktop screens, phone screens |
@@ -95,7 +96,10 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Using it
 
-Travel OS runs inside Claude as an artifact and can be installed as a desktop app from the Claude desktop app. Anyone the owner invites can use it with their own Claude account; a free plan works.
+| Edition | How |
+|---|---|
+| Hosted | Runs inside Claude and installs as a desktop app. Anyone the owner invites uses it with their own Claude account; a free plan works. |
+| Open | Runs on your own computer with **Claude, GPT or Gemini** on your own API key, live web search included. See [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md). |
 
 ## Credits
 

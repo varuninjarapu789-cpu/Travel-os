@@ -12,8 +12,10 @@ Prioritised by impact on travellers and effort. "Evidence" says where the item c
 | 6 | Reduce decorative gradients | 38 gradient fills; some are decoration only | AI-slop scan | Low | Medium |
 | 7 | Offline city list for more cities | Starter trips without AI only cover major cities | Edge-data tests | Low | Medium |
 | 8 | Share a read-only trip with a travel partner | Most trips involve more than one person | Discover "Who" field | Medium | High |
+| 9 | Local models in the open edition (Qwen through LM Studio, with a search tool) | Free, private, offline planning | Planned local edition | Medium | Medium |
 
 ## Done recently
+- Open edition with Claude, GPT or Gemini (v21)
 - Flexible / exact dates, first-run guide, readable font (v20)
 - Fixes from real-trip diagnosis (v19)
 - Changes-only agent edits (v18)

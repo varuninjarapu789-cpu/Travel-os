@@ -38,7 +38,9 @@ Most of these use Claude's live web search, so answers reflect current prices, e
 
 ## Whose AI it is
 
-Every viewer signs in with their own Claude account, and every request runs on that account's usage. No keys are stored, and no one's data or usage is shared with anyone else.
+In the hosted edition, every viewer signs in with their own Claude account, and every request runs on that account's usage. No keys are stored, and no one's data or usage is shared with anyone else.
+
+In the open edition, people choose Claude, GPT or Gemini and use their own API key, which stays in their browser and goes only to that provider. All 14 jobs and the four safeguards work the same way on each, including live web search. See [RUN_WITH_YOUR_OWN_AI.md](RUN_WITH_YOUR_OWN_AI.md).
 
 ## Decisions worth noting
 
