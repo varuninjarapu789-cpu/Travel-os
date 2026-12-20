@@ -132,7 +132,7 @@ function normalize(t){
  t.places0=t.places&&typeof t.places==='object'&&!Array.isArray(t.places)?t.places:{};
  t.id=t.id?String(t.id):'t-'+uid();
  t.stops=(t.stops||[]).filter(s=>s&&s.lat!==''&&s.lon!==''&&isFinite(+s.lat)&&isFinite(+s.lon)).map(s=>({name:String(s.name||'Stop'),code:s.code?String(s.code).toUpperCase().slice(0,4):'',lat:+s.lat,lon:+s.lon,kind:['hub','stay','day'].includes(s.kind)?s.kind:'day'}));
- if(!t.stops.length)throw new Error('The trip came back without any places to put on the globe.');
+ if(!t.stops.length)throw new Error('Claude returned a trip with no map locations. Try again.');
  t.origin=t.origin&&t.origin.lat!==''&&isFinite(+t.origin.lat)?{name:String(t.origin.name||'Home'),code:String(t.origin.code||''),lat:+t.origin.lat,lon:+t.origin.lon}:{...BOS};
  const S=t.stops.length-1;
  t.itinerary=(t.itinerary||[]).map((d,i)=>({title:String(d.title||'Day '+(i+1)),stop:Math.max(0,Math.min(S,Math.round(num(d.stop)))),blocks:(d.blocks||[]).filter(b=>Array.isArray(b)&&b.length>=4).map(b=>{let s=fixT(b[0]),e=fixT(b[1]);if(mins(e)<=mins(s))e=+s.slice(0,2)>=23?'23:59':pad(+s.slice(0,2)+1)+s.slice(2);return[s,e,TYPES.includes(b[2])?b[2]:'explore',String(b[3])]}).sort((a,b)=>mins(a[0])-mins(b[0]))}));
@@ -150,6 +150,7 @@ function normalize(t){
  t.stays=(t.stays||[]).filter(s=>s&&s.name).map(s=>({id:s.id||uid(),name:String(s.name),area:String(s.area||''),checkin:parseD(s.checkin)?String(s.checkin).slice(0,10):'',checkout:parseD(s.checkout)?String(s.checkout).slice(0,10):'',nightly:money(s.nightly,1e5),code:String(s.code||''),kind:s.kind==='Airbnb'?'Airbnb':'Hotel'})).sort((a,b)=>(a.checkin||'z').localeCompare(b.checkin||'z'));
  t.lens=t.lens&&typeof t.lens==='object'&&!Array.isArray(t.lens)?t.lens:{};
  const wy=t.ways&&typeof t.ways==='object'&&!Array.isArray(t.ways)?t.ways:{};t.ways={at:num(wy.at),web:!!wy.web,legs:(Array.isArray(wy.legs)?wy.legs:[]).filter(l=>l&&l.key).map(l=>({key:String(l.key),options:(Array.isArray(l.options)?l.options:[]).filter(o=>o&&o.mode).slice(0,8).map(o=>({mode:String(o.mode).toLowerCase(),operator:String(o.operator||''),min:num(o.min||o.durationMin),price:num(o.price||o.priceUSD),per:o.per==='group'||o.per==='car'?'group':'person',freq:String(o.freq||o.frequency||''),notes:String(o.notes||'')}))})),chosen:wy.chosen&&typeof wy.chosen==='object'?wy.chosen:{}};
+ const fx=t.facts&&typeof t.facts==='object'&&!Array.isArray(t.facts)?t.facts:{};t.facts={at:num(fx.at),web:!!fx.web,items:(Array.isArray(fx.items)?fx.items:[]).filter(f=>f&&f.fact).slice(0,24).map(f=>({place:String(f.place||''),fact:String(f.fact),url:safeUrl(f.url)}))};
  const ev=t.events&&typeof t.events==='object'&&!Array.isArray(t.events)?t.events:{};t.events={at:num(ev.at),web:!!ev.web,checked:String(ev.checked||''),items:(Array.isArray(ev.items)?ev.items:[]).filter(e=>e&&e.name&&parseD(e.date)).slice(0,40).map(e=>({date:String(e.date).slice(0,10),name:String(e.name),cat:String(e.cat||e.category||''),venue:String(e.venue||''),city:String(e.city||''),time:/^\d{1,2}:\d{2}$/.test(String(e.time||'').trim())?fixT(String(e.time).trim()):'',price:String(e.price||''),url:safeUrl(e.url),note:String(e.note||'')}))};
  t.places={};Object.entries(t.places0||{}).forEach(([k,v])=>{if(v&&v.skip)t.places[k]={skip:true};else if(v&&isFinite(+v.lat)&&isFinite(+v.lon))t.places[k]={lat:+v.lat,lon:+v.lon,addr:String(v.addr||''),name:String(v.name||'')}});delete t.places0;
  t.chat=(Array.isArray(t.chat)?t.chat:[]).filter(m=>m&&m.t).slice(-40).map(m=>{const o={r:m.r==='u'?'u':'a',t:String(m.t)};if(Array.isArray(m.steps)&&m.steps.length)o.steps=m.steps.map(String).slice(0,8);return o});
@@ -164,7 +165,7 @@ function spend(t){const b={...t.budget};if((t.stays||[]).length)b.stays=t.stays.
 const dayEvents=(trip,k)=>{const date=addDays(trip.depart,k);const w=trip.daily[k];const out=[];const seen=new Set();const add=e=>{const key=fold(e.name).replace(/[^a-z0-9]/g,'').slice(0,24);if(!key||seen.has(key))return;seen.add(key);out.push(e)};
  trip.events.items.filter(e=>e.date===date).forEach(e=>add({name:e.name,where:[e.venue,e.city].filter(Boolean).join(', '),time:e.time,note:e.note,url:e.url,cat:e.cat,price:e.price,live:trip.events.web,date}));
  (w&&w.events||[]).forEach(e=>add({name:e.name,where:e.where||'',time:e.time||'',note:e.note||'',url:e.url||'',cat:'',price:'',live:false,date}));return out};
-const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.events;delete c.ways;delete c.daily;delete c.places;delete c.chat;return c};
+const forAI=t=>{const c=JSON.parse(JSON.stringify(t));delete c.lens;delete c.events;delete c.ways;delete c.facts;delete c.daily;delete c.places;delete c.chat;return c};
 function sunsetUTCmin(lat,lon,date){const D=Math.PI/180;const start=new Date(date.getFullYear(),0,0);const doy=Math.floor((date-start)/864e5);const g=2*Math.PI/365*(doy-1);
  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
@@ -172,7 +173,7 @@ function sunsetUTCmin(lat,lon,date){const D=Math.PI/180;const start=new Date(dat
 function nextGolden(lat,lon,now){for(let k=0;k<3;k++){const d=new Date(now.getTime()+k*864e5);const m=sunsetUTCmin(lat,lon,d);if(m==null)return null;const ss=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+m*6e4;const gh=ss-55*6e4;if(gh>now.getTime())return{gh,ss}}return null}
 
 /* AI with a hard timeout; web search when the viewer's plan allows it */
-const FEAT=[['trip builder','Trip builder'],['Bring the whole trip','Budget fit'],['AI travel agent','Agent'],['events finder','Events & concerts'],['route planner','Ways to travel'],['cheapest current economy','Fare Finder'],['places to stay','Stay Finder'],['Local Lens','Local Lens'],['weather and notable events','Weather & day events'],['entry rules','Entry rules'],['exchange rates','Exchange rates'],['destination finder','Discover ideas'],['booking extractor','Booking inbox']];
+const FEAT=[['trip builder','Trip builder'],['Bring the whole trip','Budget fit'],['AI travel agent','Agent'],['events finder','Events & concerts'],['route planner','Ways to travel'],['cheapest current economy','Fare Finder'],['places to stay','Stay Finder'],['Local Lens','Local Lens'],['fun facts','Fun facts'],['weather and notable events','Weather & day events'],['entry rules','Entry rules'],['exchange rates','Exchange rates'],['destination finder','Discover ideas'],['booking extractor','Booking inbox']];
 let CUR_TRIP_ID='';let EVAL_ON=false;
 const featOf=p=>{for(const[k,l]of FEAT)if(p.includes(k))return l;return 'Other'};
 const logUse=e=>{try{const L=store.get('usage',[]);L.push(e);store.set('usage',L.slice(-600))}catch(x){}};
@@ -414,7 +415,7 @@ Return JSON only: {"places":[{"name":"place, or places joined with +","country":
     {budget==='Custom amount…'&&<label className="pill fromp"><span className="pl">Total $</span><input id="d-amt" inputMode="numeric" value={amt} onChange={e=>setAmt(e.target.value)} placeholder="e.g. 2800" style={{width:90}} aria-label="Custom budget in US dollars" autoFocus/></label>}
     <Pill label="Who" value={who} options={['Solo','Couple','Family','Friends']} onChange={setWho}/>
    </div>
-   <div className="crow r3"><input id="d-vibe" className="vin" value={vibe} onChange={e=>setVibe(e.target.value)} placeholder="Optional: the vibe, e.g. “warm, walkable, great food, no long drives”" aria-label="Vibe"/>
+   <div className="crow r3"><input id="d-vibe" className="vin" value={vibe} onChange={e=>setVibe(e.target.value)} placeholder="Optional: the vibe, e.g. warm, walkable, great food" aria-label="Vibe"/>
     <button className="btn gold forgeb big" disabled={busy||creator.busy}>{busy?`Exploring ${secs}s`:'Explore'}</button></div>
   </form>
   {busy&&<Busy secs={secs} limit={100} text={to.trim()?`Looking around ${to.trim()}`:'Scanning the globe for good-in-season places'}/>}
@@ -571,7 +572,7 @@ function StayFinder({trip,ai,web,update}){
   {busy&&<Busy secs={secs} limit={120} text={`Looking for stays in ${st.s.name}`}/>}
   {err&&<div className="note err" role="alert" style={{marginTop:8}}>{err}</div>}
   {res&&<div className="ffres">{res.tip&&<p className="sum">{res.tip}</p>}
-   {res.options.map((o,i)=><div key={i} className="fo"><div style={{flex:1,minWidth:0}}><b>{o.name}</b><span className="note">{o.kind} · {o.area}</span><span className="why">{o.why}</span></div><div className="fp"><b>{o.nightly?fmtMoney(o.nightly):'—'}</b><span className="note">per night</span></div><div className="fa">{done[o.name]?<span className="chip e">{I.check} {done[o.name]}</span>:<button className="btn sm gold" onClick={()=>add(o)}>{Object.keys(done).length?'Choose this instead':'Choose this hotel'}</button>}<a className="lnk" href={(o.kind==='Airbnb'?airbnbUrl:bookingUrl)(`${o.name} ${o.area||st.s.name}`,ci,co,n)} target="_blank" rel="noopener">{o.kind==='Airbnb'?'Airbnb':'Booking.com'} {I.ext}</a><Src url={o.url} live={web}/></div></div>)}
+   {res.options.map((o,i)=><div key={i} className="fo"><div style={{flex:1,minWidth:0}}><b>{o.name}</b><span className="note">{o.kind} · {o.area}</span><span className="why">{o.why}</span></div><div className="fp"><b>{o.nightly?fmtMoney(o.nightly):'—'}</b><span className="note">per night</span></div><div className="fa">{done[o.name]?<span className="chip e">{I.check} {done[o.name]}</span>:<button className="btn sm gold" onClick={()=>add(o)}>{Object.keys(done).length?'Choose this instead':o.kind==='Airbnb'?'Choose this place':'Choose this hotel'}</button>}<a className="lnk" href={(o.kind==='Airbnb'?airbnbUrl:bookingUrl)(`${o.name} ${o.area||st.s.name}`,ci,co,n)} target="_blank" rel="noopener">{o.kind==='Airbnb'?'Airbnb':'Booking.com'} {I.ext}</a><Src url={o.url} live={web}/></div></div>)}
    <p className="note">Rates are what Claude found or typical figures. Check live prices before you book.</p></div>}
  </section>;
 }
@@ -600,7 +601,7 @@ Return JSON only: {"days":[{"date":"YYYY-MM-DD","hi":number,"lo":number,"cond":"
    :!busy&&<p className="note" style={{margin:'4px 0 0'}}>See the weather {web?'and what’s on ':''}for every day of the trip. Dates more than 10 days away show typical weather.</p>}
   {busy&&<Busy secs={secs} limit={150} text="Checking weather and events for each day"/>}
   {err&&<div className="note err" role="alert">{err}</div>}
-  {dayEvents(trip,day).length>0&&<div className="evs"><div className="lab" style={{margin:'10px 0 4px'}}>Happening that day</div>{dayEvents(trip,day).map((ev,i)=><div key={i} className="ev"><div style={{flex:1,minWidth:0}}><b>{ev.name}</b><span className="note">{[ev.where,ev.time].filter(Boolean).join(' · ')}</span>{ev.note&&<span className="why">{ev.note}</span>}</div><div className="fa">{added[ev.name]?<span className="chip e">Added {added[ev.name]}</span>:<button className="btn sm" onClick={()=>addEv(ev)}>Add</button>}{ev.live&&safeUrl(ev.url)?<Src url={ev.url}/>:<a className="lnk" href={gSearch(`${ev.name} ${ev.where||''} ${addDays(trip.depart,day)}`)} target="_blank" rel="noopener">Search {I.ext}</a>}</div></div>)}</div>}
+  {dayEvents(trip,day).length>0&&<div className="evs"><div className="lab" style={{margin:'10px 0 4px'}}>Happening that day</div>{dayEvents(trip,day).map((ev,i)=><div key={i} className="ev"><div style={{flex:1,minWidth:0}}><b>{ev.name}</b><span className="note">{[ev.where,ev.time].filter(Boolean).join(' · ')}</span>{ev.note&&<span className="why">{ev.note}</span>}</div><div className="fa">{added[ev.name]?<span className="chip e">Added {added[ev.name]}</span>:<button className="btn sm" onClick={()=>addEv(ev)}>Add to Day {day+1}</button>}{ev.live&&safeUrl(ev.url)?<Src url={ev.url}/>:<a className="lnk" href={gSearch(`${ev.name} ${ev.where||''} ${addDays(trip.depart,day)}`)} target="_blank" rel="noopener">Search {I.ext}</a>}</div></div>)}</div>}
   {dd&&isFinite(dd.hi)&&!dayEvents(trip,day).length&&<p className="note" style={{margin:'8px 0 0'}}>No notable events found for this day.</p>}
  </div>;
 }
@@ -691,7 +692,7 @@ function Lens({trip,day,ai,web,update}){
   setPending(jobs.map(j=>j.key));const n=jobs.length<=2?6:4;const fails=[];
   await Promise.all(jobs.map(async j=>{try{
    const r=await askJSON(ai,`You are Local Lens, a sharp local guide. List ${n} ${j.desc} in or near ${trip.stops[j.si].name} (${trip.region}) for ${trip.people.toLowerCase()} travellers visiting around ${trip.depart}.${PREFS_TXT()} ${web?'Use web search to confirm each place exists, is open and is currently well regarded.':''} Mix well-known and lesser-known; skip tourist traps. Return JSON only: {"items":[{"name":"","area":"neighbourhood","address":"street address","lat":number,"lon":number,"price":"$, $$, $$$ or Free","why":"one vivid sentence on what to order or do","bestTime":"short phrase","url":"https source link or empty"}]}.`,{ms:120000,web});
-   const L=cleanItems(r);if(!L.length)throw new Error('nothing came back');update(t=>({...t,lens:{...t.lens,[j.key]:L}}),true)}
+   const L=cleanItems(r);if(!L.length)throw new Error('Claude found nothing for this search. Try another category or stop.');update(t=>({...t,lens:{...t.lens,[j.key]:L}}),true)}
    catch(e){fails.push(`${j.label} in ${trip.stops[j.si].name}: ${aiErr(e)}`)}finally{setPending(p=>p.filter(k=>k!==j.key))}}));
   if(fails.length)setErr(fails.join(' · '))};
  const addTo=(it,si,c)=>{const C=c==='q'?QCAT:LCATS.find(x=>x[0]===c);const days=target>=0?[target]:[...trip.itinerary.map((d,k)=>d.stop===si?k:-1).filter(k=>k>=0),...trip.itinerary.map((d,k)=>k)];
@@ -719,7 +720,7 @@ function Lens({trip,day,ai,web,update}){
     <div className="aph"><span className="ty">{it.area}</span>{it.price&&<span className="chip">{it.price}</span>}</div>
     <h3>{it.name}</h3><p>{it.why}</p>
     {it.bestTime&&<div className="note">Best: {it.bestTime}</div>}
-    <div className="la">{added[it.name]?<span className="chip e">Added · {added[it.name]}</span>:<button type="button" className="btn sm gold" onClick={()=>addTo(it,si,c)}>Add to plan</button>}{added['g'+it.name]?<span className="chip">Saved</span>:<button type="button" className="btn sm" onClick={()=>gem(it,si,c)}>Save as gem</button>}{isFinite(it.lat)&&<a className="lnk" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.name+' '+(it.addr||trip.stops[si].name))}`} target="_blank" rel="noopener">Map {I.ext}</a>}<Src url={it.url} live={web}/></div>
+    <div className="la">{added[it.name]?<span className="chip e">Added · {added[it.name]}</span>:<button type="button" className="btn sm gold" onClick={()=>addTo(it,si,c)}>Add to itinerary</button>}{added['g'+it.name]?<span className="chip">Saved</span>:<button type="button" className="btn sm" onClick={()=>gem(it,si,c)}>Save as gem</button>}{isFinite(it.lat)&&<a className="lnk" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.name+' '+(it.addr||trip.stops[si].name))}`} target="_blank" rel="noopener">Map {I.ext}</a>}<Src url={it.url} live={web}/></div>
    </Tilt>)}</div>}</section>}):!busy&&<div className="empty glass st" style={{'--i':3}}><p>Pick a stop and a category, or type a search, then press Search.</p></div>}
  </div>;
 }
@@ -811,7 +812,7 @@ async function exportPDF(trip,say){
   y+=10;line('Made with Travel OS. Prices and rules change; confirm before booking.',8,'italic',[140,140,148]);
   const blob=doc.output('blob');const dl=await window.claude?.use?.('downloads');
   if(!dl){say('Downloads aren\u2019t available in this view.',false);return}
-  await dl.save({filename:latin(trip.title).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.pdf',data:blob});say('PDF ready.')
+  await dl.save({filename:latin(trip.title).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.pdf',data:blob});say('PDF itinerary downloaded.')
  }catch(e){if(e&&/declin|cancel|abort/i.test(e.code||e.message||''))return;say('Export failed: '+((e&&e.message)||'unknown error'),false)}
 }
 
@@ -840,13 +841,18 @@ function BookStat({trip,setTab}){const b=bookStat(trip);const pct=(a,n)=>n?Math.
  </div>}
 function SyncChip({sync,onClick}){const M={local:['This browser only','Saved in this browser. Sign in to Claude to sync across devices.'],loading:['Syncing…','Loading your trips from your account'],synced:['Synced','Trips are saved privately to your Claude account'],saving:['Saving…','Saving to your account'],error:['Sync paused','Couldn\u2019t reach your account; changes stay in this browser']}[sync]||['',''];
  return <button className={'syncc '+sync} onClick={onClick} title={M[1]}><span className="sd"/><span className="tl">{M[0]}</span></button>}
+function useModal(ref,onClose){useEffect(()=>{const el=ref.current;if(!el)return;const prev=document.activeElement;const Q='button:not([disabled]),[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+ const f=[...el.querySelectorAll(Q)].filter(x=>x.offsetParent);const first=el.querySelector('[autofocus]')||f[0];first&&first.focus({preventScroll:true});
+ const k=e=>{if(e.key==='Escape'&&onClose){e.stopPropagation();onClose();return}if(e.key!=='Tab')return;const L=[...el.querySelectorAll(Q)].filter(x=>x.offsetParent);if(!L.length)return;const a=L[0],z=L[L.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!el.contains(document.activeElement)){e.preventDefault();a.focus()}};
+ document.addEventListener('keydown',k,true);return()=>{document.removeEventListener('keydown',k,true);prev&&prev.focus&&prev.focus({preventScroll:true})}},[])}
 function Onboarding({home,setHome,trav,setTrav,cur,setCur,units,setUnits,ai,onDone,first,wipe}){
- const[wq,setWq]=useState(0);
+ const[wq,setWq]=useState(0);const mref=useRef();useModal(mref,first?null:onDone);
  const[c,setC]=useState(first?'':home.name);const[p,setP]=useState(trav.passport);const[pf,setPf]=useState(trav.prefs||'');const[pe,setPe]=useState(trav.pexp||'');const[s,setS]=useState(trav.status);const[cu,setCu]=useState(cur);const[u,setU]=useState(units);const[err,setErr]=useState('');const[busy,setBusy]=useState(false);
  const go=async e=>{e.preventDefault();setErr('');let h=home;const q=c.trim();
-  if(q&&fold(q)!==fold(home.name)){const m=findCity(q);if(m)h={name:m.name,code:m.code,lat:m.lat,lon:m.lon,tzName:m.tz};else if(ai){setBusy(true);try{const r=await askJSON(ai,`Give the main international airport for "${q}". Return JSON only: {"name":"city name","code":"IATA code","lat":number,"lon":number,"tzName":"IANA zone"}.`,{ms:45000});if(r&&isFinite(+r.lat))h={name:String(r.name),code:String(r.code||'').toUpperCase().slice(0,4),lat:+r.lat,lon:+r.lon,tzName:String(r.tzName||'')};else throw new Error('Couldn\u2019t find that city.')}catch(x){setErr(aiErr(x));setBusy(false);return}setBusy(false)}else{setErr('That city isn\u2019t in the offline list. Try the nearest major airport city.');return}}
+  if(q&&fold(q)!==fold(home.name)){const m=findCity(q);if(m)h={name:m.name,code:m.code,lat:m.lat,lon:m.lon,tzName:m.tz};else if(ai){setBusy(true);try{const r=await askJSON(ai,`Give the main international airport for "${q}". Return JSON only: {"name":"city name","code":"IATA code","lat":number,"lon":number,"tzName":"IANA zone"}.`,{ms:45000});if(r&&isFinite(+r.lat))h={name:String(r.name),code:String(r.code||'').toUpperCase().slice(0,4),lat:+r.lat,lon:+r.lon,tzName:String(r.tzName||'')};else throw new Error('Couldn\u2019t find that city. Check the spelling or try the nearest airport city.')}catch(x){setErr(aiErr(x));setBusy(false);return}setBusy(false)}else{setErr('That city isn\u2019t in the offline list. Try the nearest major airport city.');return}}
   setHome(h);setTrav({...trav,passport:p.trim()||'United States',status:s.trim(),prefs:pf.trim().slice(0,400),pexp:pe});setCur(cu);setUnits(u);onDone()};
- return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ob-t"><form className="mcard glass" onSubmit={go}>
+ return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ob-t" ref={mref}><form className="mcard glass" onSubmit={go}>
   <Kick>{first?'Welcome to Travel OS':'Settings'}</Kick><h2 id="ob-t">{first?'Set up once, plan anywhere':'Your travel profile'}</h2>
   <p className="lede" style={{fontSize:16}}>{first?'These shape every search, fare, price and visa check. You can change them later from the gear in the top bar.':'Changes apply to new searches and re-check entry rules for open trips.'}</p>
   <p className="note" style={{margin:'-4px 0 10px'}}>Your trips and these details are private to your Claude account. AI planning uses your own Claude usage, and Claude asks before the first request.</p>
@@ -865,7 +871,7 @@ function Onboarding({home,setHome,trav,setTrav,cur,setCur,units,setUnits,ai,onDo
  </form></div>;
 }
 const KEYS=[['⌘K','Talk to the AI agent'],['⌘Z','Undo last change'],['⌘S','Save'],['⌘E','Export menu'],['1–5','Switch tabs'],['← →','Previous / next day'],['N','New trip'],['C','Compare trips'],['H','Trip check'],['?','Show shortcuts'],['Esc','Close panels']];
-function Shortcuts({onClose}){return <div className="modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={onClose}><div className="mcard glass" onClick={e=>e.stopPropagation()} style={{maxWidth:440}}><h2>Keyboard shortcuts</h2><div className="keys">{KEYS.map(([k,d])=><div key={k}><kbd>{k}</kbd><span>{d}</span></div>)}</div><p className="note">On Windows, use Ctrl instead of ⌘. Letter keys work when you’re not typing in a field.</p><div className="mact"><button className="btn gold" onClick={onClose}>Got it</button></div></div></div>}
+function Shortcuts({onClose}){const mref=useRef();useModal(mref,onClose);return <div className="modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={onClose} ref={mref}><div className="mcard glass" onClick={e=>e.stopPropagation()} style={{maxWidth:440}}><h2>Keyboard shortcuts</h2><div className="keys">{KEYS.map(([k,d])=><div key={k}><kbd>{k}</kbd><span>{d}</span></div>)}</div><p className="note">On Windows, use Ctrl instead of ⌘. Letter keys work when you’re not typing in a field.</p><div className="mact"><button className="btn gold" onClick={onClose}>Got it</button></div></div></div>}
 function Compare({library,launch,home,delTrip}){
  const own=library.filter(t=>!t.id.startsWith('p-')),smp=library.filter(t=>t.id.startsWith('p-'));const ordered=[...own,...smp];const[ask,setAsk]=useState(null);
  const[sel,setSel]=useState(()=>ordered.slice(0,3).map(t=>t.id));const tog=id=>setSel(s=>s.includes(id)?s.filter(x=>x!==id):s.length>=3?[...s.slice(1),id]:[...s,id]);
@@ -911,15 +917,22 @@ function agentContext(trip){
  return `Weather: ${wx}. Spend estimate: $${Math.round(tot)} of a $${Math.round(trip.cap)} ceiling (${Object.entries(B).map(([k,v])=>k+' $'+Math.round(v)).join(', ')}).`}
 async function agentCall(ai,trip,text,{prefs}={}){
  const P=prefs!=null?(prefs?` Their standing preferences, always respect them: ${prefs}.`:''):PREFS_TXT();
- const r=await askJSON(ai,`You are the AI travel agent inside Travel OS. Traveller: ${TRAV_TXT()}.${P} Work through the request step by step using the context below, then return JSON only: {"steps": ["<3 to 6 short past-tense steps you took, e.g. Checked Day 3 weather: 80% rain>"], "trip": <the complete updated trip, same schema and field names as the input>, "summary": "<one or two friendly sentences in first person saying exactly what you changed, with numbers>"}.
-Keep everything not affected unchanged, including "id", "origin" and bookings with confirmation codes. Only change the days the request is about. Hotel costs come from "stays" (nightly × nights); keep one stay per base city rather than splitting by night. For hotel budget changes, swap to real hotels that fit and update nightly rates. If you add or move places, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay, never overlapping. If the request is only a question, answer it in "summary" and set "trip" to null. Always reply with JSON only, even for questions.
+ const r=await askJSON(ai,`You are the AI travel agent inside Travel OS. Traveller: ${TRAV_TXT()}.${P} Work through the request step by step using the context below, then return JSON only: {"steps": ["<3 to 6 short past-tense steps you took, e.g. Checked Day 3 weather: 80% rain>"], "changes": <only the top-level trip fields you changed, same schema and field names as the input>, "summary": "<one or two friendly sentences in first person saying exactly what you changed, with numbers>"}.
+In "changes", give "itinerary" as an object from 0-based day index to the full updated day, e.g. {"2":{"title":"...","stop":1,"blocks":[...]}}, listing only the days you changed. If you change the number of days or the stops, give the full "itinerary" array, the full "stops" array and "days" instead. Arrays such as "stays", "flights" and "gems" are given in full when changed. Leave out every field you did not change.
+Keep everything not affected unchanged, including "id", "origin" and bookings with confirmation codes. Only change the days the request is about. Hotel costs come from "stays" (nightly × nights); keep one stay per base city rather than splitting by night. For hotel budget changes, swap to real hotels that fit and update nightly rates. If you add or move places, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay, never overlapping. If the request is only a question, answer it in "summary" and set "changes" to {}. Always reply with JSON only, even for questions.
 Context: ${agentContext(trip)}
 Recent conversation: ${JSON.stringify(trip.chat.slice(-6).map(m=>({r:m.r,t:m.t})))}
 Request: "${text}"
 Active trip: ${JSON.stringify(forAI(trip))}`,{ms:110000}).catch(async e=>{if(!/json/i.test(String(e&&e.message||e)))throw e;
   return askJSON(ai,`You are the AI travel agent inside Travel OS. Answer the traveller's request about their trip in one or two friendly sentences. Return JSON only: {"summary":"<answer>","steps":[]}.\nContext: ${agentContext(trip)}\nRequest: "${text}"\nTrip: ${trip.title}, ${trip.region}, ${trip.days} days from ${trip.depart}.`,{ms:60000})});
+ if(r&&!r.trip&&r.changes&&typeof r.changes==='object'){const c=r.changes;const base=JSON.parse(JSON.stringify(trip));const out={...base};
+  Object.keys(c).forEach(k=>{if(['id','origin','lens','places','chat','daily','events','ways'].includes(k))return;
+   if(k==='itinerary'&&c[k]&&!Array.isArray(c[k])&&typeof c[k]==='object'){const it=base.itinerary.slice();Object.entries(c[k]).forEach(([i,d])=>{const n=+i;if(n>=0&&n<it.length&&d)it[n]={...it[n],...d}});out.itinerary=it}
+   else out[k]=c[k]});
+  if(Array.isArray(c.itinerary)&&!c.days)out.days=c.itinerary.length;
+  r.trip=Object.keys(c).length?out:null}
  if(r&&!r.trip&&r.summary)return{trip,summary:String(r.summary),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).filter(Boolean).slice(0,8)};
- if(!r||!r.trip)throw new Error('I didn\u2019t get a trip back.');
+ if(!r||!r.trip)throw new Error('Claude didn\u2019t return an updated trip. Try again.');
  const nt=normalize({...r.trip,id:trip.id,origin:trip.origin,lens:trip.lens,places:trip.places,chat:trip.chat,daily:(r.trip.itinerary||[]).length===trip.days?trip.daily:[],depart:r.trip.depart||trip.depart});
  return{trip:nt,summary:String(r.summary||'Done.'),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).filter(Boolean).slice(0,8)};
 }
@@ -1010,9 +1023,10 @@ function healthCheck(trip){
  return out.sort((x,y)=>(x.sev==='warn'?0:1)-(y.sev==='warn'?0:1));
 }
 function Health({trip,onClose,update,ask,setTab,openSettings}){
+ const mref=useRef();useModal(mref,onClose);
  const issues=healthCheck(trip);const warn=issues.filter(i=>i.sev==='warn').length;
  const act=i=>{const f=i.fix;if(f.kind==='local')update(f.fn);else if(f.kind==='agent'){onClose();ask(f.text)}else if(f.kind==='nav'){onClose();setTab(f.tab)}else if(f.kind==='settings'){onClose();openSettings()}};
- return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="hc-t" onClick={onClose}><div className="mcard glass hc" onClick={e=>e.stopPropagation()}>
+ return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="hc-t" onClick={onClose} ref={mref}><div className="mcard glass hc" onClick={e=>e.stopPropagation()}>
   <Kick>Trip check</Kick><h2 id="hc-t">{issues.length?`${warn?warn+' to fix':'Looks good'}${issues.length-warn?`, ${issues.length-warn} to review`:''}`:'All clear'}</h2>
   <p className="lede" style={{fontSize:15}}>Checks times, budget, nights, connections, passport and weather against your plan. Fixes that need judgment go to the agent, and you approve them there.</p>
   {issues.length?<div className="hcl">{issues.map(i=><div key={i.id} className={'hci '+i.sev}><span className="hcd"/><div><b>{i.title}</b><p>{i.detail}</p></div>{i.fix&&<button className={'btn sm'+(i.fix.kind==='local'?' gold':'')} onClick={()=>act(i)}>{i.fix.label}</button>}</div>)}</div>
@@ -1354,10 +1368,10 @@ Return JSON only: {"legs":[{"key":"leg key from the list","options":[{"mode":"fl
      return <div key={i} className={'wo'+(on?' on':'')}><span className="wm" aria-hidden="true">{(MODE[o.mode]||['•'])[0]}</span><div className="wb"><b>{(MODE[o.mode]||[0,o.mode])[1]}{o.operator?` · ${o.operator}`:''}</b><span className="note">{o.min?durTxt(o.min):'time unknown'}{o.freq?` · ${o.freq}`:''}{o.notes?` · ${o.notes}`:''}</span></div>
       <div className="wtags">{isC&&<i className="c">Cheapest</i>}{isF&&<i className="f">Fastest</i>}</div>
       <div className="wp"><b>{c?fmtMoney(c):'—'}</b><span className="note">{o.per==='group'?'per vehicle':`${n>1?n+' people':'1 person'}`}</span></div>
-      {on?<span className="chip e">{I.check} In Day {l.k+1}</span>:<button className="btn sm" onClick={()=>choose(l,o)}>Use this</button>}</div>})}</div>
+      {on?<span className="chip e">{I.check} In Day {l.k+1}</span>:<button className="btn sm" onClick={()=>choose(l,o)}>Add to Day {l.k+1}</button>}</div>})}</div>
     :<p className="note" style={{margin:'6px 0 0'}}>{W.at?'No options came back for this leg. Use the links above.':'Compare to see every way to make this journey.'}</p>}
    </div>})}
-  {W.at>0&&<p className="note">Times and prices are {W.web?'from a live search':'typical estimates'}, not quotes. “Use this” puts the journey in that day and the cost in your budget.</p>}
+  {W.at>0&&<p className="note">Times and prices are {W.web?'from a live search':'typical estimates'}, not quotes. “Add to Day” puts the journey in that day and the cost in your budget.</p>}
  </section>;
 }
 function TransitTab({trip,update,ai,web}){
@@ -1401,12 +1415,12 @@ Return JSON only: {"checked":"what you searched and when","events":[{"date":"YYY
  const tog=c=>setCats(x=>x.includes(c)?x.filter(y=>y!==c):[...x,c]);
  return <section className="events glass st" style={{'--i':1}}>
   <div className="sech"><div><h2>Events & concerts</h2><div className="note">{web?'Searched live for your dates and places.':'Live search isn\u2019t available here, so only well-known recurring events are listed.'}</div></div><button className="btn sm gold" onClick={run} disabled={busy}>{busy?`Searching ${secs}s`:E.at?'Search again':'Find events'}</button></div>
-  <div className="evcats" role="group" aria-label="Event types">{EV_CATS.map(c=><button key={c} className={'tchip'+(pick.includes(c)?' on':'')} aria-pressed={pick.includes(c)} onClick={()=>tog(c)}>{c}</button>)}</div>
+  <div className="evcats" role="group" aria-label="Kinds of event to search for"><span className="note evlab">Search for</span>{EV_CATS.map(c=><button key={c} className={'tchip'+(pick.includes(c)?' on':'')} aria-pressed={pick.includes(c)} onClick={()=>tog(c)}>{c}</button>)}</div>
   {busy&&<Busy secs={secs} limit={150} text={`Looking for ${pick.slice(0,3).join(', ').toLowerCase()}${pick.length>3?' and more':''} on your dates`}/>}
   {err&&<div className="note err" role="alert">{err}</div>}
   {ALL.length>0&&<>
-   <div className="evf">{catsIn.length>2&&catsIn.map(c=><button key={c} className={filter===c?'on':''} onClick={()=>setFilter(c)} aria-pressed={filter===c}>{c}</button>)}<span className="note" style={{marginLeft:'auto'}}>{ALL.length} found{E.at?`, searched ${new Date(E.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}</span></div>
-   {Object.keys(byDay).sort((a,b)=>a-b).map(k=><div key={k} className="evday"><button className="evdh" onClick={()=>goDay&&goDay(+k)}>Day {+k+1}, {parseD(addDays(trip.depart,+k)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}, in {trip.stops[trip.itinerary[k].stop].name}</button>
+   <div className="evf">{catsIn.length>2&&<span className="note evlab">Show</span>}{catsIn.length>2&&catsIn.map(c=><button key={c} className={filter===c?'on':''} onClick={()=>setFilter(c)} aria-pressed={filter===c}>{c}</button>)}<span className="note" style={{marginLeft:'auto'}}>{ALL.length} found{E.at?`, searched ${new Date(E.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}</span></div>
+   {Object.keys(byDay).sort((a,b)=>a-b).map(k=><div key={k} className="evday"><button className="evdh" onClick={()=>goDay&&goDay(+k)}>Day {+k+1}, {parseD(addDays(trip.depart,+k)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}{(()=>{const st=trip.stops[trip.itinerary[k].stop];return st&&st.kind!=='hub'&&!/airport/i.test(st.name)?`, in ${st.name}`:''})()}</button>
     {byDay[k].map((e,i)=><div key={i} className="evi"><div style={{flex:1,minWidth:0}}><span className="evk">{e.cat}</span><b>{e.name}</b><span className="note">{[[e.venue,e.city].filter(Boolean).join(', '),e.time&&'at '+e.time,e.price].filter(Boolean).join(', ')}</span>{e.note&&<span className="why">{e.note}</span>}</div>
      <div className="fa">{added[e.name+e.date]?<span className="chip e">Added {added[e.name+e.date]}</span>:<button className="btn sm" onClick={()=>add(e)}>Add to Day {+k+1}</button>}{e.live&&safeUrl(e.url)?<a className="lnk" href={e.url} target="_blank" rel="noopener">{/ticket/i.test(e.url)?'Tickets':'Details'} {I.ext}</a>:<a className="lnk" href={gSearch(`${e.name} ${e.venue} ${e.date} tickets`)} target="_blank" rel="noopener">Find tickets {I.ext}</a>}</div></div>)}</div>)}
    {!items.length&&<p className="note">Nothing in this category.</p>}
@@ -1414,9 +1428,24 @@ Return JSON only: {"checked":"what you searched and when","events":[{"date":"YYY
   </>}
  </section>;
 }
+function Facts({trip,ai,web,update}){
+ const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');const F=trip.facts;
+ const places=[...new Set(trip.stops.filter(x=>x.kind!=='hub').map(x=>x.name))].slice(0,6);
+ const run=async()=>{if(!ai){setErr('Fun facts need Claude, and it isn\u2019t available in this view.');return}setBusy(true);setErr('');
+  try{const r=await askJSON(ai,`You find fun facts for Travel OS. For each place below, give two short, surprising and true facts a traveller would enjoy, each one or two sentences. ${web?'Use web search and give the page that confirms each fact as "url". Leave out any fact you cannot confirm.':'Only give well-established facts you are certain of, and leave "url" empty.'} No filler words. Return JSON only: {"facts":[{"place":"","fact":"","url":""}]}.
+Places: ${places.join('; ')} (${trip.region}).`,{ms:90000,web});
+   const items=(r&&r.facts||[]).filter(f=>f&&f.fact&&(!web||safeUrl(f.url)));if(!items.length)throw new Error('Claude couldn\u2019t confirm any facts for these places. Try again later.');
+   update(t=>({...t,facts:{at:Date.now(),web,items}}),true)}catch(x){setErr(aiErr(x))}setBusy(false)};
+ const by={};F.items.forEach(f=>{(by[f.place]=by[f.place]||[]).push(f)});
+ return <section className="facts glass st" style={{'--i':2}}>
+  <div className="sech"><div><h2>Fun facts</h2><div className="note">{F.at?(F.web?'Each fact links to the page that confirms it.':'From Claude’s knowledge, without live sources.'):`Two facts each for ${places.slice(0,3).join(', ')}${places.length>3?' and more':''}.`}</div></div><button className="btn sm" onClick={run} disabled={busy}>{busy?`Finding facts ${secs}s`:F.at?'New facts':'Get fun facts'}</button></div>
+  {err&&<div className="note err" role="alert">{err}</div>}
+  {Object.entries(by).map(([p,L])=><div key={p} className="fplace"><b>{p}</b><ul>{L.map((f,i)=><li key={i}>{f.fact}{F.web&&f.url&&<> <a className="lnk" href={f.url} target="_blank" rel="noopener">Source {I.ext}</a></>}</li>)}</ul></div>)}
+ </section>;
+}
 function GemsTab({trip,day,ai,web,update,goDay}){
  const T={view:'The view',food:'At the table',hidden:'Off the map'};
- return <div><Events trip={trip} ai={ai} web={web} update={update} goDay={goDay}/><Lens trip={trip} day={day} ai={ai} web={web} update={update}/>
+ return <div><Events trip={trip} ai={ai} web={web} update={update} goDay={goDay}/><Facts trip={trip} ai={ai} web={web} update={update}/><Lens trip={trip} day={day} ai={ai} web={web} update={update}/>
   {trip.gems.length>0&&<><div className="sech" style={{marginTop:18}}><h2>Saved gems</h2></div><div className="gemg">{trip.gems.map((x,i)=><article key={x.name+i} className="gem glass"><button className="del" onClick={()=>update(t=>({...t,gems:t.gems.filter((_,j)=>j!==i)}))} aria-label={'Remove '+x.name}>{I.x}</button><div className="ty">{T[x.type]} · {trip.stops[x.stop].name}</div><h3>{x.name}</h3><p>{x.note}</p></article>)}</div></>}
  </div>;
 }
@@ -1515,7 +1544,7 @@ function App({boot}){
   else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.setMode('world');g.flyTo(home.lat,home.lon,false,2.6);g.fitAlt=2.6}
   const n=explore?places.length+1:trip&&view==='trip'?trip.stops.length+1:1;g.labels=labels.current.slice(0,n)},[geoKey]);
  const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);setView('trip');setTab('itin');const si=trip.itinerary[k].stop,s=trip.stops[si];const g=globe.current;if(g){g.flyTo(s.lat,s.lon,false,Math.max(.2,g.fitAlt*.85));g.setActive(si+1)}},[trip]);
- const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setView('trip');setTab('itin');say(`${t.title} is loaded. Flying there now.`)};
+ const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setView('trip');setTab('itin');say(`${t.title} is open.`)};
  const clear=()=>{setTrip(null);setView('discover')};
  const tripDoc=id=>'data/users/'+dbr.current.uid+'/trip_'+id.replace(/[^\w-]/g,'_');
  const delTrip=id=>{const t=libRef.current.find(x=>x.id===id);const D=[...new Set([...store.get('deleted',[]),id])];store.set('deleted',D);
