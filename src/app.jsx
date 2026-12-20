@@ -867,6 +867,7 @@ function Onboarding({home,setHome,trav,setTrav,cur,setCur,units,setUnits,ai,onDo
   <div className="pchips">{PREF_CHIPS.map(x=>{const on=fold(pf).includes(fold(x));return <button type="button" key={x} className={'tchip'+(on?' on':'')} aria-pressed={on} onClick={()=>setPf(v=>on?v.split(/,\s*/).filter(y=>fold(y)!==fold(x)).join(', '):(v.trim()?v.trim().replace(/,$/,'')+', ':'')+x)}>{x}</button>})}</div>
   <div className="mrow"><div className="fld"><span>Show prices in</span><div className="seg" role="group">{['USD','EUR','INR'].map(o=><button type="button" key={o} className={cu===o?'on':''} onClick={()=>setCu(o)} aria-pressed={cu===o}>{o==='USD'?'$ USD':o==='EUR'?'€ EUR':'₹ INR'}</button>)}</div></div>
    <div className="fld"><span>Temperatures</span><div className="seg" role="group">{[['F','°F'],['C','°C']].map(([k,l])=><button type="button" key={k} className={u===k?'on':''} onClick={()=>setU(k)} aria-pressed={u===k}>{l}</button>)}</div></div></div>
+  {!first&&<InstallApp/>}
   {err&&<div className="note err" role="alert">{err}</div>}
   <div className="mact">{!first&&<button type="button" className="btn" onClick={onDone}>Cancel</button>}{first&&<button type="button" className="btn" onClick={onDone}>Skip for now</button>}<button className="btn gold" disabled={busy}>{busy?'Finding your airport…':first?'Start planning':'Save settings'}</button></div>
   {!first&&wipe&&<div className="wipe">{wq===0?<button type="button" className="lnkb danger" onClick={()=>setWq(1)}>Delete all my data…</button>
@@ -1536,6 +1537,16 @@ function Gate({state,retry}){
    <div className="mact"><button type="button" className="btn" onClick={()=>setGs(false)}>How Travel OS works</button><button className="btn gold" onClick={retry}>I’ve signed in, check again</button></div></>}
  </div></div>;
 }
+/* app icon for the installed desktop app: light or dark to match the system */
+const iconUrl=async dark=>{const r=await fetch(dark?'icon-dark.png':'icon-light.png');if(!r.ok)throw new Error('icon');const b=await r.blob();return await new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(b)})};
+const DESK={p:null,get(){if(!this.p)this.p=(window.claude&&window.claude.use?window.claude.use('desktop'):Promise.resolve(null)).catch(()=>null);return this.p}};
+function InstallApp(){
+ const[st,setSt]=useState(null);const[d,setD]=useState(null);
+ useEffect(()=>{let on=true;DESK.get().then(x=>{if(!on||!x||x.fs||!x.install)return;setD(x);x.install.state().then(v=>on&&setSt(v)).catch(()=>{})});return()=>{on=false}},[]);
+ if(!d||!(st==='available'||(st==='installed'&&d.install.open)))return null;
+ const go=()=>(st==='installed'?d.install.open():d.install.request()).then(v=>{if(v==='installed')setSt('installed')}).catch(()=>{});
+ return <div className="fld"><span>Desktop app</span><button type="button" className="btn" onClick={go}>{st==='installed'?'Open the Travel OS app':'Install Travel OS as an app'}</button></div>;
+}
 function App({boot}){
  const safe=(f,d)=>{try{return f()}catch(e){return d}};
  const[home,setHomeS]=useState(()=>{const h=boot.home||store.get('home',null);return h&&isFinite(+h.lat)?h:BOS});
@@ -1545,6 +1556,8 @@ function App({boot}){
  const[obOpen,setObOpen]=useState(()=>!store.get('onboarded',false));const[obFirst,setObFirst]=useState(()=>!store.get('onboarded',false));const[keysOpen,setKeysOpen]=useState(false);
  const[trav,setTravS]=useState(()=>{const t=store.get('trav',null);return t&&t.passport?t:{passport:'United States',status:''}});const setTrav=t=>{setTravS(t);store.set('trav',t)};
  TRAV=trav;PREFS=trav.prefs||'';
+ useEffect(()=>{let mq=null;const set=()=>DESK.get().then(d=>{if(d&&d.app&&d.app.dock)iconUrl(!mq||mq.matches).then(u=>d.app.dock.setIcon(u)).catch(()=>{})});
+  try{mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener('change',set)}catch(e){}set();return()=>{try{mq&&mq.removeEventListener('change',set)}catch(e){}}},[]);
  const[healthOpen,setHealthOpen]=useState(false);const tabsRef=useRef();const[agentAsk,setAgentAsk]=useState(null);
  const[runs,setRunsS]=useState(()=>store.get('evals',[]));const setRuns=f=>setRunsS(R=>{const n=typeof f==='function'?f(R):f;store.set('evals',n);return n});
  const loadLib=()=>{const saved=store.get('library',null);const gone=store.get('deleted',[]);const L=PRESETS_N.filter(p=>!gone.includes(p.id));if(Array.isArray(saved))saved.forEach(x=>{try{const n=normalize(x);if(gone.includes(n.id))return;const i=L.findIndex(y=>y.id===n.id);if(i>=0)L[i]=n;else L.push(n)}catch(e){}});return L};

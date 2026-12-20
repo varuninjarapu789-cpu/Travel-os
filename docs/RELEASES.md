@@ -1,0 +1,87 @@
+# Release notes
+
+Newest first. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
+
+## v20.4: Desktop polish
+- Brighter, slightly bolder icon so it stands out in the Dock.
+- Pop-up messages appear at the top of the globe instead of covering the AI Travel Agent bar.
+- Globe labels move clear of the Stops panel instead of hiding behind it.
+
+## v20.3: App icon
+- A gold ornament icon with a compass and a plane, in light and dark versions that follow the computer's appearance setting.
+- A simpler version without text for small sizes such as the browser tab.
+- "Install Travel OS as an app" button in Settings.
+
+## v20: First-run guide and clearer dates
+- Discover dates: a Flexible / Exact dates switch. Flexible asks for a month and length; Exact asks for leave and return dates and counts the days.
+- A four-step guide to how Travel OS works, shown before sign-in and before profile setup, and available from Settings.
+- Body text in a readable sans typeface; headings keep the serif.
+- A preview picture for shared links.
+- Fixed: a signed-out first-time visitor saw profile setup covering the sign-in screen.
+
+## v19: Fixes from a check of real trips
+- Trips inside the country you live in show as domestic instead of "Visa required".
+- Travel-time check counts the whole journey (walk, train, Tube) against door-to-door estimates; intercity trains use realistic speeds.
+- Rain warnings only for real rain; typical-weather rain is grouped into one note. Important problems are listed first.
+- When the plan checks in at hotels missing from Where to Stay, Trip check adds them in one click. New trips do this automatically.
+- Trips that have ended are no longer checked.
+
+## v18: Design pass and cheaper agent edits
+- Ran every design review: accessibility, design system, UX copy, critique, handoff.
+- Contrast: failing text samples went from 102 to 4, and the remaining 4 are measuring errors (coloured dots, a globe label mid-animation).
+- Design tokens: 71 colours down to 50; 28 font sizes down to 12; 22 corner radii down to 17.
+- Copy: buttons name their outcome ("Add to Day 3", "Re-check entry rules", "Set home airport"). Errors say what happened and what to do.
+- Fun facts per place, each linked to the page that confirms it. Facts without a source are dropped.
+- Agent edits now return only the days that changed, instead of the whole trip.
+- Tablet: Trip check and top-bar buttons meet the 44 px touch size.
+- Events: "Search for" and "Show" labels separate the two rows of chips. Airport stops no longer appear as an event's city.
+
+## v17: Travel-time check
+- Trip check compares each journey against the time the plan allows, using the mode the plan names (train, bus, car, flight).
+- New trips get an automatic fix pass for budget and timing before you see them.
+
+## v16: Two devices, safety, sourced events
+- Edits on two devices are merged at the day level.
+- A guard against instructions hidden in pasted emails and web pages.
+- Every event must come with a source page for that exact date.
+- Calendar file keeps non-Latin text and can't be broken by odd characters.
+
+## v15: Usage log and clearer failures
+- An AI usage log you can export.
+- Plain-language messages when AI is busy, offline or returns something unusable.
+
+## v14: Test fixes and phone layout
+- 16 fixes from the security, usability and logic review.
+- Phone layout rebuilt: More menu, 44 px touch targets, toast placement.
+- Budget fit check. AI-slop wording removed.
+
+## v13 and v13.1: Sign-in
+- Sign in with Claude to use the app. Each account's trips are private.
+- Quality scorecard visible to the owner only.
+- v13.1 fixed the globe not drawing behind the sign-in screen.
+
+## v12: Ways to travel
+- Your own trips in Compare. Visible delete.
+- Flight, train, bus, ferry and car options per leg.
+- Booking and flight links fixed.
+
+## v11: Planning fixes
+- Delete trips. One hotel per stop. End date. Trip type and budget picker.
+- Events on your trip days. PDF export fixes.
+
+## v10: Agent review and trip check
+- The agent proposes changes; you tick what to apply.
+- Trip check, booking inbox, preferences, quality scorecard.
+
+## v9: Everyday polish
+- Undo, account sync, first-run guide, keyboard shortcuts, drag and drop, calendar export, trip compare.
+
+## v1 to v8: From prototype to planner
+- v1: First build. Globe, itinerary, budget.
+- Simplified layout and fixed switching between trips.
+- Trips anywhere in the world (no longer only Italy), with flights, stays, Local Lens and restaurants.
+- Local Lens with several picks at once, From and To on Discover, live USD, EUR and INR rates, weather and events per day.
+- Route map per day.
+- Visa and passport settings, a single planning page, a realistic globe.
+- Restored features lost in the redesign. Sharper globe when zoomed.
+- Full desktop test and fixes.

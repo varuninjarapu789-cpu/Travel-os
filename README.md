@@ -1,0 +1,102 @@
+<p align="center">
+  <img src="docs/design/app-icon.png" width="112" alt="Travel OS app icon">
+</p>
+
+<h1 align="center">Travel OS</h1>
+
+<p align="center">
+  A desktop travel planner with a 3D globe and an AI travel agent you stay in control of.<br>
+  Planned, tested and shipped by a non-technical project manager, built with Claude.
+</p>
+
+<p align="center">
+  <a href="docs/CASE_STUDY.md">Case study</a> ·
+  <a href="docs/AI_DESIGN.md">How the AI works</a> ·
+  <a href="docs/TEST_REPORT.md">Test report</a> ·
+  <a href="docs/RELEASES.md">Release notes</a>
+</p>
+
+![Travel OS as a desktop app](screenshots/desktop-app.png)
+
+## What it does
+
+Enter where you're leaving from, rough dates, a budget and a vibe. Travel OS drafts a day-by-day trip, finds stays, fares and events, checks the plan for problems, and lets an AI travel agent make changes. You see every change before it's applied.
+
+| Area | What the traveller gets |
+|---|---|
+| Plan | A day-by-day itinerary from a short form, with flexible or exact dates, round trip or one way, and a budget |
+| Where to stay | One stay per stop, with check-in and check-out dates |
+| Gems & events | Events on your exact dates, local picks, and fun facts, each linked to the page that confirms it |
+| Transport | Flight, train, bus, ferry and car options per leg, with rough time and cost |
+| Budget & visa | A running budget, entry rules for your passport and residence, live USD, EUR and INR rates |
+| Trip check | About 15 rules that flag overlaps, impossible travel times, nights without a stay, over-budget plans and passport issues |
+| AI travel agent | Changes in plain words, shown as a list you approve; Undo is always there |
+| Booking inbox | Paste a confirmation email and the flight or hotel is added |
+| Compare and export | Trips side by side; PDF itinerary and calendar file |
+
+<table>
+  <tr>
+    <td><img src="screenshots/03-itinerary.png" alt="Itinerary"></td>
+    <td><img src="screenshots/08-trip-check.png" alt="Trip check"></td>
+    <td><img src="screenshots/phone-4trip.png" alt="Phone layout" width="220"></td>
+  </tr>
+  <tr>
+    <td align="center">Itinerary on the globe</td>
+    <td align="center">Trip check</td>
+    <td align="center">Phone layout</td>
+  </tr>
+</table>
+
+## Why I built it
+
+I run operations and AI data delivery programs for large technology and healthcare clients. I wanted to see how far I could take a real product with Claude as my build partner, while running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics.
+
+## How it was run
+
+| Practice | In this project |
+|---|---|
+| Releases | 20 versions, each with scope, testing and release notes ([RELEASES.md](docs/RELEASES.md)) |
+| Testing | 333 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
+| Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
+| Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
+| AI quality | A 30-case scorecard, a usage log, and a token report per trip ([AI design](docs/AI_DESIGN.md), [tokens](docs/TOKEN_REPORT.md)) |
+| Research | A 5-person usability test kit with SUS survey, ready to run ([research](docs/research)) |
+
+## Numbers
+
+| Measure | Result |
+|---|---|
+| Automated checks passing | 333 of 333 |
+| Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
+| Text contrast failures | 102 → 4, and those 4 are measuring errors |
+| AI scorecard | 47% of strict cases passed at v10; being rerun |
+| Typical trip | About 23,000 tokens and 18 AI requests to plan and refine |
+| Usability test | Planned with 5 people; not yet run |
+
+## Privacy and safety
+
+- Each person signs in with their own Claude account; trips are stored privately per person.
+- No API keys exist anywhere in the app, and AI use counts against the viewer's own Claude plan.
+- Every AI request carries a guard against instructions hidden in pasted emails or web pages.
+- Events and facts without a confirming source are dropped.
+
+More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Repository
+
+| Folder | What's inside |
+|---|---|
+| [`src/`](src) | The app: page and styles, app source, globe map, icons |
+| [`docs/`](docs) | Case study, AI design, architecture, token report, release notes, test report, backlog |
+| [`docs/design/`](docs/design) | Critique, design system, accessibility audit, UX copy, handoff spec, icon and logo sources |
+| [`docs/research/`](docs/research) | Usability test kit, synthesis template, SUS scoring sheet |
+| [`screenshots/`](screenshots) | Desktop app, desktop screens, phone screens |
+| [`tests/`](tests) | Automated browser checks and a sample trip |
+
+## Using it
+
+Travel OS runs inside Claude as an artifact and can be installed as a desktop app from the Claude desktop app. Anyone the owner invites can use it with their own Claude account; a free plan works.
+
+## Credits
+
+Planned, specified, tested and shipped by Varun Injarapu. Built with Claude.

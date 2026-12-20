@@ -1,0 +1,452 @@
+{
+ "archetype": "Custom trip",
+ "title": "Two Days, Two Skylines (sample)",
+ "region": "New York & New Jersey, United States",
+ "mood": "city",
+ "people": "Friends",
+ "depart": "2030-12-25",
+ "blurb": "A winter-lit dash from Manhattan's holiday windows to Jersey City's Hudson waterfront, walked on foot and finished with a Liberty skyline farewell.",
+ "weather": {
+  "temp": 3,
+  "cond": "Cold, partly cloudy",
+  "hi": 6,
+  "lo": -1
+ },
+ "visa": {
+  "status": "domestic",
+  "label": "US H-1B holder: no new visa needed",
+  "notes": "Travelling within the US, so no entry visa is needed. Carry your Indian passport, H-1B approval notice (I-797) and a valid ID. A REAL ID or passport is needed for the domestic flight or train. Check that your H-1B stamp or status is valid if you plan any international trips.",
+  "passportMonths": 0,
+  "for": "india|us h-1b visa"
+ },
+ "stops": [
+  {
+   "name": "New York Penn Station",
+   "code": "NYP",
+   "lat": 40.7506,
+   "lon": -73.9935,
+   "kind": "hub"
+  },
+  {
+   "name": "Greenwich Village, Manhattan",
+   "code": "",
+   "lat": 40.7336,
+   "lon": -74.0027,
+   "kind": "stay"
+  },
+  {
+   "name": "Midtown Manhattan",
+   "code": "",
+   "lat": 40.758,
+   "lon": -73.9855,
+   "kind": "day"
+  },
+  {
+   "name": "Jersey City Downtown",
+   "code": "",
+   "lat": 40.7178,
+   "lon": -74.0431,
+   "kind": "day"
+  },
+  {
+   "name": "Newark Liberty International",
+   "code": "EWR",
+   "lat": 40.6895,
+   "lon": -74.1745,
+   "kind": "hub"
+  }
+ ],
+ "itinerary": [
+  {
+   "title": "Manhattan lights",
+   "stop": 1,
+   "blocks": [
+    [
+     "06:30",
+     "08:30",
+     "transit",
+     "Early bus or train from Boston to New York Penn"
+    ],
+    [
+     "08:45",
+     "09:30",
+     "transit",
+     "Subway to Greenwich Village"
+    ],
+    [
+     "09:30",
+     "10:30",
+     "stay",
+     "Drop bags at the hotel and warm up"
+    ],
+    [
+     "10:30",
+     "13:00",
+     "explore",
+     "Walk Washington Square, Bleecker Street and the West Village"
+    ],
+    [
+     "13:00",
+     "14:00",
+     "dine",
+     "Lunch at Joe's Pizza on Carmine Street"
+    ],
+    [
+     "14:00",
+     "15:00",
+     "buffer",
+     "Rest break at the hotel"
+    ],
+    [
+     "15:00",
+     "18:00",
+     "explore",
+     "Walk the High Line, Chelsea Market and Hudson Yards"
+    ],
+    [
+     "18:30",
+     "19:30",
+     "explore",
+     "Midtown holiday windows and Rockefeller Center tree"
+    ],
+    [
+     "19:30",
+     "21:00",
+     "dine",
+     "Dinner in Midtown"
+    ]
+   ]
+  },
+  {
+   "title": "Hudson crossing and home",
+   "stop": 3,
+   "blocks": [
+    [
+     "08:30",
+     "09:30",
+     "stay",
+     "Breakfast and check-out in Greenwich Village"
+    ],
+    [
+     "09:30",
+     "10:15",
+     "transit",
+     "PATH train from Christopher Street to Grove Street, Jersey City"
+    ],
+    [
+     "10:15",
+     "12:00",
+     "explore",
+     "Exchange Place and Hudson waterfront walk with Manhattan views"
+    ],
+    [
+     "12:00",
+     "13:00",
+     "dine",
+     "Lunch in Downtown Jersey City"
+    ],
+    [
+     "13:00",
+     "13:45",
+     "buffer",
+     "Coffee and rest before heading out"
+    ],
+    [
+     "13:45",
+     "14:45",
+     "transit",
+     "PATH and NJ Transit to Newark Airport"
+    ],
+    [
+     "15:00",
+     "16:30",
+     "buffer",
+     "Airport check-in and security"
+    ],
+    [
+     "17:30",
+     "18:50",
+     "transit",
+     "Flight EWR to Boston (BOS)"
+    ]
+   ]
+  }
+ ],
+ "budget": {
+  "flights": 300,
+  "stays": 0,
+  "food": 150,
+  "experiences": 40,
+  "transit": 60
+ },
+ "cap": 700,
+ "stays": [
+  {
+   "id": "3y1g9jx",
+   "name": "The Marlton Hotel",
+   "area": "Greenwich Village (West 8th St)",
+   "checkin": "2030-12-25",
+   "checkout": "2030-12-26",
+   "nightly": 312,
+   "code": "",
+   "kind": "Hotel"
+  }
+ ],
+ "gems": [
+  {
+   "name": "Washington Square Arch at dusk",
+   "type": "view",
+   "stop": 1,
+   "note": "Lit up in winter, it frames the Empire State Building down Fifth Avenue."
+  },
+  {
+   "name": "Chelsea Market",
+   "type": "food",
+   "stop": 1,
+   "note": "Old Nabisco factory with food stalls and a good rest stop on the way to the High Line."
+  },
+  {
+   "name": "Pier 25 Hudson River Park",
+   "type": "view",
+   "stop": 1,
+   "note": "A quiet river-side stretch with sunset views toward New Jersey."
+  },
+  {
+   "name": "Liberty State Park Promenade",
+   "type": "view",
+   "stop": 3,
+   "note": "One of the best views of the Statue of Liberty and the Lower Manhattan skyline."
+  },
+  {
+   "name": "Van Vorst Park",
+   "type": "hidden",
+   "stop": 3,
+   "note": "A leafy historic square in Downtown Jersey City with brownstones and local cafes."
+  }
+ ],
+ "emergency": {
+  "general": "911",
+  "police": "911",
+  "ambulance": "911"
+ },
+ "tz": -5,
+ "tzName": "America/New_York",
+ "currencyLocal": "USD",
+ "fx": 1,
+ "plug": "Type A / B",
+ "origin": {
+  "name": "Boston",
+  "code": "BOS",
+  "lat": 42.364,
+  "lon": -71.005
+ },
+ "flights": [
+  {
+   "id": "uimajei",
+   "airline": "Amtrak Northeast Regional",
+   "num": "",
+   "from": "BOS",
+   "to": "NYP",
+   "dep": "2030-12-26T06:50",
+   "arr": "2030-12-26T10:51",
+   "code": "",
+   "seat": "",
+   "price": 600
+  },
+  {
+   "id": "uhwayvf",
+   "airline": "Amtrak Northeast Regional",
+   "num": "",
+   "from": "EWR",
+   "to": "BOS",
+   "dep": "2030-12-27T12:00",
+   "arr": "",
+   "code": "",
+   "seat": "",
+   "price": 0
+  }
+ ],
+ "id": "sample-nyc",
+ "tripType": "round",
+ "days": 2,
+ "daily": [
+  {
+   "date": "2030-12-25",
+   "hi": 10,
+   "lo": 2,
+   "cond": "Very windy with rain",
+   "rain": 60,
+   "kind": "forecast",
+   "events": [
+    {
+     "name": "Christmas Day",
+     "where": "Citywide",
+     "time": "all day",
+     "note": "US public holiday, so many shops and offices are closed, though some restaurants stay open.",
+     "url": ""
+    },
+    {
+     "name": "WE STAND: Public Art Exhibition Celebrating Women Visionaries",
+     "where": "Washington Square Park",
+     "time": "all day",
+     "note": "Free outdoor art exhibition listed for this date. Check the listing for its run dates.",
+     "url": "https://events.bxtimes.com/communities/new-york-metro-area/nyc/manhattan/greenwich-village/"
+    }
+   ]
+  },
+  {
+   "date": "2030-12-26",
+   "hi": 8,
+   "lo": 2,
+   "cond": "Mostly cloudy",
+   "rain": 10,
+   "kind": "forecast",
+   "events": [
+    {
+     "name": "Christmas Comedy Show & Dinner",
+     "where": "The Factory Restaurant & Lounge, downtown Jersey City",
+     "time": "evening",
+     "note": "Dinner and stand-up comedy, with an after-party until 2am.",
+     "url": "https://www.destinationjerseycity.com/10-exciting-things-to-do-in-jersey-city-this-week-december-20-26-2026/"
+    },
+    {
+     "name": "Annual Kwanzaa Celebration",
+     "where": "Jersey City Free Public Library, Miller Branch (489 Bergen Ave)",
+     "time": "6:00 PM",
+     "note": "Community Kwanzaa event. The listing says the time may vary.",
+     "url": "https://venunite.com/events/annual-kwanzaa-celebration"
+    }
+   ]
+  }
+ ],
+ "ways": {
+  "at": 1797714203939,
+  "web": true,
+  "legs": [
+   {
+    "key": "out",
+    "options": [
+     {
+      "mode": "train",
+      "operator": "Amtrak",
+      "min": 330,
+      "price": 95,
+      "per": "person",
+      "freq": "about hourly, reduced schedule on Dec 25",
+      "notes": "Estimated fare and time. Check the Christmas Day timetable and book early. Penn Station is a short subway or taxi ride from the Village."
+     },
+     {
+      "mode": "bus",
+      "operator": "FlixBus",
+      "min": 340,
+      "price": 40,
+      "per": "person",
+      "freq": "several a day",
+      "notes": "Estimated fare and time. Cheapest option, but Christmas Day service may be limited. Confirm the drop-off point in Manhattan."
+     },
+     {
+      "mode": "flight",
+      "operator": "Delta Air Lines",
+      "min": 250,
+      "price": 190,
+      "per": "person",
+      "freq": "several a day, fewer on Dec 25",
+      "notes": "Estimated fare and time. BOS to LaGuardia. It saves little time once airport transfers are counted, and holiday fares are high."
+     },
+     {
+      "mode": "car",
+      "operator": "",
+      "min": 270,
+      "price": 260,
+      "per": "group",
+      "freq": "on demand",
+      "notes": "Estimated total for rental, fuel and tolls. Village parking is costly and adds roughly $60 a day. Christmas Day roads are usually light."
+     },
+     {
+      "mode": "taxi",
+      "operator": "",
+      "min": 270,
+      "price": 700,
+      "per": "group",
+      "freq": "on demand",
+      "notes": "Estimated price for an XL rideshare or pre-booked car. Agree a flat fare in advance."
+     }
+    ]
+   },
+   {
+    "key": "m1-3-1",
+    "options": [
+     {
+      "mode": "train",
+      "operator": "PATH",
+      "min": 30,
+      "price": 3,
+      "per": "person",
+      "freq": "every 10-30 min, with a holiday schedule",
+      "notes": "Estimated time. Take PATH from Christopher St or 9th St to Grove St. Fares are cheap and you can walk to Downtown Jersey City."
+     },
+     {
+      "mode": "taxi",
+      "operator": "",
+      "min": 25,
+      "price": 40,
+      "per": "group",
+      "freq": "on demand",
+      "notes": "Estimated price. Use an XL rideshare for four people with luggage. Tunnel traffic can add time."
+     }
+    ]
+   },
+   {
+    "key": "home",
+    "options": [
+     {
+      "mode": "train",
+      "operator": "Amtrak",
+      "min": 340,
+      "price": 90,
+      "per": "person",
+      "freq": "about hourly from Newark Penn",
+      "notes": "Estimated fare and time. Take PATH from Jersey City to Newark Penn, then Amtrak to South Station. Book ahead for the best fares."
+     },
+     {
+      "mode": "bus",
+      "operator": "FlixBus",
+      "min": 350,
+      "price": 40,
+      "per": "person",
+      "freq": "several a day",
+      "notes": "Estimated fare and time. Check whether the nearest pickup is Newark or Manhattan. Allow extra time for traffic."
+     },
+     {
+      "mode": "flight",
+      "operator": "JetBlue",
+      "min": 260,
+      "price": 150,
+      "per": "person",
+      "freq": "several a day from Newark (EWR)",
+      "notes": "Estimated fare and time. EWR to BOS. Allow time for the airport transfer and check-in."
+     },
+     {
+      "mode": "car",
+      "operator": "",
+      "min": 290,
+      "price": 260,
+      "per": "group",
+      "freq": "on demand",
+      "notes": "Estimated total for rental, fuel and tolls. Pick up in Jersey City to avoid Manhattan traffic. A one-way drop-off fee may apply."
+     },
+     {
+      "mode": "taxi",
+      "operator": "",
+      "min": 290,
+      "price": 700,
+      "per": "group",
+      "freq": "on demand",
+      "notes": "Estimated price for an XL rideshare or pre-booked car. Agree a flat fare in advance."
+     }
+    ]
+   }
+  ],
+  "chosen": {}
+ }
+}

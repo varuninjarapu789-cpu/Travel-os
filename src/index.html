@@ -918,6 +918,7 @@ kbd{display:inline-grid;place-items:center;min-width:44px;padding:3px 8px;border
 .gdots{display:flex;gap:6px;margin:6px 0 16px}.gdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22)}.gdots i.on{background:var(--gold);width:18px;border-radius:3px}
 .gcard .mact,.guide .mact{display:flex;justify-content:space-between;gap:10px;margin-top:8px}.ghelp{float:right;margin-top:-4px}
 
+@media(min-width:601px){html body .toast{top:66px;bottom:auto;left:50%;right:auto;margin-left:0;transform:translate(-50%,-12px)}html body .toast.on{transform:translate(-50%,0)}}@media(min-width:1101px){html body .toast{left:38%;max-width:440px}}
 /* copilot */
 .copi{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(700px,calc(100% - 120px));z-index:7;margin-left:39px}
 .copi form{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;transition:box-shadow .4s}
@@ -1072,9 +1073,11 @@ class Globe{
  }
  placeLabels(){
   const q=new THREE.Quaternion();this.world.getWorldQuaternion(q);const wp=new THREE.Vector3(),n=new THREE.Vector3(),dir=new THREE.Vector3();
+  const cr=this.r.domElement.getBoundingClientRect(),avoid=[...document.querySelectorAll('.hud,.gctl')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).map(r=>({l:r.left-cr.left,t:r.top-cr.top,r:r.right-cr.left,b:r.bottom-cr.top}));
   const placed=[],order=this.pins.map((p,i)=>i).sort((a,b)=>(this.pins[b].on?1:0)-(this.pins[a].on?1:0));
   order.forEach(i=>{const p=this.pins[i],el=this.labels[i];if(!el)return;p.pin.getWorldPosition(wp);n.copy(p.n).applyQuaternion(q);dir.copy(this.cam.position).sub(wp).normalize();const f=n.dot(dir);wp.project(this.cam);const x=(wp.x*.5+.5)*this.w,y=(-wp.y*.5+.5)*this.h;
-   const right=x<this.w-230;const lx=right?x+18:x-18-(el.offsetWidth||180),ly=y-(el.offsetHeight||48)-20;
+   const right=x<this.w-230,ow=el.offsetWidth||180,oh=el.offsetHeight||48;let lx=right?x+18:x-18-ow,ly=y-oh-20;
+   avoid.forEach(o=>{if(lx<o.r&&lx+ow>o.l&&ly<o.b&&ly+oh>o.t){if(x>=o.r-60&&o.r+8+ow<this.w)lx=o.r+8;else if(o.b+8+oh<this.h)ly=Math.max(ly,o.b+8)}});
    const hit=placed.some(o=>lx<o[2]&&lx+(el.offsetWidth||180)>o[0]&&ly<o[3]&&ly+(el.offsetHeight||48)>o[1]);let op=f>.08&&wp.z<1?Math.min(1,(f-.08)*5):0;if(hit&&!p.on)op=0;else if(op>0)placed.push([lx,ly,lx+(el.offsetWidth||180),ly+(el.offsetHeight||48)]);
    el.style.transform=`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;el.style.opacity=op;el.style.pointerEvents=op>.5?'auto':'none'});
  }
