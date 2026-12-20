@@ -142,6 +142,7 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - Planned, specified, tested and shipped by Varun Injarapu. Built with Claude.
 - Libraries: [three.js](https://threejs.org) (MIT), [React](https://react.dev) (MIT), [jsPDF](https://github.com/parallax/jsPDF) (MIT).
+- Globe image (`src/earth.jpg`): NASA Blue Marble imagery, courtesy of [NASA Visible Earth](https://visibleearth.nasa.gov/collection/1484/blue-marble). NASA imagery is generally not under copyright in the United States, so this image is not covered by the project's MIT license. Use of the image does not imply NASA endorsement.
 - Typefaces: Cormorant Garamond, Instrument Sans and JetBrains Mono, from Google Fonts (SIL Open Font License).
 
 ## Contributing
