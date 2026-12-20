@@ -4,18 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Travel OS</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" type="image/png" href="icon-small-light.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="icon-small-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-dark.png">
 <meta name="claude:search" content="Travel OS is a dark, desktop-style travel planner with a tilted 3D satellite globe beside a tabbed trip panel. You plan one-way or round trips with dates and a budget, compare flights, trains, buses, ferries and driving for every leg by time and cost, find hotels, restaurants and live events, and an AI travel agent proposes changes you approve. A trip check flags overlapping hotels, budget and passport problems; a quality scorecard tests the AI. Trips sync privately and export as PDF or calendar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Plan: obsidian canvas, brushed dark glass with a 1px specular top edge, amber-gold accent, emerald for live status. Editorial serif for places, mono for telemetry. The globe is the one loud thing. */
 @property --a1{syntax:'<color>';inherits:true;initial-value:var(--gold)}
 @property --a2{syntax:'<color>';inherits:true;initial-value:#9E4A2F}
-:root{color-scheme:dark;--bg:#090B10;--ink:#ECE6DC;--ink2:#CFC9BE;--ink3:#ACA79E;--mute:#8B909B;--dim:#868C99;--gold:#E5A96D;--em:#34D399;--red:#F2766B;--red-ink:#F8B1A9;--em-ink:#9CEBC9;--amber:#F6C67F;--on-gold:#1C1209;--gold-soft:#F6D7B5;--line:rgba(255,255,255,.07);--serif:'Cormorant Garamond',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--sans:"Instrument Sans",-apple-system,system-ui,sans-serif;color-scheme:dark;--bg:#090B10;--ink:#ECE6DC;--ink2:#CFC9BE;--ink3:#ACA79E;--mute:#8B909B;--dim:#868C99;--gold:#E5A96D;--em:#34D399;--red:#F2766B;--red-ink:#F8B1A9;--em-ink:#9CEBC9;--amber:#F6C67F;--on-gold:#1C1209;--gold-soft:#F6D7B5;--line:rgba(255,255,255,.07);--serif:'Cormorant Garamond',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 var(--mono);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);font-variant-numeric:tabular-nums;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:1.5px solid var(--gold);outline-offset:2px;border-radius:10px}
@@ -908,6 +912,12 @@ kbd{display:inline-grid;place-items:center;min-width:44px;padding:3px 8px;border
 .facts{padding:16px 18px;margin-bottom:16px;border-radius:18px}.fplace{margin-top:12px}.fplace b{font-family:var(--serif);font-size:18px}.fplace ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.5;color:var(--ink2)}
 .evlab{align-self:center;margin-right:4px}
 @media(pointer:coarse){.hcs{min-height:44px}.swb,.tb button{min-height:44px;min-width:44px}}
+.dseg button.on{background:var(--gold);color:var(--on-gold)}.dseg{align-self:center}.dlen{align-self:center;margin:0 4px}
+.guide{text-align:left}.gico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(229,169,109,.14);color:var(--gold);margin-bottom:14px}.gico svg{width:24px;height:24px}
+.gstep{margin:0 0 4px}.gt{font-family:var(--serif);font-size:32px;line-height:1.1;margin:0 0 10px;color:var(--gold-soft)}.gp{font-size:16px;max-width:52ch;min-height:5.2em}
+.gdots{display:flex;gap:6px;margin:6px 0 16px}.gdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22)}.gdots i.on{background:var(--gold);width:18px;border-radius:3px}
+.gcard .mact,.guide .mact{display:flex;justify-content:space-between;gap:10px;margin-top:8px}.ghelp{float:right;margin-top:-4px}
+
 /* copilot */
 .copi{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(700px,calc(100% - 120px));z-index:7;margin-left:39px}
 .copi form{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:999px;transition:box-shadow .4s}

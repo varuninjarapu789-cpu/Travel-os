@@ -385,7 +385,7 @@ const lenDays=l=>l.startsWith('3')?4:l.startsWith('5')?6:l.startsWith('8')?9:14;
 function Discover({ai,trip,home,creator,globe,places,setPlaces,library,launch,delTrip}){
  const[askD,setAskD]=useState(null);
  const nm=new Date().getMonth();
- const[from,setFrom]=useState('');const[to,setTo]=useState('');const[month,setMonth]=useState(MONTHS[(nm+2)%12]);const[date,setDate]=useState('');
+ const[from,setFrom]=useState('');const[to,setTo]=useState('');const[month,setMonth]=useState(MONTHS[(nm+2)%12]);const[date,setDate]=useState('');const[dmode,setDmode]=useState('flex');
  const[len,setLen]=useState('5–7 days');const[budget,setBudget]=useState('Balanced · $1.5k–3.5k');const[amt,setAmt]=useState('');const[end,setEnd]=useState('');const[ttype,setTtype]=useState('Round trip');const[who,setWho]=useState('Couple');const[vibe,setVibe]=useState('');
  const[busy,setBusy]=useState(false);const secs=useTicker(busy);const[err,setErr]=useState('');
  const fromName=from.trim()||home.name;const exact=date&&end&&daysBetween(date,end)>=2;const when=date?`starting ${date}${exact?` and ending ${end}`:''}`:`in ${month}`;const lenTxt=exact?`${daysBetween(date,end)} days`:len;const btxt=budgetText(budget,amt);const oneway=ttype==='One way';
@@ -407,10 +407,11 @@ Return JSON only: {"places":[{"name":"place, or places joined with +","country":
     <label className="cf"><span>To</span><Suggest id="d-to" kind="place" value={to} onChange={setTo} placeholder="Anywhere" ariaLabel="To"/></label>
    </div>
    <div className="crow r2">
-    <Pill label="When" value={date?'Exact date':month} options={MONTHS} onChange={v=>{setMonth(v);setDate('')}}/>
-    <label className="pill fromp"><span className="pl">From date</span><input id="d-date" type="date" value={date} onChange={e=>{const v=e.target.value;setDate(v);if(v&&(!end||end<=v))setEnd(addDays(v,lenDays(len)-1))}} style={{width:150}} aria-label="Start date"/></label>
-    <label className="pill fromp"><span className="pl">To date</span><input id="d-end" type="date" value={end} min={date?addDays(date,1):undefined} onChange={e=>setEnd(e.target.value)} style={{width:150}} aria-label="End date"/></label>
-    {!exact&&<Pill label="Length" value={len} options={LENS_OPTS} onChange={setLen}/>}
+    <div className="seg dseg" role="radiogroup" aria-label="Dates">{[['flex','Flexible'],['exact','Exact dates']].map(([k,l])=><button type="button" key={k} role="radio" aria-checked={dmode===k} className={dmode===k?'on':''} onClick={()=>{if(k===dmode)return;setDmode(k);if(k==='flex'){setDate('');setEnd('')}else{const st=startDate();setDate(st);setEnd(addDays(st,lenDays(len)-1))}}}>{l}</button>)}</div>
+    {dmode==='flex'?<><Pill label="Month" value={month} options={MONTHS} onChange={setMonth}/><Pill label="Length" value={len} options={LENS_OPTS} onChange={setLen}/></>
+    :<><label className="pill fromp"><span className="pl">Leave</span><input id="d-date" type="date" value={date} onChange={e=>{const v=e.target.value;setDate(v);if(v&&(!end||end<=v))setEnd(addDays(v,lenDays(len)-1))}} style={{width:150}} aria-label="Leave on"/></label>
+    <label className="pill fromp"><span className="pl">Return</span><input id="d-end" type="date" value={end} min={date?addDays(date,1):undefined} onChange={e=>setEnd(e.target.value)} style={{width:150}} aria-label="Return on"/></label>
+    <span className="note dlen" aria-live="polite">{exact?`${daysBetween(date,end)} days`:'Pick a return date at least 2 days later'}</span></>}
     <Pill label="Trip" value={ttype} options={['Round trip','One way']} onChange={setTtype}/>
     <Pill label="Budget" value={budget} options={BUDGETS.map(b=>b[0])} onChange={setBudget}/>
     {budget==='Custom amount…'&&<label className="pill fromp"><span className="pl">Total $</span><input id="d-amt" inputMode="numeric" value={amt} onChange={e=>setAmt(e.target.value)} placeholder="e.g. 2800" style={{width:90}} aria-label="Custom budget in US dollars" autoFocus/></label>}
@@ -848,13 +849,14 @@ function useModal(ref,onClose){useEffect(()=>{const el=ref.current;if(!el)return
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!el.contains(document.activeElement)){e.preventDefault();a.focus()}};
  document.addEventListener('keydown',k,true);return()=>{document.removeEventListener('keydown',k,true);prev&&prev.focus&&prev.focus({preventScroll:true})}},[])}
 function Onboarding({home,setHome,trav,setTrav,cur,setCur,units,setUnits,ai,onDone,first,wipe}){
- const[wq,setWq]=useState(0);const mref=useRef();useModal(mref,first?null:onDone);
+ const[showG,setShowG]=useState(()=>first&&!guided.get());const[wq,setWq]=useState(0);const mref=useRef();useModal(mref,first?null:onDone);
  const[c,setC]=useState(first?'':home.name);const[p,setP]=useState(trav.passport);const[pf,setPf]=useState(trav.prefs||'');const[pe,setPe]=useState(trav.pexp||'');const[s,setS]=useState(trav.status);const[cu,setCu]=useState(cur);const[u,setU]=useState(units);const[err,setErr]=useState('');const[busy,setBusy]=useState(false);
  const go=async e=>{e.preventDefault();setErr('');let h=home;const q=c.trim();
   if(q&&fold(q)!==fold(home.name)){const m=findCity(q);if(m)h={name:m.name,code:m.code,lat:m.lat,lon:m.lon,tzName:m.tz};else if(ai){setBusy(true);try{const r=await askJSON(ai,`Give the main international airport for "${q}". Return JSON only: {"name":"city name","code":"IATA code","lat":number,"lon":number,"tzName":"IANA zone"}.`,{ms:45000});if(r&&isFinite(+r.lat))h={name:String(r.name),code:String(r.code||'').toUpperCase().slice(0,4),lat:+r.lat,lon:+r.lon,tzName:String(r.tzName||'')};else throw new Error('Couldn\u2019t find that city. Check the spelling or try the nearest airport city.')}catch(x){setErr(aiErr(x));setBusy(false);return}setBusy(false)}else{setErr('That city isn\u2019t in the offline list. Try the nearest major airport city.');return}}
   setHome(h);setTrav({...trav,passport:p.trim()||'United States',status:s.trim(),prefs:pf.trim().slice(0,400),pexp:pe});setCur(cu);setUnits(u);onDone()};
+ if(showG)return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="guide-t" ref={mref}><div className="mcard glass"><Guide doneLabel={first?'Set up my profile':'Back to settings'} onSkip={first?()=>{guided.set();setShowG(false)}:null} onDone={()=>{guided.set();setShowG(false)}}/></div></div>;
  return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="ob-t" ref={mref}><form className="mcard glass" onSubmit={go}>
-  <Kick>{first?'Welcome to Travel OS':'Settings'}</Kick><h2 id="ob-t">{first?'Set up once, plan anywhere':'Your travel profile'}</h2>
+  <Kick>{first?'Welcome to Travel OS':'Settings'}</Kick>{!first&&<button type="button" className="btn sm ghelp" onClick={()=>setShowG(true)}>How Travel OS works</button>}<h2 id="ob-t">{first?'Set up once, plan anywhere':'Your travel profile'}</h2>
   <p className="lede" style={{fontSize:16}}>{first?'These shape every search, fare, price and visa check. You can change them later from the gear in the top bar.':'Changes apply to new searches and re-check entry rules for open trips.'}</p>
   <p className="note" style={{margin:'-4px 0 10px'}}>Your trips and these details are private to your Claude account. AI planning uses your own Claude usage, and Claude asks before the first request.</p>
   <label className="fld"><span>Home airport city</span><Suggest id="ob-home" className="inp" kind="city" value={c} onChange={setC} placeholder={`${home.name} (${home.code})`} ariaLabel="Home airport city" autoFocus/></label>
@@ -1508,14 +1510,30 @@ const TABS=[['itin','Itinerary'],['stay','Where to Stay'],['gems','Gems & Events
 
 /* ============ app ============ */
 const PRESETS_N=PRESETS.map(p=>{const n=normalize(p);n.visa.for='united states|';return n});
+const GUIDE=[
+ ['Plan from a short form','Say where you’re leaving from, roughly when, and your budget. Travel OS drafts a day-by-day trip with stays, transport and local picks.',I.discover],
+ ['Check it before you trust it','Trip check looks for overlapping plans, travel times that don’t fit, nights without a stay and budget overruns, and offers a fix for each.',I.check],
+ ['Change it in plain words','Ask the travel agent for changes, like “slower mornings” or “keep hotels under $250”. You see every change before it’s applied, and Undo is always there.',I.chat],
+ ['Book with live sources','Fares, stays, events and fun facts link to the pages they came from. Paste a booking email and the flight or hotel is added to your trip.',I.cal]];
+function Guide({onDone,doneLabel,onSkip}){
+ const[i,setI]=useState(0);const g=GUIDE[i];const last=i===GUIDE.length-1;
+ return <div className="guide"><div className="gico" aria-hidden="true">{g[2]}</div>
+  <p className="note gstep">{i+1} of {GUIDE.length}</p><h2 className="gt" id="guide-t">{g[0]}</h2><p className="lede gp">{g[1]}</p>
+  <div className="gdots" aria-hidden="true">{GUIDE.map((_,k)=><i key={k} className={k===i?'on':''}/>)}</div>
+  <div className="mact">{i>0?<button type="button" className="btn" onClick={()=>setI(i-1)}>Back</button>:onSkip?<button type="button" className="btn" onClick={onSkip}>Skip</button>:<span/>}
+   <button type="button" className="btn gold" autoFocus onClick={()=>last?onDone():setI(i+1)}>{last?doneLabel:'Next'}</button></div></div>;
+}
+const guided={get:()=>{try{return localStorage.getItem('tos.guided')==='1'}catch(e){return false}},set:()=>{try{localStorage.setItem('tos.guided','1')}catch(e){}}};
 function Gate({state,retry}){
+ const[gs,setGs]=useState(()=>guided.get());
  return <div className="gate"><div className="aura"/><div className="gcard glass">
   <div className="brand" style={{fontSize:22}}>Travel <b>OS</b></div>
   {state==='checking'?<><h1 className="h" style={{fontSize:34}}>Checking your Claude sign-in…</h1><p className="lede">This takes a moment.</p><span className="orb"/></>
+  :!gs?<Guide doneLabel="How to sign in" onSkip={()=>{guided.set();setGs(true)}} onDone={()=>{guided.set();setGs(true)}}/>
   :<><h1 className="h" style={{fontSize:34}}>Sign in to Claude to use Travel OS</h1>
-   <p className="lede">Travel OS runs inside Claude. Your trips are saved privately to your own Claude account, and its AI planning uses your own account’s usage. Nobody else’s.</p>
-   <ol className="gsteps"><li>Ask the person who shared this for an email invite.</li><li>Open the invite and sign in to Claude (a free account works).</li><li>Come back to this page.</li></ol>
-   <button className="btn gold" onClick={retry}>I’ve signed in, check again</button></>}
+   <p className="lede">Travel OS runs on your Claude account. Your trips are saved privately there, and its AI planning uses your own account’s usage, nobody else’s. A free plan works.</p>
+   <ol className="gsteps"><li>Ask the person who shared this for an email invite.</li><li>Open the invite and sign in to Claude.</li><li>Come back to this page.</li></ol>
+   <div className="mact"><button type="button" className="btn" onClick={()=>setGs(false)}>How Travel OS works</button><button className="btn gold" onClick={retry}>I’ve signed in, check again</button></div></>}
  </div></div>;
 }
 function App({boot}){
@@ -1670,7 +1688,7 @@ function App({boot}){
     </section>
    </main>
   </div>
-  {obOpen&&<Onboarding first={obFirst} home={home} setHome={setHome} trav={trav} setTrav={setTrav} cur={curCode} setCur={setCurCode} units={units||(FAHR?'F':'C')} setUnits={setUnits} ai={ai} onDone={()=>{store.set('onboarded',true);setObOpen(false)}} wipe={wipeAll}/>}
+  {obOpen&&!locked&&<Onboarding first={obFirst} home={home} setHome={setHome} trav={trav} setTrav={setTrav} cur={curCode} setCur={setCurCode} units={units||(FAHR?'F':'C')} setUnits={setUnits} ai={ai} onDone={()=>{store.set('onboarded',true);setObOpen(false)}} wipe={wipeAll}/>}
   {keysOpen&&<Shortcuts onClose={()=>setKeysOpen(false)}/>}
   {healthOpen&&trip&&view==='trip'&&<Health trip={trip} update={update} onClose={()=>setHealthOpen(false)} ask={text=>{setAgentOpen(true);setAgentAsk({text,id:Date.now()})}} setTab={setTab} openSettings={()=>{setObFirst(false);setObOpen(true)}}/>}
   <div className={'toast glass'+(toast&&!toast.gone?' on':'')} role="status"><span className="live" style={{background:toast&&!toast.ok?'var(--gold)':undefined}}/>{toast?.m}{toast&&toast.act&&!toast.gone&&<button className="btn sm" onClick={()=>{toast.act.fn();setToast(t=>({...t,gone:1}))}}>{toast.act.label}</button>}</div>
