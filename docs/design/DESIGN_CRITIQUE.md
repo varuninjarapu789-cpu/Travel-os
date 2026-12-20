@@ -4,7 +4,7 @@
 
 ## Overall impression
 
-A calm, premium night-sky look that suits travel planning, and the globe is a memorable centrepiece. The biggest opportunity is the Discover form: it asks for too much at once, and two date controls compete.
+A calm, premium night-sky look that suits travel planning, and the globe is a memorable centerpiece. The biggest opportunity is the Discover form: it asks for too much at once, and two date controls compete.
 
 ## First impression (2 seconds)
 
@@ -35,14 +35,14 @@ A calm, premium night-sky look that suits travel planning, and the globe is a me
 | Element | Issue | Recommendation | Status |
 |---|---|---|---|
 | Font sizes | 28 different sizes | Snap to a 12-step scale | Fixed v18 |
-| Colours | 71 hard-coded colours | Named tokens; 50 remain, mostly translucent overlays | Fixed v18 |
+| Colors | 71 hard-coded colors | Named tokens; 50 remain, mostly translucent overlays | Fixed v18 |
 | Corner radii | 22 values | 10 / 14 / 18 for small, medium, large | Fixed v18 |
 | Body font | Monospace for all body text | Use a readable sans for body text | Fixed v20 |
 | Gradients | 38 decorative gradient fills | Keep the globe glow and gold button; flatten the rest | Backlog #8 |
 
 ## Accessibility
 
-- **Colour contrast:** passes for all real text after v18 (see the accessibility audit).
+- **Color contrast:** passes for all real text after v18 (see the accessibility audit).
 - **Touch targets:** 44 px on phone and tablet.
 - **Text readability:** 13 px mono body is at the lower end. Line height 1.5 helps. See backlog #4.
 - **Images:** none, by design.
@@ -52,7 +52,7 @@ A calm, premium night-sky look that suits travel planning, and the globe is a me
 - The agent's review list makes AI changes feel safe: you see "06:30 → 10:00" before it happens.
 - Trip check explains each problem in one line and offers to fix it.
 - Empty states tell you what to do next ("Find a fare above, add a flight, or paste a confirmation email").
-- The dark palette with one warm gold accent is restrained and hasn't drifted into many accent colours.
+- The dark palette with one warm gold accent is restrained and hasn't drifted into many accent colors.
 
 ## Priority recommendations
 

@@ -11,13 +11,17 @@ Travel OS has two editions:
 | Web search | Built in | Built in for all three providers |
 | Cost | Counts against your Claude plan | Billed by your AI provider per use |
 
+## Try it without a key
+
+Open `standalone.html?demo=1` to start on a built-in sample trip. Everything that doesn't need AI works: the globe, itinerary, stays, transport, budget, Trip check, compare and export. Anything that needs AI tells you to add a key first, and nothing is sent anywhere.
+
 ## Before you start
 
 You need an API key from one provider. API keys are billed per use and are separate from chat subscriptions such as Claude Pro, ChatGPT Plus or Gemini Advanced.
 
 | Provider | Where to get a key | Default model | Web search |
 |---|---|---|---|
-| Claude | console.anthropic.com | `claude-sonnet-5-5` | Web search tool; your organisation's admin may need to switch it on in the Console |
+| Claude | console.anthropic.com | `claude-sonnet-5-5` | Web search tool; your organization's admin may need to switch it on in the Console |
 | GPT | platform.openai.com | `gpt-5.5` | Web search tool in the Responses API |
 | Gemini | aistudio.google.com | `gemini-3.6-flash` | Grounding with Google Search |
 

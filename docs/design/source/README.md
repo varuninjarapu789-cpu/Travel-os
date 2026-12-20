@@ -8,4 +8,4 @@
 | `icon-dock-before-after.jpg` | The icon brightened so it stands out in a dark Dock |
 | `app-icon-dark-1024.png`, `app-icon-light-1024.png` | Final icons at full size |
 
-Why the ornament: it matches the app's night-sky and gold palette, and the round shape stays recognisable when small. The poster and coast designs lost their detail below 64 px, so they suit cover images better than icons.
+Why the ornament: it matches the app's night-sky and gold palette, and the round shape stays recognizable when small. The poster and coast designs lost their detail below 64 px, so they suit cover images better than icons.

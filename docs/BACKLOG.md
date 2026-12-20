@@ -1,6 +1,6 @@
 # Backlog
 
-Prioritised by impact on travellers and effort. "Evidence" says where the item came from.
+Prioritized by impact on travelers and effort. "Evidence" says where the item came from.
 
 | # | Item | Why | Evidence | Impact | Effort |
 |---|---|---|---|---|---|

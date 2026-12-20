@@ -1,6 +1,6 @@
 # Test report (v21)
 
-Run on December 20, 2026. All tests run in a real browser against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the scorecard.
+Run on December 20, 2026, with `tests/run_all.py`. All tests run in a real browser against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the scorecard.
 
 ## Summary
 
@@ -22,7 +22,10 @@ Run on December 20, 2026. All tests run in a real browser against a fake Claude 
 | Dates, guide, font | New in v20 | 18 / 18 |
 | App icon and install button | New in v20.3 | 11 / 11 |
 | Open edition: Claude, GPT and Gemini | New in v21 | 30 / 30 |
-| **Total** | | **363 / 363** |
+| Open edition demo mode | Unreleased | 8 / 8 |
+| **Total** | | **376 / 376** |
+
+Earlier versions of this report gave a total of 363; that was an addition error. The suite had 368 checks before demo mode and has 376 with it, all run with `tests/run_all.py`. The speed test reports timings and has no pass/fail checks.
 
 ## Other checks
 
@@ -32,7 +35,7 @@ Run on December 20, 2026. All tests run in a real browser against a fake Claude 
 | Tablet (820 × 1180) | 8 screens, no sideways scrolling, no undersized buttons (fixed in v18) |
 | Security probe | No script injection, all links HTTPS, calendar file can't be broken |
 | Automated accessibility scan | 0 issues on the trip screen |
-| Contrast by pixel | 4 flagged, all measuring errors (see accessibility audit) |
+| Contrast by pixel | 4 flagged, all false positives of the pixel-sampling scan (see accessibility audit) |
 | Focus in dialogs | Kept inside; Esc closes |
 | 200% zoom | No overflow |
 | Visual baseline | 10 desktop screens; only Gems & Events changed this release, as intended |

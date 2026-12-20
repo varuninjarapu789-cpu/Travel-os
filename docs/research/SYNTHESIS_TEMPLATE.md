@@ -57,8 +57,8 @@ _Same format_
 
 | Segment | Characteristics | Needs | Seen in |
 |---|---|---|---|
-| Frequent traveller | Plans several trips a year, knows what they want | Speed, bookings in one place | P_ |
-| Occasional traveller | One or two trips a year | Guidance, reassurance, budget | P_ |
+| Frequent traveler | Plans several trips a year, knows what they want | Speed, bookings in one place | P_ |
+| Occasional traveler | One or two trips a year | Guidance, reassurance, budget | P_ |
 | Delegator | Usually lets a partner plan | Simple defaults, sharing | P_ |
 
 ## Recommendations

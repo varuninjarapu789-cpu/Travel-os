@@ -12,11 +12,11 @@
 
 | # | Issue | WCAG | Severity | Fix | Status |
 |---|---|---|---|---|---|
-| 1 | 102 text samples below 4.5:1, mostly dim grey on glass panels | 1.4.3 | 🔴 Critical | Lighter `--dim`, more opaque panels behind text over the globe | Fixed: 4 remain, all measuring errors |
+| 1 | 102 text samples below 4.5:1, mostly dim gray on glass panels | 1.4.3 | 🔴 Critical | Lighter `--dim`, more opaque panels behind text over the globe | Fixed: 4 remain, all false positives of the pixel-sampling scan; see below |
 | 2 | Input borders too faint to see | 1.4.11 | 🟡 Major | Border at 20% white | Fixed |
 | 3 | Globe labels hard to read over bright land | 1.4.3 | 🟡 Major | Dark backing behind labels | Fixed |
 
-The 4 remaining flags: coloured dots on sample-trip chips measured as the text background (3), and one globe label caught mid-animation (1).
+The 4 remaining flags: colored dots on sample-trip chips measured as the text background (3), and one globe label caught mid-animation (1).
 
 ### Operable
 

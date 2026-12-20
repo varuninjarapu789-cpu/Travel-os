@@ -1,19 +1,19 @@
 # Design system
 
-Travel OS uses a small set of named values (tokens) so that colours, text sizes and corners stay consistent.
+Travel OS uses a small set of named values (tokens) so that colors, text sizes and corners stay consistent.
 
 ## Audit (before and after v18)
 
 | Category | Before | After | Notes |
 |---|---|---|---|
-| Hard-coded colours | 71 unique | 50 unique | Remaining values are mostly translucent overlays on glass panels |
-| Token uses | 416 | 519 | 102 colour values moved onto tokens |
+| Hard-coded colors | 71 unique | 50 unique | Remaining values are mostly translucent overlays on glass panels |
+| Token uses | 416 | 519 | 102 color values moved onto tokens |
 | Font sizes | 28 unique | 12 | Snapped to the type scale below (106 changes) |
 | Corner radii | 22 unique | 17 | Common values snapped to 10 / 14 / 18 (44 changes) |
 | Decorative gradients | 64 | 38 fills | See backlog #8 |
 | `!important` | 12 | 14 | Two added for phone and contrast fixes |
 
-## Colour tokens
+## Color tokens
 
 | Token | Value | Use |
 |---|---|---|
@@ -49,7 +49,7 @@ Scale: 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32, 36.
 | Radius medium | 14 px | Cards, list rows |
 | Radius large | 18 px | Panels and sections |
 | `--ease` | cubic-bezier(.2,.8,.2,1) | All transitions |
-| Durations | 200 ms (colour), 250 to 350 ms (movement), 500 ms (panels) | |
+| Durations | 200 ms (color), 250 to 350 ms (movement), 500 ms (panels) | |
 | Reduced motion | Respected; animations off | |
 
 ## Core components
@@ -67,5 +67,5 @@ Scale: 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32, 36.
 ## Rules
 
 - One gold primary button per view.
-- Status colours (green, amber, red) always come with words, never colour alone.
+- Status colors (green, amber, red) always come with words, never color alone.
 - No photos; places are shown on the globe and route map.

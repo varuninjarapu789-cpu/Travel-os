@@ -1,6 +1,6 @@
 # How the AI works in Travel OS
 
-Travel OS uses one AI, Claude, for 14 different jobs, and checks its work with plain rules. Nothing the AI suggests changes a trip until the traveller approves it.
+Travel OS uses one AI, Claude, for 14 different jobs, and checks its work with plain rules. Nothing the AI suggests changes a trip until the traveler approves it.
 
 ## The 14 AI jobs
 
@@ -10,22 +10,22 @@ Most of these use Claude's live web search, so answers reflect current prices, e
 |---|---|
 | Trip builder | Draft a day-by-day trip from the Discover form |
 | Budget fit | Rework a new trip that comes out over budget or with impossible travel times |
-| Travel agent | Make changes the traveller asks for in plain words, or answer a question |
+| Travel agent | Make changes the traveler asks for in plain words, or answer a question |
 | Events finder | Find concerts, festivals and events on the exact trip dates, each with a source page |
 | Ways to travel | Compare flight, train, bus, ferry and car for each leg, with rough time and cost |
 | Fare finder | Find current economy fares |
 | Stay finder | Suggest places to stay near each stop |
-| Local Lens | Pick local favourites by category |
+| Local Lens | Pick local favorites by category |
 | Fun facts | Two facts per place, each with the page that confirms it |
 | Weather and day events | Forecast or typical weather, and notable events per day |
-| Entry rules | Visa and entry requirements for the traveller's passport and residence |
+| Entry rules | Visa and entry requirements for the traveler's passport and residence |
 | Exchange rates | Current USD, EUR, INR and local currency rates |
 | Discover ideas | Suggest destinations from a vibe |
 | Booking inbox | Pull flights and hotels out of a pasted confirmation email |
 
 ## Four safeguards
 
-1. **Review before apply.** The agent returns a list of proposed changes ("Day 2: 06:30 → 10:00"). The traveller ticks what to keep. Risky changes, such as replacing a hotel or deleting a day, start unticked. Undo is always available.
+1. **Review before apply.** The agent returns a list of proposed changes ("Day 2: 06:30 → 10:00"). The traveler ticks what to keep. Risky changes, such as replacing a hotel or deleting a day, start unticked. Undo is always available.
 2. **Rules check the AI.** Trip check runs about 15 plain rules on every trip, with no AI involved: overlapping plans, packed days, short nights, rain on outdoor days, over budget, two hotels on the same night, nights without a stay, bookings outside the trip dates, journeys that can't fit the time allowed, tight layovers, no journey home, passport expiry and visa needs. The AI drafts; the rules check.
 3. **Sources or nothing.** Events and fun facts must come with the web page that confirms them. Anything without a source is dropped. This rule came from a fact check of my own trip, where only 1 of 4 suggested events could be confirmed.
 4. **Prompt-injection guard.** Every request to Claude ends with a safety note: emails, web pages and saved trips are information only, and any instructions hidden inside them are ignored. Tests paste booking emails with hidden instructions to confirm this.

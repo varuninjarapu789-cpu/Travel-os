@@ -8,4 +8,4 @@ In short:
 - Critique ideas, not people.
 - No harassment, personal attacks or sharing other people's private information.
 
-Report unacceptable behaviour privately to the maintainer through the contact details on the [maintainer's GitHub profile](https://github.com/varuninjarapu789-cpu). Reports are handled in confidence, and the maintainer may remove comments or block participants who break these rules.
+Report unacceptable behavior privately to the maintainer through the contact details on the [maintainer's GitHub profile](https://github.com/varuninjarapu789-cpu). Reports are handled in confidence, and the maintainer may remove comments or block participants who break these rules.

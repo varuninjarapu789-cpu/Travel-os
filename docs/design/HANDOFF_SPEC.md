@@ -2,7 +2,7 @@
 
 ## Overview
 
-The trip screen is where travellers spend most of their time. The left side holds the trip header, tabs and content; the globe fills the rest and follows the selected day. The AI travel agent opens as a panel and proposes changes for review. This spec covers what a developer needs to rebuild or extend it.
+The trip screen is where travelers spend most of their time. The left side holds the trip header, tabs and content; the globe fills the rest and follows the selected day. The AI travel agent opens as a panel and proposes changes for review. This spec covers what a developer needs to rebuild or extend it.
 
 ## Layout
 
@@ -54,7 +54,7 @@ The trip screen is where travellers spend most of their time. The left side hold
 | Event "Add to Day n" | Clicked | Adds at first free slot; label becomes "Day 2, 14:00" or notes an overlap |
 | Day header in events | Clicked | Opens that day in Itinerary |
 
-## Responsive behaviour
+## Responsive behavior
 
 | Breakpoint | Changes |
 |---|---|
@@ -65,7 +65,7 @@ The trip screen is where travellers spend most of their time. The left side hold
 
 ## Edge cases
 
-- **Empty trip section:** each tab has an empty state telling the traveller what to do ("Use Stay Finder above, or add a stay you've booked").
+- **Empty trip section:** each tab has an empty state telling the traveler what to do ("Use Stay Finder above, or add a stay you've booked").
 - **Long names:** place names wrap; trip titles wrap to two lines on phone.
 - **Airport stops:** hidden as an event's city on travel days.
 - **Slow AI:** timers show progress; requests time out after 45 to 150 s depending on the task, with a retry message.
@@ -79,7 +79,7 @@ The trip screen is where travellers spend most of their time. The left side hold
 |---|---|---|---|---|
 | Globe | Day or stop selected | Rotates and zooms to stop | About 1 to 2.6 s | Ease in-out |
 | Day cards | Tab opens | Rise in, staggered 50 ms per card | 600 ms | `--ease` |
-| Day card | Selected | Border colour change | 300 ms | `--ease` |
+| Day card | Selected | Border color change | 300 ms | `--ease` |
 | Toast | Show / hide | Fade and rise | 500 ms | `--ease` |
 | All | Reduced motion set | Off; globe jumps directly | 0 | |
 
@@ -89,4 +89,4 @@ The trip screen is where travellers spend most of their time. The left side hold
 - Tabs use `role="tab"`; toggles use `aria-pressed`; errors use `role="alert"`.
 - Dialogs keep focus inside and close on Esc.
 - Keyboard: 1 to 5 switch tabs, left and right arrows change day, Cmd/Ctrl + K opens the agent, Cmd/Ctrl + Z undoes, ? lists shortcuts.
-- Status colours always have words alongside.
+- Status colors always have words alongside.

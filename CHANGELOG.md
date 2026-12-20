@@ -2,8 +2,15 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
+## Unreleased
+- Demo mode for the open edition: `standalone.html?demo=1` starts on a built-in sample trip with no API key, ready for GitHub Pages. AI actions explain how to add a key and send nothing.
+- A top-level `index.html` that opens the demo, so the repository can be served as a GitHub Pages site.
+- README hero, quick start with a zero-build run command, and US English throughout the docs.
+- Check count corrected: earlier docs said 363, an addition error. The suite had 368 checks and now has 376 with the demo-mode checks.
+- `tools/build.js` now runs from any copy of the repository.
+
 ## v21.2: Repository standards
-- README restructured: quick start near the top, table of contents, credits, contributing and licence sections.
+- README restructured: quick start near the top, table of contents, credits, contributing and license sections.
 - Added CONTRIBUTING, CODE_OF_CONDUCT and SECURITY files, issue forms and a pull request template.
 - Release notes moved to CHANGELOG.md at the top level.
 
@@ -36,15 +43,15 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 
 ## v19: Fixes from a check of real trips
 - Trips inside the country you live in show as domestic instead of "Visa required".
-- Travel-time check counts the whole journey (walk, train, Tube) against door-to-door estimates; intercity trains use realistic speeds.
+- Travel-time check counts the whole journey (walk, train, Tube) against door-to-door estimates; intercity trains use realiztic speeds.
 - Rain warnings only for real rain; typical-weather rain is grouped into one note. Important problems are listed first.
 - When the plan checks in at hotels missing from Where to Stay, Trip check adds them in one click. New trips do this automatically.
 - Trips that have ended are no longer checked.
 
 ## v18: Design pass and cheaper agent edits
 - Ran every design review: accessibility, design system, UX copy, critique, handoff.
-- Contrast: failing text samples went from 102 to 4, and the remaining 4 are measuring errors (coloured dots, a globe label mid-animation).
-- Design tokens: 71 colours down to 50; 28 font sizes down to 12; 22 corner radii down to 17.
+- Contrast: failing text samples went from 102 to 4, and the remaining 4 are measuring errors (colored dots, a globe label mid-animation).
+- Design tokens: 71 colors down to 50; 28 font sizes down to 12; 22 corner radii down to 17.
 - Copy: buttons name their outcome ("Add to Day 3", "Re-check entry rules", "Set home airport"). Errors say what happened and what to do.
 - Fun facts per place, each linked to the page that confirms it. Facts without a source are dropped.
 - Agent edits now return only the days that changed, instead of the whole trip.
@@ -97,6 +104,6 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - Trips anywhere in the world (no longer only Italy), with flights, stays, Local Lens and restaurants.
 - Local Lens with several picks at once, From and To on Discover, live USD, EUR and INR rates, weather and events per day.
 - Route map per day.
-- Visa and passport settings, a single planning page, a realistic globe.
+- Visa and passport settings, a single planning page, a realiztic globe.
 - Restored features lost in the redesign. Sharper globe when zoomed.
 - Full desktop test and fixes.

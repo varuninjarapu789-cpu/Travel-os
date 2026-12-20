@@ -10580,7 +10580,23 @@ function App({
     }
   }, toast.act.label)));
 }
+/* Open edition demo (?demo=1): start on a built-in sample trip, no key needed. The hosted edition never sets TOS_ENGINE. */
+const demoBoot = d => {
+  d = d || {};
+  if (STANDALONE && window.TOS_ENGINE.demo && !d.trip) {
+    const t = PRESETS_N.find(p => /Kyoto/.test(p.title)) || PRESETS_N[0];
+    return {
+      ...d,
+      trip: {
+        ...t,
+        chat: t.chat || []
+      },
+      view: 'trip'
+    };
+  }
+  return d;
+};
 const start = d => ReactDOM.createRoot(document.getElementById('root')).render( /*#__PURE__*/React.createElement(App, {
-  boot: d || {}
+  boot: demoBoot(d)
 }));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

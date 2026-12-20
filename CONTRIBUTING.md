@@ -5,7 +5,7 @@ Thanks for taking an interest. Travel OS is a personal portfolio project, so cha
 ## Ways to help
 
 - **Report a bug:** open an issue with the bug template. Include what you did, what you expected and what happened, plus the edition (hosted or open) and the AI you used.
-- **Suggest a feature:** open an issue with the feature template. Say what problem it solves for a traveller.
+- **Suggest a feature:** open an issue with the feature template. Say what problem it solves for a traveler.
 - **Improve the docs:** small wording fixes can go straight to a pull request.
 
 ## Before you open a pull request

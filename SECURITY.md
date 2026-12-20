@@ -10,8 +10,8 @@ Helpful details: what an attacker could do, steps to reproduce, and which editio
 
 | Data | Hosted edition | Open edition |
 |---|---|---|
-| API keys | None exist; AI runs on the viewer's own Claude account | Stored only in the browser; sent only to the provider the traveller chose |
-| Trips and settings | Private storage on the traveller's Claude account | The browser's own storage on that computer |
+| API keys | None exist; AI runs on the viewer's own Claude account | Stored only in the browser; sent only to the provider the traveler chose |
+| Trips and settings | Private storage on the traveler's Claude account | The browser's own storage on that computer |
 | Pasted emails and web pages | Treated as information only; hidden instructions are ignored | Same |
 
 ## In scope
