@@ -51,4 +51,4 @@
 - Copy uses "Day {n}" and full month names; keep the number as a variable for languages that place it differently.
 - Allow about 30% extra width for German and French button labels.
 - Currency symbols ($, €, ₹) come from settings, not the copy.
-- Avoid idioms such as "hidden gems" in other languages; "Gems" is a section name and should be translated as "favourite spots".
+- Avoid idioms such as "hidden gems" in other languages; "Gems" is a section name and should be translated as "favorite spots".

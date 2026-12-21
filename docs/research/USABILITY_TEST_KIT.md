@@ -9,7 +9,7 @@ Everything needed to run a moderated usability test of Travel OS with 5 people.
 | **Objective** | Find where first-time users get stuck planning, changing and checking a trip |
 | **Questions** | Can people plan a trip without help? Do they trust and understand agent changes? Do they notice and act on Trip check? Is the Discover form clear? |
 | **Method** | Moderated usability test, think-aloud, 45 minutes, remote or in person |
-| **Participants** | 5 adults who planned at least one leisure trip in the last 12 months and have a Claude account (free or paid). Mix: 2 frequent travellers, 2 occasional, 1 who usually lets someone else plan. At least 1 on a phone. |
+| **Participants** | 5 adults who planned at least one leisure trip in the last 12 months and have a Claude account (free or paid). Mix: 2 frequent travelers, 2 occasional, 1 who usually lets someone else plan. At least 1 on a phone. |
 | **Timeline** | Week 1: recruit and schedule. Week 2: run 5 sessions. Week 3: synthesis and fixes. |
 | **Success measures** | Task success rate, time on task, errors, SUS score, confidence rating per task |
 

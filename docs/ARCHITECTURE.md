@@ -1,6 +1,6 @@
 # What runs where
 
-Travel OS has no servers of its own. Everything runs inside Claude, on the traveller's own account.
+Travel OS has no servers of its own. Everything runs inside Claude, on the traveler's own account.
 
 ![What runs where](design/architecture.svg)
 
@@ -10,11 +10,11 @@ Travel OS has no servers of its own. Everything runs inside Claude, on the trave
 | Trips and settings | Claude's private storage, one space per person | Only that person |
 | AI requests | Claude, on the viewer's own account | Only that person |
 | Trip check rules | Inside the app; no AI involved | Only that person |
-| Booking and fare links | Open the airline, rail, hotel or search site in the browser | The traveller chooses |
+| Booking and fare links | Open the airline, rail, hotel or search site in the browser | The traveler chooses |
 
 ## The open edition
 
-The same app can run outside Claude. A single swap point in `src/standalone.js` sends AI requests to Claude, GPT or Gemini on the traveller's own key, and saves trips in the browser. The hosted edition never loads it.
+The same app can run outside Claude. A single swap point in `src/standalone.js` sends AI requests to Claude, GPT or Gemini on the traveler's own key, and saves trips in the browser. The hosted edition never loads it.
 
 ## What this means
 

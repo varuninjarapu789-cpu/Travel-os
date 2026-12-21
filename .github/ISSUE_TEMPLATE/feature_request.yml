@@ -1,5 +1,5 @@
 name: Feature idea
-description: Suggest something that would help travellers
+description: Suggest something that would help travelers
 labels: [idea]
 body:
   - type: textarea

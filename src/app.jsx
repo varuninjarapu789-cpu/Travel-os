@@ -1708,5 +1708,7 @@ function App({boot}){
   <div className={'toast glass'+(toast&&!toast.gone?' on':'')} role="status"><span className="live" style={{background:toast&&!toast.ok?'var(--gold)':undefined}}/>{toast?.m}{toast&&toast.act&&!toast.gone&&<button className="btn sm" onClick={()=>{toast.act.fn();setToast(t=>({...t,gone:1}))}}>{toast.act.label}</button>}</div>
  </>;
 }
-const start=d=>ReactDOM.createRoot(document.getElementById('root')).render(<App boot={d||{}}/>);
+/* Open edition demo (?demo=1): start on a built-in sample trip, no key needed. The hosted edition never sets TOS_ENGINE. */
+const demoBoot=d=>{d=d||{};if(STANDALONE&&window.TOS_ENGINE.demo&&!d.trip){const t=PRESETS_N.find(p=>/Kyoto/.test(p.title))||PRESETS_N[0];return{...d,trip:{...t,chat:t.chat||[]},view:'trip'}}return d};
+const start=d=>ReactDOM.createRoot(document.getElementById('root')).render(<App boot={demoBoot(d)}/>);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

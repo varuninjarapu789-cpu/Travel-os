@@ -1,46 +1,42 @@
-<p align="center">
-  <img src="docs/design/app-icon.png" width="112" alt="Travel OS app icon">
-</p>
+<div align="center">
 
-<h1 align="center">Travel OS</h1>
+<img src="docs/design/app-icon.png" width="96" alt="Travel OS app icon">
 
-<p align="center">
-  A desktop travel planner with a 3D globe and an AI travel agent you stay in control of.<br>
-  Planned, tested and shipped by a non-technical project manager, built with Claude.
-</p>
+# Travel OS
 
-<p align="center">
-  <img src="https://img.shields.io/badge/release-v21.2-E5A96D?style=flat-square" alt="Release v21.2">
-  <img src="https://img.shields.io/badge/checks-363%20passing-34D399?style=flat-square" alt="363 checks passing">
-  <img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini">
-  <img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT licence">
-</p>
+**A desktop trip planner with a 3D globe and an AI agent that never edits without your approval.**
 
-<p align="center">
-  <a href="docs/CASE_STUDY.md">Case study</a> ·
-  <a href="docs/AI_DESIGN.md">How the AI works</a> ·
-  <a href="docs/TEST_REPORT.md">Test report</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="docs/RUN_WITH_YOUR_OWN_AI.md">Run with your own AI</a>
-</p>
+Scoped, tested, and shipped by a non-technical PM — built with Claude across 21 versions and 376 automated browser checks.
 
-<p align="center">
-  <a href="#what-it-does">What it does</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#why-i-built-it">Why I built it</a> ·
-  <a href="#how-it-was-run">How it was run</a> ·
-  <a href="#numbers">Numbers</a> ·
-  <a href="#privacy-and-safety">Privacy and safety</a> ·
-  <a href="#repository">Repository</a>
-</p>
+<img src="https://img.shields.io/badge/release-v21.2-E5A96D?style=flat-square" alt="Release v21.2">
+<img src="https://img.shields.io/badge/checks-376%20passing-34D399?style=flat-square" alt="376 checks passing">
+<img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini">
+<img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license">
 
+<a href="#quick-start">Quick Start</a> ·
+<a href="docs/CASE_STUDY.md">Case Study</a> ·
+<a href="docs/AI_DESIGN.md">How the AI Works</a> ·
+<a href="docs/TEST_REPORT.md">Test Report</a> ·
+<a href="CHANGELOG.md">Changelog</a>
+<!-- Live Demo slot: once GitHub Pages is on, add this line to the row above:
+ · <a href="https://varuninjarapu789-cpu.github.io/Travel-os/">Live Demo</a>
+-->
+
+</div>
+
+> Travel OS is a zero-build static app: open [`src/standalone.html`](src/standalone.html) from any local web server, with no `npm install` and no build step, and bring your own Claude, GPT or Gemini API key.
+
+<!-- LAUNCH VIDEO
+     After uploading the .mp4 on GitHub (edit this file in the browser and drag the video into the editor),
+     GitHub inserts a link like https://github.com/user-attachments/assets/<id>.
+     Paste that link on its own line here, in place of the image below, so the video plays inline. -->
 ![Travel OS as a desktop app](screenshots/desktop-app.png)
 
 ## What it does
 
-Enter where you're leaving from, rough dates, a budget and a vibe. Travel OS drafts a day-by-day trip, finds stays, fares and events, checks the plan for problems, and lets an AI travel agent make changes. You see every change before it's applied.
+Describe a trip in one short form and Travel OS drafts it day by day on a 3D globe. Events, stays and fun facts come with the page that confirms them, and entry rules follow your passport and residence. About 15 deterministic rules check every plan before you rely on it, and the AI agent proposes edits line by line, applying only the ones you approve.
 
-| Area | What the traveller gets |
+| Area | What the traveler gets |
 |---|---|
 | Plan | A day-by-day itinerary from a short form, with flexible or exact dates, round trip or one way, and a budget |
 | Where to stay | One stay per stop, with check-in and check-out dates |
@@ -81,21 +77,27 @@ Enter where you're leaving from, rough dates, a budget and a vibe. Travel OS dra
 
 ## Quick start
 
-| Edition | How to use it |
-|---|---|
-| Hosted | Ask the owner for an email invite, sign in with your Claude account (a free plan works), and optionally install it as a desktop app from the Claude desktop app. |
-| Open | Download this repository, start a small local web server in `src`, open `standalone.html`, then choose Claude, GPT or Gemini and paste your own API key. Step by step: [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md). |
+**Open edition** — zero-build: no `npm install` and no build step. Download this repository, then:
+
+```sh
+cd src
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/standalone.html`, choose Claude, GPT or Gemini, and paste your own API key. To look around first without a key, open `http://localhost:8000/standalone.html?demo=1`, which starts on a built-in sample trip. Step by step: [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md).
+
+**Hosted edition** — ask the owner for an email invite and sign in with your Claude account (a free plan works). It can be installed as a desktop app from the Claude desktop app.
 
 ## Why I built it
 
-I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 releases and 363 automated checks.
+I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 versions and 376 automated checks.
 
 ## How it was run
 
 | Practice | In this project |
 |---|---|
-| Releases | 20 versions, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
-| Testing | 363 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
+| Releases | 21 versions (v1 to v21), plus point releases up to v21.2, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
+| Testing | 376 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
 | Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
 | Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
 | AI quality | A 30-case scorecard, a usage log, and a token report per trip ([AI design](docs/AI_DESIGN.md), [tokens](docs/TOKEN_REPORT.md)) |
@@ -105,17 +107,17 @@ I run operations and AI data delivery programs for large technology and healthca
 
 | Measure | Result |
 |---|---|
-| Automated checks passing | 363 of 363 |
+| Automated checks passing | 376 of 376 |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
-| Text contrast failures | 102 → 4, and those 4 are measuring errors |
-| AI scorecard | 47% of strict cases passed at v10; being rerun |
+| Text contrast failures | 102 → 4. The 4 are false positives of the pixel-sampling contrast scan: three colored dots on sample-trip chips were read as the text background, and one globe label was sampled mid-fade ([audit](docs/design/ACCESSIBILITY_AUDIT.md)) |
+| AI scorecard | 47% of strict cases passed at v10, the last full run. Since then: budget and travel-time fix pass on new trips (v17), prompt-injection guard and sourced events (v16), changed-days-only agent replies and sourced fun facts (v18), and Claude, GPT or Gemini support (v21). Not yet re-scored |
 | Typical trip | About 23,000 tokens and 18 AI requests to plan and refine |
 | Usability test | Planned with 5 people; not yet run |
 
 ## Privacy and safety
 
-- Each person signs in with their own Claude account; trips are stored privately per person.
-- No API keys exist anywhere in the app, and AI use counts against the viewer's own Claude plan.
+- **Hosted edition:** each person signs in with their own Claude account; trips are stored privately per person, no API keys exist, and AI use counts against the viewer's own Claude plan.
+- **Open edition:** the traveler's own API key stays in their browser and is sent only to the AI provider they choose; trips stay in that browser.
 - Every AI request carries a guard against instructions hidden in pasted emails or web pages.
 - Events and facts without a confirming source are dropped.
 
@@ -127,18 +129,20 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | Folder | What's inside |
 |---|---|
-| [`src/`](src) | The app: page and styles, app source, globe map, icons |
+| [`src/`](src) | The app: hosted page (`index.html`), open edition (`standalone.html`, `standalone.js`), app source (`app.jsx`) and its compiled copy (`app.js`), globe map, icons |
+| [`tools/`](tools) | `build.js`, which rebuilds `src/app.js` from `src/app.jsx`; only needed after editing the source |
+| [`tests/`](tests) | Automated browser checks, a fake Claude for offline runs, and a sample trip |
 | [`docs/`](docs) | Case study, AI design, architecture, token report, own-AI guide, test report, backlog |
-| [`CHANGELOG.md`](CHANGELOG.md) | Every release, newest first |
 | [`docs/design/`](docs/design) | Critique, design system, accessibility audit, UX copy, handoff spec, icon and logo sources |
 | [`docs/research/`](docs/research) | Usability test kit, synthesis template, SUS scoring sheet |
 | [`screenshots/`](screenshots) | Desktop app, desktop screens, phone screens |
-| [`tests/`](tests) | Automated browser checks and a sample trip |
+| [`CHANGELOG.md`](CHANGELOG.md) | Every release, newest first |
 
 ## Credits
 
 - Planned, specified, tested and shipped by Varun Injarapu. Built with Claude.
 - Libraries: [three.js](https://threejs.org) (MIT), [React](https://react.dev) (MIT), [jsPDF](https://github.com/parallax/jsPDF) (MIT).
+- Globe image (`src/earth.jpg`): NASA Blue Marble imagery, courtesy of [NASA Visible Earth](https://visibleearth.nasa.gov/collection/1484/blue-marble). NASA imagery is generally not under copyright in the United States, so this image is not covered by the project's MIT license. Use of the image does not imply NASA endorsement.
 - Typefaces: Cormorant Garamond, Instrument Sans and JetBrains Mono, from Google Fonts (SIL Open Font License).
 
 ## Contributing
