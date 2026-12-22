@@ -81,7 +81,7 @@ const PRESETS=[
  itinerary:[
   {title:'Wheels up',stop:0,blocks:[['16:00','17:30','buffer','Airport buffer'],['18:05','23:30','transit','Overnight flight to Rome']]},
   {title:'Down the coast',stop:1,blocks:[['08:20','09:30','transit','Land at Fiumicino'],['09:30','10:30','buffer','Layover buffer and espresso'],['10:30','14:00','transit','Private transfer to Positano'],['15:00','16:30','stay','Check in at Hotel Poseidon'],['19:30','21:30','dine','Dinner at Chez Black on the beach']]},
-  {title:'Island day',stop:2,blocks:[['08:30','09:15','transit','Ferry Positano to Capri'],['09:30','12:30','explore','Boat loop past the Faraglioni'],['12:00','13:30','dine','Lunch at Da Paolino under the lemons'],['14:00','17:00','explore','Villa Jovis hike'],['17:30','18:30','transit','Ferry back to Positano']]},
+  {title:'Island day',stop:2,blocks:[['08:30','09:15','transit','Ferry Positano to Capri'],['09:30','12:00','explore','Boat loop past the Faraglioni'],['12:00','13:30','dine','Lunch at Da Paolino under the lemons'],['14:00','17:00','explore','Villa Jovis hike'],['17:30','18:30','transit','Ferry back to Positano']]},
   {title:'Gardens above Amalfi',stop:3,blocks:[['09:00','10:15','transit','Bus to Amalfi, then up to Ravello'],['10:30','13:00','explore','Villa Cimbrone and the Terrace of Infinity'],['13:30','15:00','dine','Lunch in the Ravello piazza'],['16:00','18:00','explore','Walk the steps down to Atrani']]},
   {title:'Path of the Gods',stop:1,blocks:[['07:00','11:00','explore','Path of the Gods, Bomerano to Nocelle'],['11:30','13:00','buffer','Rest buffer'],['13:00','14:30','dine','Long lunch at Fornillo beach'],['18:45','20:00','explore','Golden hour from the Positano steps']]},
   {title:'Naples by foot',stop:4,blocks:[['10:00','11:45','transit','Car to Naples'],['12:30','14:00','dine','Pizza at L\u2019Antica Pizzeria da Michele'],['14:30','17:30','explore','Spaccanapoli and the Veiled Christ'],['19:30','21:30','dine','Seafood in Chiaia']]},
@@ -899,32 +899,51 @@ function Compare({library,launch,home,delTrip}){
 /* ============ v10: agent review, health check, preferences, inbox, quality scorecard ============ */
 let PREFS='';
 const PREFS_TXT=()=>PREFS.trim()?` Their standing preferences, always respect them: ${PREFS.trim().slice(0,400)}.`:'';
-const PROMPT_V='v14.0';
+const PROMPT_V='v15.0';
 const PREF_CHIPS=['Vegetarian','Nothing before 9am','Walkable neighbourhoods','Kid-friendly','Avoid long drives','Boutique hotels','Budget-conscious','Museums over nightlife'];
 function builderPrompt({q,start,D,people,fname,code,prefs,tripType,budget}){
  const P=prefs!=null?(prefs?` Their standing preferences, always respect them: ${prefs}.`:''):PREFS_TXT();
- return `You are Travel OS's trip builder. Today is ${ymd(new Date())}. Build one trip to "${q}" for ${people.toLowerCase()} travellers flying from ${fname}${code?' ('+code+')':''}. Traveller: ${TRAV_TXT()}.${P} If the destination names several places, visit them all in a sensible order.${tripType==='oneway'?' One-way trip: it ends at the final destination with no journey home; the last day ends with check-out or onward travel, and the budget has only the outbound flight.':` Round trip: the last day ends with the journey back to ${fname}: check-out, the transfer to the departure airport and the flight home, so keep that day light and near the airport. The flights budget covers both directions.`}${budget?` Total budget for the whole party, including flights: ${budget}. Set "cap" to that ceiling. Before answering, add up flights, every stay's nightly rate times its nights, food, experiences and transit; if the total is over the ceiling, pick cheaper hotels and activities until it fits.`:''} It starts on ${start} and lasts exactly ${D} days ("depart" must be ${start}, itinerary length ${D}). Return JSON only: {"trip": trip}, where trip follows this example's schema exactly:\n${schemaExample()}\n${SCHEMA_RULES} Set "archetype" to "Custom trip" and "people" to "${people}".`}
+ return `You are Travel OS's trip builder. Today is ${ymd(new Date())}. Build one trip to "${q}" for ${people.toLowerCase()} travellers flying from ${fname}${code?' ('+code+')':''}. Traveller: ${TRAV_TXT()}.${P} If the destination names several places, visit them all in a sensible order.${tripType==='oneway'?' One-way trip: it ends at the final destination with no journey home; the last day ends with check-out or onward travel, and the budget has only the outbound flight.':` Round trip: the last day ends with the journey back to ${fname}: check-out, the transfer to the departure airport and the flight home, so keep that day light and near the airport. The flights budget covers both directions.`}${budget?` Total budget for the whole party, including flights: ${budget}. Set "cap" to that ceiling. Before answering, add up flights, every stay's nightly rate times its nights, food, experiences and transit; if the total is over the ceiling, pick cheaper hotels and activities until it fits.`:''} It starts on ${start} and lasts exactly ${D} days ("depart" must be ${start}, itinerary length ${D}). Return JSON only: {"trip": trip}, where trip follows this example's schema exactly:\n${schemaExample()}\n${SCHEMA_RULES} Give every middle day at least one free "buffer" block, and give every night of the trip a stay. Set "archetype" to "Custom trip" and "people" to "${people}".`}
 
 const budgetCap=b=>{const t=String(b||'');if(!t||/or more/i.test(t))return 0;const ns=(t.match(/\$?\d[\d,]*/g)||[]).map(x=>num(x.replace(/[$,]/g,''))).filter(x=>x>0);return ns.length?Math.max(...ns):0};
+/* v22: rules the app applies itself after the AI answers */
+function fillStayGaps(t){if(!t.stays.length||t.days<2)return t;const st=t.stays.map(s=>({...s}));
+ for(let k=0;k<t.days-1;k++){const d=addDays(t.depart,k);if(st.some(s=>s.checkin&&s.checkin<=d&&d<s.checkout))continue;
+  const before=st.find(s=>!s.code&&s.checkout===d),after=st.find(s=>!s.code&&s.checkin===addDays(d,1));
+  if(before)before.checkout=addDays(d,1);else if(after)after.checkin=d;
+  else{const near=st.filter(s=>!s.code&&s.checkin).sort((a,b)=>Math.abs(parseD(a.checkin)-parseD(d))-Math.abs(parseD(b.checkin)-parseD(d)))[0];
+   if(near){if(near.checkout&&near.checkout<=d)near.checkout=addDays(d,1);else if(near.checkin>d)near.checkin=d}}}
+ return {...t,stays:st}}
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function addFreeTime(t){const it=t.itinerary.map((d,i)=>{if(i===0||i===t.days-1||d.blocks.some(b=>b[2]==='buffer'))return d;
+  const B=d.blocks;const lo=9*60,hi=21*60;let best=null;
+  for(let k=0;k<=B.length;k++){const a=Math.max(lo,k?mins(B[k-1][1]):lo),b=Math.min(hi,k<B.length?mins(B[k][0]):hi);if(b-a>=60&&(!best||b-a>best[1]-best[0]))best=[a,b]}
+  if(!best)return d;const a=best[0],b=Math.min(best[1],a+90);
+  return {...d,blocks:[...B,[hm(a),hm(b),'buffer','Free time']].sort((x,y)=>mins(x[0])-mins(y[0]))}});
+ return {...t,itinerary:it}}
+const wantsShortDrives=p=>/long drives/i.test(p||'');
+function longDrives(t){const out=[];t.itinerary.forEach((d,i)=>{if(i===0||i===t.days-1)return;d.blocks.forEach(b=>{const m=mins(b[1])-mins(b[0]);if(b[2]==='transit'&&m>120)out.push({k:i,b,m})})});return out}
 async function buildTrip(ai,args,{origin,home,id,onFit,prefs}={}){
  const r=await askJSON(ai,builderPrompt({...args,prefs}),{ms:110000});
  let t=normalize({...(r&&r.trip),...(origin?{origin}:{}),...(!origin&&home&&!(r&&r.trip&&r.trip.origin)?{origin:home}:{}),depart:args.start,id:id||'b-'+uid(),tripType:args.tripType||'round'});
  const cap=budgetCap(args.budget);if(cap)t.cap=cap;
+ t=fillStayGaps(t);
  const fixes=[];const tot=sum(spend(t));
  if(cap&&tot>cap*1.05)fixes.push(`The estimate is $${Math.round(tot)}, but my total budget is $${cap.toLocaleString('en-US')} including flights. Bring the whole trip to $${cap.toLocaleString('en-US')} or less: switch to cheaper real hotels, swap paid activities for free ones, and lower the food estimate if needed.`);
  tripLegs(t).forEach(l=>{const r=timingIssue(t,l);if(r)fixes.push(`On Day ${l.k+1}, getting from ${l.a.name} to ${l.b.name}${r.modes.length?' by '+r.modes.join(' or '):''} takes about ${durTxt(r.est)} door to door, but the plan allows ${durTxt(r.tm)}. Give that journey realistic time and move the rest of the day to fit.`)});
- if(fixes.length){onFit&&onFit();try{const res=await agentCall(ai,t,fixes.join(' ')+' Keep the same days, cities and journey home.',{prefs});t=normalize({...res.trip,cap:cap||res.trip.cap,chat:[]})}catch(e){}}
+ const P=prefs!=null?prefs:PREFS_TXT();if(wantsShortDrives(P))longDrives(t).forEach(x=>fixes.push(`On Day ${x.k+1}, "${x.b[3]}" takes ${x.m} minutes, but the traveller wants to avoid long drives. Keep every journey on the middle days to 2 hours or less: choose a closer base or sight, or split the drive with a stop of at least an hour.`));
+ if(fixes.length){onFit&&onFit();try{const res=await agentCall0(ai,t,fixes.join(' ')+' Keep the same days, cities and journey home.',{prefs});t=normalize({...res.trip,cap:cap||res.trip.cap,chat:[]})}catch(e){}}
  if(!t.stays.length){const ps=plannedStays(t);if(ps.length)t.stays=ps}
- return t}
+ return addFreeTime(fillStayGaps(t))}
 /* agent: one call that plans in steps and proposes changes for review */
 function agentContext(trip){
  const B=spend(trip),tot=sum(B);
  const wx=trip.daily.length?trip.daily.map((d,i)=>`Day ${i+1}: ${d.cond||'n/a'}${d.rain?`, ${d.rain}% rain`:''}${isFinite(d.hi)?`, high ${Math.round(d.hi)}°C`:''}`).join('; '):`typical ${trip.weather.cond}, ${trip.weather.temp}°C`;
  return `Weather: ${wx}. Spend estimate: $${Math.round(tot)} of a $${Math.round(trip.cap)} ceiling (${Object.entries(B).map(([k,v])=>k+' $'+Math.round(v)).join(', ')}).`}
-async function agentCall(ai,trip,text,{prefs}={}){
+async function agentCall0(ai,trip,text,{prefs}={}){
  const P=prefs!=null?(prefs?` Their standing preferences, always respect them: ${prefs}.`:''):PREFS_TXT();
  const r=await askJSON(ai,`You are the AI travel agent inside Travel OS. Traveller: ${TRAV_TXT()}.${P} Work through the request step by step using the context below, then return JSON only: {"steps": ["<3 to 6 short past-tense steps you took, e.g. Checked Day 3 weather: 80% rain>"], "changes": <only the top-level trip fields you changed, same schema and field names as the input>, "summary": "<one or two friendly sentences in first person saying exactly what you changed, with numbers>"}.
-In "changes", give "itinerary" as an object from 0-based day index to the full updated day, e.g. {"2":{"title":"...","stop":1,"blocks":[...]}}, listing only the days you changed. If you change the number of days or the stops, give the full "itinerary" array, the full "stops" array and "days" instead. Arrays such as "stays", "flights" and "gems" are given in full when changed. Leave out every field you did not change.
+In "changes", give "itinerary" as an object from day number to the full updated day, where Day 1 is "1", exactly as the traveller counts days, e.g. {"3":{"title":"...","stop":1,"blocks":[...]}} for Day 3, listing only the days you changed. If you change the number of days or the stops, give the full "itinerary" array, the full "stops" array and "days" instead. Arrays such as "stays", "flights" and "gems" are given in full when changed. Leave out every field you did not change.
 Keep everything not affected unchanged, including "id", "origin" and bookings with confirmation codes. Only change the days the request is about. Hotel costs come from "stays" (nightly × nights); keep one stay per base city rather than splitting by night. For hotel budget changes, swap to real hotels that fit and update nightly rates. If you add or move places, give accurate coordinates and keep "stop" indexes valid. Blocks are [start,end,type,title], 24h, type transit|explore|dine|buffer|stay, never overlapping. If the request is only a question, answer it in "summary" and set "changes" to {}. Always reply with JSON only, even for questions.
 Context: ${agentContext(trip)}
 Recent conversation: ${JSON.stringify(trip.chat.slice(-6).map(m=>({r:m.r,t:m.t})))}
@@ -933,7 +952,7 @@ Active trip: ${JSON.stringify(forAI(trip))}`,{ms:110000}).catch(async e=>{if(!/j
   return askJSON(ai,`You are the AI travel agent inside Travel OS. Answer the traveller's request about their trip in one or two friendly sentences. Return JSON only: {"summary":"<answer>","steps":[]}.\nContext: ${agentContext(trip)}\nRequest: "${text}"\nTrip: ${trip.title}, ${trip.region}, ${trip.days} days from ${trip.depart}.`,{ms:60000})});
  if(r&&!r.trip&&r.changes&&typeof r.changes==='object'){const c=r.changes;const base=JSON.parse(JSON.stringify(trip));const out={...base};
   Object.keys(c).forEach(k=>{if(['id','origin','lens','places','chat','daily','events','ways'].includes(k))return;
-   if(k==='itinerary'&&c[k]&&!Array.isArray(c[k])&&typeof c[k]==='object'){const it=base.itinerary.slice();Object.entries(c[k]).forEach(([i,d])=>{const n=+i;if(n>=0&&n<it.length&&d)it[n]={...it[n],...d}});out.itinerary=it}
+   if(k==='itinerary'&&c[k]&&!Array.isArray(c[k])&&typeof c[k]==='object'){const it=base.itinerary.slice();Object.entries(c[k]).forEach(([i,d])=>{const n=+i-1;if(n>=0&&n<it.length&&d)it[n]={...it[n],...d}});out.itinerary=it}
    else out[k]=c[k]});
   if(Array.isArray(c.itinerary)&&!c.days)out.days=c.itinerary.length;
   r.trip=Object.keys(c).length?out:null}
@@ -942,6 +961,24 @@ Active trip: ${JSON.stringify(forAI(trip))}`,{ms:110000}).catch(async e=>{if(!/j
  const nt=normalize({...r.trip,id:trip.id,origin:trip.origin,lens:trip.lens,places:trip.places,chat:trip.chat,daily:(r.trip.itinerary||[]).length===trip.days?trip.daily:[],depart:r.trip.depart||trip.depart});
  return{trip:nt,summary:String(r.summary||'Done.'),steps:(Array.isArray(r.steps)?r.steps:[]).map(String).filter(Boolean).slice(0,8)};
 }
+
+const sameDay=(x,y)=>JSON.stringify([x.title,x.stop,x.blocks])===JSON.stringify([y.title,y.stop,y.blocks]);
+const namedDays=(text,D)=>/\b(every|each|other days|rest of the trip|whole trip)\b/i.test(text)?[]:[...new Set([...text.matchAll(/\bday\s*(\d{1,2})\b/gi)].map(m=>+m[1]-1))].filter(i=>i>=0&&i<D);
+const asksLength=text=>/\b(shorten|lengthen|extend|longer|shorter)\b|\b(add|remove|cut|drop|lose|extra)\s+(an?\s+|one\s+|\d+\s+)?(more\s+)?(day|days|night|nights)\b|\b\d+\s*(days|nights)\b/i.test(text);
+async function agentCall(ai,trip,text,opt={}){
+ const sw=text.match(/^\s*(?:please\s+)?swap\s+day\s*(\d{1,2})\s+(?:and|with)\s+day\s*(\d{1,2})\s*\.?\s*$/i);
+ if(sw){const a=+sw[1]-1,b=+sw[2]-1;if(a!==b&&a>=0&&b>=0&&a<trip.days&&b<trip.days){const it=trip.itinerary.map(d=>({...d,blocks:d.blocks.map(x=>x.slice())}));const t=it[a];it[a]=it[b];it[b]=t;
+  const nt=normalize({...trip,itinerary:it});const city=i=>(trip.stops[trip.itinerary[i].stop]||{}).name;
+  return{trip:nt,summary:`I swapped Day ${a+1} and Day ${b+1}.${city(a)!==city(b)?` They're based in different places (${city(a)} and ${city(b)}), so check your hotels and transfers for those nights.`:''}`,steps:[`Swapped the plans for Day ${a+1} and Day ${b+1}`]}}}
+ let res=await agentCall0(ai,trip,text,opt);if(res.trip===trip)return res;
+ const problem=r=>{const nt=r.trip;if(nt.days!==trip.days)return asksLength(text)?'':`Keep the trip at exactly ${trip.days} days; fill any freed time with other plans instead of removing a day.`;
+  const N=namedDays(text,trip.days);if(!N.length)return '';const ch=trip.itinerary.map((d,i)=>sameDay(d,nt.itinerary[i])?-1:i).filter(i=>i>=0);
+  const wrong=ch.filter(i=>!N.includes(i));if(wrong.length&&!N.some(i=>ch.includes(i)))return `Change only ${N.map(i=>'Day '+(i+1)).join(' and ')}. Your last answer changed ${wrong.map(i=>'Day '+(i+1)).join(' and ')} instead.`;return ''};
+ const p=problem(res);
+ if(p){try{const r2=await agentCall0(ai,trip,text+' ('+p+')',opt);if(r2.trip!==trip&&!problem(r2))res=r2}catch(e){}}
+ const N=namedDays(text,res.trip===trip?0:trip.days);
+ if(N.length&&res.trip.days===trip.days){const it=res.trip.itinerary.map((d,i)=>N.includes(i)?d:trip.itinerary[i]);res={...res,trip:{...res.trip,itinerary:it}}}
+ return res}
 
 /* what changed: grouped so each group can be approved or rejected */
 function blockDiff(A,B){const out=[];const used=new Set();

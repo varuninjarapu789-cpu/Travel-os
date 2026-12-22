@@ -2,6 +2,15 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
+## v21.3: Fixes from the AI scorecard
+- The Amalfi sample trip no longer has overlapping times on the Island day.
+- New trips: the app makes sure every night has a stay, extending the nearest unbooked stay to fill a gap. Booked stays are never moved.
+- New trips: middle days with no free time get a "Free time" block between 9am and 9pm, where there's room.
+- With "Avoid long drives" set, any drive over 2 hours on a middle day is sent back to be shortened or split.
+- "Swap Day 2 and Day 3" is now done by the app itself, with no AI call.
+- The agent counts days the way travelers do (Day 1 is 1, not 0). If it edits a day the request didn't name, or changes the trip length when that wasn't asked for, it's asked once to try again; an edit to the wrong day is then undone.
+- 14 new automated checks, 390 in total.
+
 ## Unreleased
 - AI scorecard rerun on v21.2: 19 of 30 strict cases passed (63%), up from 47% at v10. Full results in docs/SCORECARD.md.
 - README badges now link to the release, test report, own-AI guide and license; the repository table lists the top-level index.html.

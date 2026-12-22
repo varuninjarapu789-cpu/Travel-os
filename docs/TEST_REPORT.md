@@ -1,6 +1,6 @@
-# Test report (v21)
+# Test report (v21.3)
 
-Run on December 20, 2026, with `tests/run_all.py`. All tests run in a real browser against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the scorecard.
+Run on December 22, 2026, with `tests/run_all.py`. All tests run in a real browser against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the scorecard.
 
 ## Summary
 
@@ -22,10 +22,11 @@ Run on December 20, 2026, with `tests/run_all.py`. All tests run in a real brows
 | Dates, guide, font | New in v20 | 18 / 18 |
 | App icon and install button | New in v20.3 | 11 / 11 |
 | Open edition: Claude, GPT and Gemini | New in v21 | 30 / 30 |
-| Open edition demo mode | Unreleased | 8 / 8 |
-| **Total** | | **376 / 376** |
+| Open edition demo mode | New after v21.2 | 8 / 8 |
+| Scorecard fixes | New in v21.3 | 14 / 14 |
+| **Total** | | **390 / 390** |
 
-Earlier versions of this report gave a total of 363; that was an addition error. The suite had 368 checks before demo mode and has 376 with it, all run with `tests/run_all.py`. The speed test reports timings and has no pass/fail checks.
+Earlier versions of this report gave a total of 363; that was an addition error. The suite had 368 checks before demo mode and had 376 with it; v21.3 adds 14 for the scorecard fixes, for 390, all run with `tests/run_all.py`. The speed test reports timings and has no pass/fail checks.
 
 ## Other checks
 

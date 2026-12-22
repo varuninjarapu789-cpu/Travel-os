@@ -55,9 +55,21 @@ Both runs used the hosted edition with Claude, a full run of all 30 cases, three
 
 The two "overlapping times" failures both start from the Amalfi sample trip, and in the sunset case the agent changed nothing. So the overlap is probably in the sample trip itself, not in the agent's work. That is the first thing to check.
 
+## Fixes in v21.3
+
+Each failing case above was traced to a cause, and v21.3 fixes it in code, with 14 new automated checks. The scorecard needs a fresh run to measure the real effect.
+
+| Failures | Cause | Fix |
+|---|---|---|
+| Two "overlapping times" cases | The Amalfi sample trip had a boat trip ending at 12:30 and lunch starting at 12:00 | Fixed the sample trip |
+| Rain re-plan edited Day 4 | The agent was told to number days from 0, so "Day 3" became index 3, which is Day 4 | Days are now numbered the way travelers count them |
+| Day swap not done | The AI didn't swap the days | The app swaps the days itself |
+| Removing Nara changed the trip length | The agent dropped a day | Unrequested length changes are retried once |
+| 3 trips with a night without a stay | The AI left a gap between stays | The app extends the nearest unbooked stay |
+| 3 trips with too little free time | The AI filled most days | The app adds free time on middle days that have room |
+| Reykjavik drive of 150 minutes | The preference wasn't checked after building | Long drives are sent back to be fixed |
+
 ## Next steps
 
-1. Check the Amalfi sample trip for an overlap, and fix it if it's there.
-2. Make the trip builder fill every night with a stay, and keep one free block on more days.
-3. Add Trip check rules that catch day mix-ups (a swap that didn't happen, a change to the wrong day) before the review screen.
-4. Rerun the scorecard after each fix, and record the result here.
+1. Rerun the scorecard on v21.3 and record the result here.
+2. Run it more than once, since results vary a few points from run to run.

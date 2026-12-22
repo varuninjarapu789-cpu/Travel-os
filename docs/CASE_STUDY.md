@@ -36,7 +36,7 @@ I treated it like a client program.
 
 ## Results
 
-- 376 automated checks passing.
+- 390 automated checks passing.
 - Usable in under a second on a modern laptop.
 - About 23k AI tokens and 18 requests to plan and refine a typical trip.
 - AI quality scorecard: 47% of strict cases passed at v10, and 63% at v21.2. Budget went from 4 of 15 trips to 15 of 15. The rest of the gap is in [SCORECARD.md](SCORECARD.md).
