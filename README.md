@@ -108,7 +108,7 @@ I run operations and AI data delivery programs for large technology and healthca
 | Automated checks passing | 376 of 376 |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
 | Text contrast failures | 102 → 4. The 4 are false positives of the pixel-sampling contrast scan: three colored dots on sample-trip chips were read as the text background, and one globe label was sampled mid-fade ([audit](docs/design/ACCESSIBILITY_AUDIT.md)) |
-| AI scorecard | 47% of strict cases passed at v10, the last full run. Since then: budget and travel-time fix pass on new trips (v17), prompt-injection guard and sourced events (v16), changed-days-only agent replies and sourced fun facts (v18), and Claude, GPT or Gemini support (v21). Not yet re-scored |
+| AI scorecard | 47% at v10 → **63% at v21.2** (19 of 30 strict cases). Budget now passes on all 15 trips (was 4). Still failing: 3 trips leave one night without a stay, 3 have too little free time, and the agent missed a day swap and a rain re-plan. See [SCORECARD.md](docs/SCORECARD.md) |
 | Typical trip | About 23,000 tokens and 18 AI requests to plan and refine |
 | Usability test | Planned with 5 people; not yet run |
 
@@ -131,7 +131,7 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | [`src/`](src) | The app: hosted page (`index.html`), open edition (`standalone.html`, `standalone.js`), app source (`app.jsx`) and its compiled copy (`app.js`), globe map, icons |
 | [`tools/`](tools) | `build.js`, which rebuilds `src/app.js` from `src/app.jsx`; only needed after editing the source |
 | [`tests/`](tests) | Automated browser checks, a fake Claude for offline runs, and a sample trip |
-| [`docs/`](docs) | Case study, AI design, architecture, token report, own-AI guide, test report, backlog |
+| [`docs/`](docs) | Case study, AI design, architecture, token report, own-AI guide, test report, AI scorecard, backlog |
 | [`docs/design/`](docs/design) | Critique, design system, accessibility audit, UX copy, handoff spec, icon and logo sources |
 | [`docs/research/`](docs/research) | Usability test kit, synthesis template, SUS scoring sheet |
 | [`screenshots/`](screenshots) | Desktop app, desktop screens, phone screens |

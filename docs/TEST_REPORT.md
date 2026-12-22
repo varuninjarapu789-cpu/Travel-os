@@ -52,6 +52,6 @@ Running Trip check on my five real trips found five bugs: domestic US trips mark
 
 ## Known limits
 
-- The AI quality scorecard (47% strict pass at v10) needs a fresh run on v20.
+- The AI quality scorecard is run separately against the real AI: 47% at v10, 63% at v21.2. See [SCORECARD.md](SCORECARD.md).
 - Not yet tested by people other than me. The usability kit is ready.
 - Not yet tested on a real phone, only an emulated one.

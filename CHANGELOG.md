@@ -3,6 +3,8 @@
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
 ## Unreleased
+- AI scorecard rerun on v21.2: 19 of 30 strict cases passed (63%), up from 47% at v10. Full results in docs/SCORECARD.md.
+- README badges now link to the release, test report, own-AI guide and license; the repository table lists the top-level index.html.
 - Demo mode for the open edition: `standalone.html?demo=1` starts on a built-in sample trip with no API key, ready for GitHub Pages. AI actions explain how to add a key and send nothing.
 - A top-level `index.html` that opens the demo, so the repository can be served as a GitHub Pages site.
 - README hero, quick start with a zero-build run command, and US English throughout the docs.
