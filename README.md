@@ -108,7 +108,7 @@ I run operations and AI data delivery programs for large technology and healthca
 | Automated checks passing | 390 of 390 |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
 | Text contrast failures | 102 → 4. The 4 are false positives of the pixel-sampling contrast scan: three colored dots on sample-trip chips were read as the text background, and one globe label was sampled mid-fade ([audit](docs/design/ACCESSIBILITY_AUDIT.md)) |
-| AI scorecard | 47% at v10 → **63% at v21.2** (19 of 30 strict cases). Budget now passes on all 15 trips (was 4). Still failing: 3 trips leave one night without a stay, 3 have too little free time, and the agent missed a day swap and a rain re-plan. v21.3 fixes these in code; rerun pending. See [SCORECARD.md](docs/SCORECARD.md) |
+| AI scorecard | 47% at v10 → 63% at v21.2 → **90% at v21.3** (27 of 30 strict cases). The agent passes all 10 cases, and every trip stays in budget with every night covered. The 3 that fail are keyword-based preference checks, two of them likely false positives ("no meat", a tapas restaurant named Bar del Pla). See [SCORECARD.md](docs/SCORECARD.md) |
 | Typical trip | About 23,000 tokens and 18 AI requests to plan and refine |
 | Usability test | Planned with 5 people; not yet run |
 

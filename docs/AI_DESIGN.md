@@ -32,7 +32,7 @@ Most of these use Claude's live web search, so answers reflect current prices, e
 
 ## Measuring quality
 
-- **Scorecard:** 30 test cases across trip building, agent edits and booking extraction, each scored against strict pass rules. The first full run (v10) passed 47%, and v21.2 passed 63%. See [SCORECARD.md](SCORECARD.md) for every case and what still fails.
+- **Scorecard:** 30 test cases across trip building, agent edits and booking extraction, each scored against strict pass rules. The first full run (v10) passed 47%, v21.2 passed 63%, and v21.3 passed 90%. See [SCORECARD.md](SCORECARD.md) for every case and what still fails.
 - **Usage log:** every AI request is logged with its job, time taken and size, so cost and speed can be measured per feature.
 - **Typical cost:** about 23,000 tokens and 18 requests to plan and refine one trip. See [TOKEN_REPORT.md](TOKEN_REPORT.md).
 

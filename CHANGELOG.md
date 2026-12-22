@@ -10,6 +10,7 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - "Swap Day 2 and Day 3" is now done by the app itself, with no AI call.
 - The agent counts days the way travelers do (Day 1 is 1, not 0). If it edits a day the request didn't name, or changes the trip length when that wasn't asked for, it's asked once to try again; an edit to the wrong day is then undone.
 - 14 new automated checks, 390 in total.
+- AI scorecard: 27 of 30 strict cases (90%), up from 63% at v21.2.
 
 ## Unreleased
 - AI scorecard rerun on v21.2: 19 of 30 strict cases passed (63%), up from 47% at v10. Full results in docs/SCORECARD.md.
