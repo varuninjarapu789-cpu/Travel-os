@@ -8,10 +8,10 @@
 
 Scoped, tested, and shipped by a non-technical PM — built with Claude across 21 versions and 376 automated browser checks.
 
-<img src="https://img.shields.io/badge/release-v21.2-E5A96D?style=flat-square" alt="Release v21.2">
-<img src="https://img.shields.io/badge/checks-376%20passing-34D399?style=flat-square" alt="376 checks passing">
-<img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini">
-<img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license">
+<a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.2"><img src="https://img.shields.io/badge/release-v21.2-E5A96D?style=flat-square" alt="Release v21.2"></a>
+<a href="docs/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-376%20passing-34D399?style=flat-square" alt="376 checks passing"></a>
+<a href="docs/RUN_WITH_YOUR_OWN_AI.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
 
 <a href="https://varuninjarapu789-cpu.github.io/Travel-os/"><b>Live Demo</b></a> ·
 <a href="#quick-start">Quick Start</a> ·
@@ -125,8 +125,9 @@ More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Repository
 
-| Folder | What's inside |
+| Folder or file | What's inside |
 |---|---|
+| [`index.html`](index.html) | Entry point for the [live demo](https://varuninjarapu789-cpu.github.io/Travel-os/) on GitHub Pages; it opens `src/standalone.html?demo=1` |
 | [`src/`](src) | The app: hosted page (`index.html`), open edition (`standalone.html`, `standalone.js`), app source (`app.jsx`) and its compiled copy (`app.js`), globe map, icons |
 | [`tools/`](tools) | `build.js`, which rebuilds `src/app.js` from `src/app.jsx`; only needed after editing the source |
 | [`tests/`](tests) | Automated browser checks, a fake Claude for offline runs, and a sample trip |
