@@ -13,14 +13,12 @@ Scoped, tested, and shipped by a non-technical PM — built with Claude across 2
 <img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini">
 <img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license">
 
+<a href="https://varuninjarapu789-cpu.github.io/Travel-os/"><b>Live Demo</b></a> ·
 <a href="#quick-start">Quick Start</a> ·
 <a href="docs/CASE_STUDY.md">Case Study</a> ·
 <a href="docs/AI_DESIGN.md">How the AI Works</a> ·
 <a href="docs/TEST_REPORT.md">Test Report</a> ·
 <a href="CHANGELOG.md">Changelog</a>
-<!-- Live Demo slot: once GitHub Pages is on, add this line to the row above:
- · <a href="https://varuninjarapu789-cpu.github.io/Travel-os/">Live Demo</a>
--->
 
 </div>
 
@@ -84,7 +82,7 @@ cd src
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/standalone.html`, choose Claude, GPT or Gemini, and paste your own API key. To look around first without a key, open `http://localhost:8000/standalone.html?demo=1`, which starts on a built-in sample trip. Step by step: [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md).
+Open `http://localhost:8000/standalone.html`, choose Claude, GPT or Gemini, and paste your own API key. To look around first without a key, try the [live demo](https://varuninjarapu789-cpu.github.io/Travel-os/) or open `http://localhost:8000/standalone.html?demo=1`. Both start on a built-in sample trip. Step by step: [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md).
 
 **Hosted edition** — ask the owner for an email invite and sign in with your Claude account (a free plan works). It can be installed as a desktop app from the Claude desktop app.
 

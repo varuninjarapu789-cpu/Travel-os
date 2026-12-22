@@ -13,7 +13,7 @@ Travel OS has two editions:
 
 ## Try it without a key
 
-Open `standalone.html?demo=1` to start on a built-in sample trip. Everything that doesn't need AI works: the globe, itinerary, stays, transport, budget, Trip check, compare and export. Anything that needs AI tells you to add a key first, and nothing is sent anywhere.
+Open the [live demo](https://varuninjarapu789-cpu.github.io/Travel-os/), or `standalone.html?demo=1` on your own computer, to start on a built-in sample trip. Everything that doesn't need AI works: the globe, itinerary, stays, transport, budget, Trip check, compare and export. Anything that needs AI tells you to add a key first, and nothing is sent anywhere.
 
 ## Before you start
 
