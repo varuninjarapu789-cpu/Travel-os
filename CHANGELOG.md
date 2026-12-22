@@ -2,7 +2,9 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
-## v21.3: Fixes from the AI scorecard
+## v21.3: Scorecard fixes and live demo
+
+### Fixes from the AI scorecard
 - The Amalfi sample trip no longer has overlapping times on the Island day.
 - New trips: the app makes sure every night has a stay, extending the nearest unbooked stay to fill a gap. Booked stays are never moved.
 - New trips: middle days with no free time get a "Free time" block between 9am and 9pm, where there's room.
@@ -12,7 +14,7 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - 14 new automated checks, 390 in total.
 - AI scorecard: 27 of 30 strict cases (90%), up from 63% at v21.2.
 
-## Unreleased
+### Live demo and repository
 - AI scorecard rerun on v21.2: 19 of 30 strict cases passed (63%), up from 47% at v10. Full results in docs/SCORECARD.md.
 - README badges now link to the release, test report, own-AI guide and license; the repository table lists the top-level index.html.
 - Demo mode for the open edition: `standalone.html?demo=1` starts on a built-in sample trip with no API key, ready for GitHub Pages. AI actions explain how to add a key and send nothing.

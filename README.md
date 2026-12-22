@@ -8,7 +8,7 @@
 
 Scoped, tested, and shipped by a non-technical PM — built with Claude across 21 versions and 390 automated browser checks.
 
-<a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.2"><img src="https://img.shields.io/badge/release-v21.2-E5A96D?style=flat-square" alt="Release v21.2"></a>
+<a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.3"><img src="https://img.shields.io/badge/release-v21.3-E5A96D?style=flat-square" alt="Release v21.3"></a>
 <a href="docs/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-390%20passing-34D399?style=flat-square" alt="390 checks passing"></a>
 <a href="docs/RUN_WITH_YOUR_OWN_AI.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
@@ -94,7 +94,7 @@ I run operations and AI data delivery programs for large technology and healthca
 
 | Practice | In this project |
 |---|---|
-| Releases | 21 versions (v1 to v21), plus point releases up to v21.2, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
+| Releases | 21 versions (v1 to v21), plus point releases up to v21.3, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
 | Testing | 390 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
 | Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
 | Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
