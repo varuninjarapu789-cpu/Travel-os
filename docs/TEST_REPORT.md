@@ -25,9 +25,13 @@ Run on December 22, 2026, with `tests/run_all.py`. All tests run in a real brows
 | Open edition demo mode | New after v21.2 | 8 / 8 |
 | Scorecard fixes | New in v21.3 | 14 / 14 |
 | Menus can be seen | Every top-bar menu opens fully on screen, at seven window sizes from desktop to phone | 29 / 29 |
-| **Total** | | **419 / 419** |
+| Booking inbox duplicates | New: exact repeats, planned-stay matches, overlaps, Cancel, Undo, AI and built-in reading | 16 / 16 |
+| Demo walkthrough | New: slower morning, sample booking, Skip, Reset, no AI requests, nothing saved, phone | 20 / 20 |
+| **Total** | | **455 / 455** |
 
-Earlier versions of this report gave a total of 363; that was an addition error. The suite had 368 checks before demo mode and had 376 with it; v21.3 adds 14 for the scorecard fixes, for 390, and the menu check adds 29, for 419, all run with `tests/run_all.py`. The speed test reports timings and has no pass/fail checks.
+Two Node tests also pass (10 of 10): `booking-reference.test.js` and `night-coverage.test.js`, run with `node --test`.
+
+Earlier versions of this report gave a total of 363; that was an addition error. The suite had 368 checks before demo mode and had 376 with it; v21.3 adds 14 for the scorecard fixes, for 390, the menu check adds 29, for 419, and the launch update adds 36, for 455, all run with `tests/run_all.py`. The speed test reports timings and has no pass/fail checks.
 
 ## Other checks
 

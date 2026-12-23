@@ -15,6 +15,8 @@ Travel OS has two editions:
 
 Open the [live demo](https://varuninjarapu789-cpu.github.io/Travel-os/), or `standalone.html?demo=1` on your own computer, to start on a built-in sample trip. Everything that doesn't need AI works: the globe, itinerary, stays, transport, budget, Trip check, compare and export. Anything that needs AI tells you to add a key first, and nothing is sent anywhere.
 
+A first visit offers a two-step walkthrough of the film's story. **Try a slower morning** shows a sample suggestion to start Day 2 at 10 instead of 6:30, in the same review screen the AI uses. **Try a sample booking** reads a made-up hotel confirmation with the built-in reader and turns the planned stay into a booked one. Both use sample content, make no AI requests and can be undone. **Skip** hides the walkthrough, and **Reset demo** starts again. Nothing in the demo is saved.
+
 ## Before you start
 
 You need an API key from one provider. API keys are billed per use and are separate from chat subscriptions such as Claude Pro, ChatGPT Plus or Gemini Advanced.

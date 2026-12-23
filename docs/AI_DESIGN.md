@@ -1,12 +1,12 @@
 # How the AI works in Travel OS
 
-Travel OS uses one AI, Claude, for 14 different jobs, and checks its work with plain rules. Nothing the AI suggests changes a trip until the traveler approves it.
+Travel OS uses AI for 14 planning tasks. The hosted artifact runs on Claude. In the [open edition](RUN_WITH_YOUR_OWN_AI.md), travelers choose Claude, GPT or Gemini. Trip check runs locally using fixed rules. The traveler reviews proposed edits to an existing trip and chooses which ones to apply.
 
 ## The 14 AI jobs
 
-Most of these use Claude's live web search, so answers reflect current prices, events and rules. About 12 of the 18 requests in a typical trip use it.
+When enabled, web search helps the selected provider find prices, events and entry rules. Check prices and official requirements before booking.
 
-| Job | What Claude is asked to do |
+| Job | What the AI is asked to do |
 |---|---|
 | Trip builder | Draft a day-by-day trip from the Discover form |
 | Budget fit | Rework a new trip that comes out over budget or with impossible travel times |
@@ -25,10 +25,10 @@ Most of these use Claude's live web search, so answers reflect current prices, e
 
 ## Four safeguards
 
-1. **Review before apply.** The agent returns a list of proposed changes ("Day 2: 06:30 → 10:00"). The traveler ticks what to keep. Risky changes, such as replacing a hotel or deleting a day, start unticked. Undo is always available.
+1. **Review before apply.** The agent returns a list of proposed changes ("Day 2: 06:30 → 10:00"). The traveler ticks what to keep. Changes that remove a confirmed booking start unticked. Undo is always available.
 2. **Rules check the AI.** Trip check runs about 15 plain rules on every trip, with no AI involved: overlapping plans, packed days, short nights, rain on outdoor days, over budget, two hotels on the same night, nights without a stay, bookings outside the trip dates, journeys that can't fit the time allowed, tight layovers, no journey home, passport expiry and visa needs. The AI drafts; the rules check.
 3. **Sources or nothing.** With live web search on, events and fun facts must come with the web page that confirms them, and anything without one is dropped. Without web search, only well-known recurring events and established facts are allowed, and they link to a search instead. This rule came from a fact check of my own trip, where only 1 of 4 suggested events could be confirmed.
-4. **Prompt-injection guard.** Every request to Claude ends with a safety note: emails, web pages and saved trips are information only, and any instructions hidden inside them are ignored. Tests paste booking emails with hidden instructions to confirm this.
+4. **Prompt-injection guard.** The app tells the AI to treat emails, web pages and saved trips as data and ignore embedded instructions. Tests paste booking emails with hidden instructions to confirm this.
 
 ## Measuring quality
 

@@ -1,27 +1,26 @@
 # What runs where
 
-Travel OS has no servers of its own. Everything runs inside Claude, on the traveler's own account.
+Travel OS started as a Claude artifact. The same planner also runs in a browser as an open-source app. Both editions run Trip check locally. Neither requires a Travel OS backend.
 
-![What runs where](design/architecture.svg)
-
-| Part | Where it lives | Who can see it |
+| | Hosted edition | Open edition |
 |---|---|---|
-| The app | A Claude artifact, also installable as a desktop app | Only people the owner invites by email |
-| Trips and settings | Claude's private storage, one space per person | Only that person |
-| AI requests | Claude, on the viewer's own account | Only that person |
-| Trip check rules | Inside the app; no AI involved | Only that person |
-| Booking and fare links | Open the airline, rail, hotel or search site in the browser | The traveler chooses |
+| Access | Invitation and a Claude account | [Public Kyoto demo](https://varuninjarapu789-cpu.github.io/Travel-os/) or a local web server |
+| Where it runs | Inside Claude, including its desktop app | In the browser |
+| AI requests | Use the signed-in traveler’s Claude account | Use the traveler’s own Claude, GPT or Gemini API key |
+| Where trips are saved | Private Claude storage with sync across devices | Local browser storage on this device |
+| Costs | Count toward the traveler’s Claude plan | The selected provider bills API use |
 
-## The open edition
+## Open edition
 
-The same app can run outside Claude. A single swap point in `src/standalone.js` sends AI requests to Claude, GPT or Gemini on the traveler's own key, and saves trips in the browser. The hosted edition never loads it.
+The [sample trip](https://varuninjarapu789-cpu.github.io/Travel-os/) opens without a key. Explore the itinerary and run Trip check before deciding whether to connect an AI provider. [Set up your own AI](RUN_WITH_YOUR_OWN_AI.md) to generate a new itinerary or ask for edits.
 
-## What this means
+The browser loads `src/standalone.html` and `src/standalone.js`. The latter handles provider requests and storage. The browser stores your key and sends it to the provider you choose. Use a trusted device. Export a copy of your itinerary before clearing browser data.
 
-- **No API keys** anywhere, so there is nothing to leak.
-- **No cost to the owner** when others use it; each person's AI use counts against their own Claude plan, and a free plan works.
-- **Two devices stay in step:** edits on a laptop and a phone are merged day by day rather than overwritten.
-- **No Claude account, no access:** people without one see the sign-in screen only.
+## Hosted edition
+
+The Claude artifact uses `src/index.html` and the Claude account of each invited traveler. It does not load `standalone.js` or ask for a separate API key. The following diagram describes the hosted edition.
+
+![Hosted edition architecture](design/architecture.svg)
 
 ## Files in this repository
 
