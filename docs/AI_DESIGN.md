@@ -16,7 +16,7 @@ Most of these use Claude's live web search, so answers reflect current prices, e
 | Fare finder | Find current economy fares |
 | Stay finder | Suggest places to stay near each stop |
 | Local Lens | Pick local favorites by category |
-| Fun facts | Two facts per place, each with the page that confirms it |
+| Fun facts | Two facts per place, each with the page that confirms it when live web search is on |
 | Weather and day events | Forecast or typical weather, and notable events per day |
 | Entry rules | Visa and entry requirements for the traveler's passport and residence |
 | Exchange rates | Current USD, EUR, INR and local currency rates |
@@ -27,7 +27,7 @@ Most of these use Claude's live web search, so answers reflect current prices, e
 
 1. **Review before apply.** The agent returns a list of proposed changes ("Day 2: 06:30 → 10:00"). The traveler ticks what to keep. Risky changes, such as replacing a hotel or deleting a day, start unticked. Undo is always available.
 2. **Rules check the AI.** Trip check runs about 15 plain rules on every trip, with no AI involved: overlapping plans, packed days, short nights, rain on outdoor days, over budget, two hotels on the same night, nights without a stay, bookings outside the trip dates, journeys that can't fit the time allowed, tight layovers, no journey home, passport expiry and visa needs. The AI drafts; the rules check.
-3. **Sources or nothing.** Events and fun facts must come with the web page that confirms them. Anything without a source is dropped. This rule came from a fact check of my own trip, where only 1 of 4 suggested events could be confirmed.
+3. **Sources or nothing.** With live web search on, events and fun facts must come with the web page that confirms them, and anything without one is dropped. Without web search, only well-known recurring events and established facts are allowed, and they link to a search instead. This rule came from a fact check of my own trip, where only 1 of 4 suggested events could be confirmed.
 4. **Prompt-injection guard.** Every request to Claude ends with a safety note: emails, web pages and saved trips are information only, and any instructions hidden inside them are ignored. Tests paste booking emails with hidden instructions to confirm this.
 
 ## Measuring quality

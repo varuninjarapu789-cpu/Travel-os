@@ -4,7 +4,9 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 
 ## Unreleased
 - Fixed: the trip menu (click the trip name in the top bar) opened but couldn't be seen on desktop, laptop and tablet sizes, so trips couldn't be switched or deleted from it. Its container shared a style that cuts off anything taller than one line, and at tablet widths the scrolling top bar cut it off too. Phones weren't affected.
-- New check that every top-bar menu can actually be seen when opened, at four screen sizes (12 checks, 402 in total). The earlier checks confirmed the menu existed, but the test tool counts a cut-off or covered menu as visible.
+- Fixed: the Export menu couldn't be seen at tablet sizes, and the passport menu ran off the right edge of the window at 1024 and 1100 pixels wide.
+- New check that every top-bar menu can actually be seen when opened and stays on screen, at seven window sizes (29 checks, 419 in total). The earlier checks confirmed the menu existed, but the test tool counts a cut-off or covered menu as visible.
+- README, AI design notes and the first-run guide no longer say every event, fact, fare and stay links to a confirming page. That holds for events and facts when live web search is on; otherwise they link to a search.
 - Docs: the agent's edits are approved in groups (by day, stays, flights, budget), not line by line; the test setup now installs jsPDF; a leftover check count is corrected.
 
 ## v21.3: Scorecard fixes and live demo

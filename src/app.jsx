@@ -441,7 +441,7 @@ function Traveller({trav,setTrav}){
  const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);const[p,setP]=useState(trav.passport);const[s,setS]=useState(trav.status);
  useEffect(()=>{if(open){setP(trav.passport);setS(trav.status)}},[open]);
  const save=e=>{e.preventDefault();const v={...trav,passport:p.trim()||'United States',status:s.trim()};setTrav(v);setOpen(false)};
- return <div className={'sw home'+(open?' open':'')} ref={ref}>
+ return <div className={'sw home trv'+(open?' open':'')} ref={ref}>
   <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} title="Passport and visa">{I.passport}<span>{shortPass(trav.passport)}{trav.status?' · '+trav.status.slice(0,14):''}</span>{I.chev}</button>
   <form className="swm" onSubmit={save} style={{width:330}}>
    <div className="lab" style={{padding:'2px 4px 8px'}}>Your travel documents. Visa rules and suggestions use these. Saved privately to your account.</div>
@@ -1553,7 +1553,7 @@ const GUIDE=[
  ['Plan from a short form','Say where you’re leaving from, roughly when, and your budget. Travel OS drafts a day-by-day trip with stays, transport and local picks.',I.discover],
  ['Check it before you trust it','Trip check looks for overlapping plans, travel times that don’t fit, nights without a stay and budget overruns, and offers a fix for each.',I.check],
  ['Change it in plain words','Ask the travel agent for changes, like “slower mornings” or “keep hotels under $250”. You see every change before it’s applied, and Undo is always there.',I.chat],
- ['Book with live sources','Fares, stays, events and fun facts link to the pages they came from. Paste a booking email and the flight or hotel is added to your trip.',I.cal]];
+ ['Check sources, then book','With live search on, events and fun facts link to the page that confirms them. Fares and stays open a search for your dates. Paste a booking email and the flight or hotel is added to your trip.',I.cal]];
 function Guide({onDone,doneLabel,onSkip}){
  const[i,setI]=useState(0);const g=GUIDE[i];const last=i===GUIDE.length-1;
  return <div className="guide"><div className="gico" aria-hidden="true">{g[2]}</div>

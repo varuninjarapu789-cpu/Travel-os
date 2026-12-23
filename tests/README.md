@@ -23,7 +23,7 @@ These checks open Travel OS in a real Chrome browser and click through it the wa
 | `test_dates_guide_font.py` | Flexible and exact dates, first-run guide, readable font |
 | `test_app_icon_install.py` | Desktop app icon in light and dark, Install as app |
 | `test_open_edition.py` | Open edition on Claude, GPT and Gemini: settings, key handling, web search, answers read, trips saved |
-| `test_menus_visible.py` | Every top-bar menu can actually be seen when opened, at four screen sizes. It checks what is drawn at points inside the menu, because a menu that is cut off or covered still counts as "visible" to the test tool |
+| `test_menus_visible.py` | Every top-bar menu can actually be seen when opened, and stays on screen, at seven window sizes. It checks what is drawn at points inside the menu, because a menu that is cut off or covered still counts as "visible" to the test tool |
 | `test_scorecard_fixes.py` | v21.3 fixes from the AI scorecard: no overlapping times in sample trips, every night has a stay, free time on middle days, day swaps done by the app, the agent's wrong-day and trip-length guard, and avoiding long drives |
 | `test_demo_mode.py` | Open edition demo (`?demo=1`): starts on a sample trip with no key, no dialogs, AI actions explain how to add a key and send nothing |
 | `check_phone_tablet.py` | Phone and tablet layouts: no sideways scrolling, 44 px touch targets |
