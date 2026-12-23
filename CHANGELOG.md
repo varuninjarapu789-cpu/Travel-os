@@ -2,6 +2,11 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
+## Unreleased
+- Fixed: the trip menu (click the trip name in the top bar) opened but couldn't be seen on desktop, laptop and tablet sizes, so trips couldn't be switched or deleted from it. Its container shared a style that cuts off anything taller than one line, and at tablet widths the scrolling top bar cut it off too. Phones weren't affected.
+- New check that every top-bar menu can actually be seen when opened, at four screen sizes (12 checks, 402 in total). The earlier checks confirmed the menu existed, but the test tool counts a cut-off or covered menu as visible.
+- Docs: the agent's edits are approved in groups (by day, stays, flights, budget), not line by line; the test setup now installs jsPDF; a leftover check count is corrected.
+
 ## v21.3: Scorecard fixes and live demo
 
 ### Fixes from the AI scorecard

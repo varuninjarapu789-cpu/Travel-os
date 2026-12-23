@@ -36,7 +36,7 @@ I treated it like a client program.
 
 ## Results
 
-- 390 automated checks passing.
+- 402 automated checks passing.
 - Usable in under a second on a modern laptop.
 - About 23k AI tokens and 18 requests to plan and refine a typical trip.
 - AI quality scorecard: 47% of strict cases passed at v10, 63% at v21.2 and 90% at v21.3. The biggest gains came from having the app check and fix the AI's work itself, rather than relying on the prompt. Details in [SCORECARD.md](SCORECARD.md).

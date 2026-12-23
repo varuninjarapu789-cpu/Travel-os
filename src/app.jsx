@@ -341,7 +341,7 @@ function HomeChip({home,setHome,ai}){
 }
 function Switcher({trip,library,launch,creator,home,clear,delTrip,restore}){
  const[open,setOpen]=useState(false);const ref=useRef();useOutside(open,setOpen,ref);const[ask,setAsk]=useState(null);useEffect(()=>{if(!open)setAsk(null)},[open]);
- return <div className={'sw swt'+(open?' open':'')} ref={ref}>
+ return <div className={'sw swtrip'+(open?' open':'')} ref={ref}>
   <button className="swb" onClick={()=>setOpen(o=>!o)} aria-expanded={open} aria-haspopup="dialog">{trip?<><span className="sdot" style={{background:MOODS[trip.mood].a1}}/><span className="swt">{trip.title}</span><span className="swr">{trip.region}</span></>:<span className="swt" style={{color:'var(--mute)'}}>Choose a trip</span>}{I.chev}</button>
   <div className="swm" role="dialog" aria-label="Switch trip">
    <NewTripForm creator={creator} compact home={home} onDone={()=>setOpen(false)}/>

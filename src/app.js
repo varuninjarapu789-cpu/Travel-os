@@ -2378,7 +2378,7 @@ function Switcher({
     if (!open) setAsk(null);
   }, [open]);
   return /*#__PURE__*/React.createElement("div", {
-    className: 'sw swt' + (open ? ' open' : ''),
+    className: 'sw swtrip' + (open ? ' open' : ''),
     ref: ref
   }, /*#__PURE__*/React.createElement("button", {
     className: "swb",

@@ -662,7 +662,7 @@ body{background:#07090D}
 .right .sech h2{font-size:22px}.right .sech h2 small{font-family:var(--mono);font-size:11px;color:var(--mute);font-weight:400;margin-left:8px}
 .gemg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.gemg .gem{position:relative}
 .toast{margin-left:0;left:auto;right:24px;transform:translate(0,20px);bottom:24px}.toast.on{transform:none}
-@media(max-width:980px){.split{grid-template-columns:1fr;grid-template-rows:44vh minmax(0,1fr)}.right{border-left:0;border-top:1px solid var(--line)}.tb{overflow-x:auto}.tb .sw.home{display:none}}
+@media(max-width:980px){.split{grid-template-columns:1fr;grid-template-rows:44vh minmax(0,1fr)}.right{border-left:0;border-top:1px solid var(--line)}.tb{overflow-x:auto}.tb .sw.home{display:none}.tb .sw .swm{position:fixed;top:58px;left:8px;max-height:calc(100vh - 76px);overflow-y:auto}}
 </style>
 <style>
 /* v7.1 restored: trip HUD + mood glow on the globe pane */
@@ -867,9 +867,9 @@ kbd{display:inline-grid;place-items:center;min-width:44px;padding:3px 8px;border
  .tb>.mark,.tb>.tbtn:not(:first-of-type),.tb>.xmw,.tb>.tsep,.tb>.syncc,.tb>.sw.home,.tb>.trv,.tb>.seg.cur,.tb>.tbtn.ic{display:none!important}
  .tb>.tbtn:first-of-type .tl{display:none}.tb>.tbtn:first-of-type{width:44px;height:44px;justify-content:center;padding:0}
  .tb .more{display:block}.tb .more .tbtn{width:44px;height:44px;display:grid;place-items:center}
- .tb>.swt{flex:1;min-width:0}.tb>.swt .swb{max-width:none;width:100%;min-height:44px}
+ .tb>.swtrip{flex:1;min-width:0}.tb>.swtrip .swb{max-width:none;width:100%;min-height:44px}
  .tb>span[style]{display:none}
- .swt .swm{position:fixed;top:62px;left:8px;right:8px;width:auto;max-height:calc(100vh - 80px)}
+ .swtrip .swm{position:fixed;top:62px;left:8px;right:8px;width:auto;max-height:calc(100vh - 80px)}
  .mm{position:fixed;top:62px;right:8px}
  .split{grid-template-rows:30vh minmax(0,1fr)}
  .gctl{padding:4px 6px;gap:0;left:8px;right:8px;bottom:8px}.gctl .gct{display:none}.gctl .zbtns button{width:40px;height:40px}

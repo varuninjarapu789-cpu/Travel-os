@@ -23,6 +23,7 @@ These checks open Travel OS in a real Chrome browser and click through it the wa
 | `test_dates_guide_font.py` | Flexible and exact dates, first-run guide, readable font |
 | `test_app_icon_install.py` | Desktop app icon in light and dark, Install as app |
 | `test_open_edition.py` | Open edition on Claude, GPT and Gemini: settings, key handling, web search, answers read, trips saved |
+| `test_menus_visible.py` | Every top-bar menu can actually be seen when opened, at four screen sizes. It checks what is drawn at points inside the menu, because a menu that is cut off or covered still counts as "visible" to the test tool |
 | `test_scorecard_fixes.py` | v21.3 fixes from the AI scorecard: no overlapping times in sample trips, every night has a stay, free time on middle days, day swaps done by the app, the agent's wrong-day and trip-length guard, and avoiding long drives |
 | `test_demo_mode.py` | Open edition demo (`?demo=1`): starts on a sample trip with no key, no dialogs, AI actions explain how to add a key and send nothing |
 | `check_phone_tablet.py` | Phone and tablet layouts: no sideways scrolling, 44 px touch targets |
@@ -35,7 +36,7 @@ These checks open Travel OS in a real Chrome browser and click through it the wa
 
 ## Running them
 
-1. Install Python 3, Playwright for Python and Chrome, and run `npm install three@0.128.0 react@18.2.0 react-dom@18.2.0` inside this folder.
+1. Install Python 3, Playwright for Python and Chrome, and run `npm install three@0.128.0 react@18.2.0 react-dom@18.2.0 jspdf@2.5.1` inside this folder.
 2. Serve the `src` folder on port 8765, for example `python3 -m http.server 8765` from inside `src`.
 3. Run `python3 run_all.py`.
 

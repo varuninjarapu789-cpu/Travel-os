@@ -6,10 +6,10 @@
 
 **A desktop trip planner with a 3D globe and an AI agent that never edits without your approval.**
 
-Scoped, tested, and shipped by a non-technical PM — built with Claude across 21 versions and 390 automated browser checks.
+Scoped, tested, and shipped by a non-technical PM — built with Claude across 21 versions and 402 automated browser checks.
 
 <a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.3"><img src="https://img.shields.io/badge/release-v21.3-E5A96D?style=flat-square" alt="Release v21.3"></a>
-<a href="docs/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-390%20passing-34D399?style=flat-square" alt="390 checks passing"></a>
+<a href="docs/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-402%20passing-34D399?style=flat-square" alt="402 checks passing"></a>
 <a href="docs/RUN_WITH_YOUR_OWN_AI.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
 
@@ -32,7 +32,7 @@ Scoped, tested, and shipped by a non-technical PM — built with Claude across 2
 
 ## What it does
 
-Describe a trip in one short form and Travel OS drafts it day by day on a 3D globe. Events, stays and fun facts come with the page that confirms them, and entry rules follow your passport and residence. About 15 deterministic rules check every plan before you rely on it, and the AI agent proposes edits line by line, applying only the ones you approve.
+Describe a trip in one short form and Travel OS drafts it day by day on a 3D globe. Events, stays and fun facts come with the page that confirms them, and entry rules follow your passport and residence. About 15 deterministic rules check every plan before you rely on it, and the AI agent proposes edits grouped by day and by area (stays, flights, budget), applying only the groups you approve.
 
 | Area | What the traveler gets |
 |---|---|
@@ -88,14 +88,14 @@ Open `http://localhost:8000/standalone.html`, choose Claude, GPT or Gemini, and 
 
 ## Why I built it
 
-I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 versions and 376 automated checks.
+I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 versions and 402 automated checks.
 
 ## How it was run
 
 | Practice | In this project |
 |---|---|
 | Releases | 21 versions (v1 to v21), plus point releases up to v21.3, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
-| Testing | 390 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
+| Testing | 402 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
 | Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
 | Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
 | AI quality | A 30-case scorecard, a usage log, and a token report per trip ([AI design](docs/AI_DESIGN.md), [tokens](docs/TOKEN_REPORT.md)) |
@@ -105,7 +105,7 @@ I run operations and AI data delivery programs for large technology and healthca
 
 | Measure | Result |
 |---|---|
-| Automated checks passing | 390 of 390 |
+| Automated checks passing | 402 of 402 |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
 | Text contrast failures | 102 → 4. The 4 are false positives of the pixel-sampling contrast scan: three colored dots on sample-trip chips were read as the text background, and one globe label was sampled mid-fade ([audit](docs/design/ACCESSIBILITY_AUDIT.md)) |
 | AI scorecard | 47% at v10 → 63% at v21.2 → **90% at v21.3** (27 of 30 strict cases). The agent passes all 10 cases, and every trip stays in budget with every night covered. The 3 that fail are keyword-based preference checks, two of them likely false positives ("no meat", a tapas restaurant named Bar del Pla). See [SCORECARD.md](docs/SCORECARD.md) |
