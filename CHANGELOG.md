@@ -10,6 +10,10 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - Booking inbox is now in Where to Stay as well as Transport.
 - The Kyoto demo has a two-step walkthrough of the launch film's story, with no key: "Try a slower morning" (a labeled sample suggestion in the normal review screen, with Discard, Apply and Undo) and "Try a sample booking" (a made-up confirmation for the demo's planned Kyoto Garden Hotel, read without AI). Skip and Reset demo are included. The demo works on a disposable copy, makes no AI requests and saves nothing.
 - README: "Planned by AI. Approved by you.", the Kyoto demo and the 40-second captioned launch film near the top, and the hosted and open editions described separately. Travel OS doesn't take payment or make reservations.
+- Phones: the Trip check button is now 44px tall. The demo label no longer covers the itinerary, and the walkthrough sits over the globe, so it never covers the trip.
+- Tablets: the currency buttons no longer cover the trip name, and the demo label no longer covers the weather and visa strip.
+- The slower-morning step follows the film. Trip check says "Day 2 is packed, 10 hours with no breaks", and "Ask agent to ease it" opens the sample suggestion with no AI. The new plan adds a rest before dinner, so Trip check clears once it's applied.
+- Tests: the walkthrough runs at six widths and records every request the demo makes. The test runner now reports a file that stops early as a failure; before, it could count one as passed.
 - Architecture and AI design notes cover both editions.
 - 36 new browser checks (455 in total) and two Node test files (10 tests).
 

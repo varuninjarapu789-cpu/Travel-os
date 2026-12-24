@@ -64,13 +64,15 @@ async def main():
         await T('.propa .btn',has_text='Discard').click()
         # health -> agent handoff
         await pg.keyboard.press('Escape')
-        await T('.status .hcs').click();await pg.wait_for_timeout(300)
+        if W<=600 and await T('.agent.open').count(): await T('.agh').click();await pg.wait_for_timeout(400)  # on phones the agent fills the screen
+        await T('.hcs:visible').click();await pg.wait_for_timeout(300)
         agentfix=T('.hci .btn',has_text=re.compile('Re-plan this day|Add indoor backups'))
         if await agentfix.count():
             await agentfix.first.click();await pg.wait_for_timeout(1600);chk('Health fix hands to agent with review',await T('.prop').count()==1)
             await T('.propa .btn',has_text='Discard').click()
         else: chk('Health fix hands to agent with review',False,'no rain fix button')
         # Booking inbox
+        if W<=600 and await T('.agent.open').count(): await T('.agh').click();await pg.wait_for_timeout(400)
         await pg.keyboard.press('4');await pg.wait_for_timeout(500)
         await T('.btn',has_text='Booking inbox').click();await pg.wait_for_timeout(300)
         await T('.inbox .btn',has_text='Use a sample').click();await T('.inbox .btn',has_text='Read with AI').click();await pg.wait_for_timeout(1200)

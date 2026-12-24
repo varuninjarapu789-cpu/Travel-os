@@ -31,7 +31,7 @@ async def main():
         # step 1: review, discard
         await pg.get_by_role('button',name='Try a slower morning').click();await pg.wait_for_timeout(1500)
         t=await pg.inner_text('.agent')
-        chk('Step 1 shows a labeled sample suggestion, made without AI','Sample suggestion, made without AI' in t)
+        chk('Step 1 shows a labeled sample suggestion, made without AI','sample suggestion, made without AI' in t)
         chk('The proposed times are shown before anything changes','06:30–08:30 → 10:00–11:45' in t and await day2(pg)=='06:30',t[-400:])
         await pg.get_by_role('button',name='Discard').click();await pg.wait_for_timeout(400)
         chk('Discard leaves Day 2 at 06:30',await day2(pg)=='06:30' and 'Discarded. The trip is unchanged.' in await pg.inner_text('.agent'))
