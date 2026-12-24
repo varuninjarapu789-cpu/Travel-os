@@ -15,6 +15,7 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - The slower-morning step follows the film. Trip check says "Day 2 is packed, 10 hours with no breaks", and "Ask agent to ease it" opens the sample suggestion with no AI. The new plan adds a rest before dinner, so Trip check clears once it's applied.
 - Tests: the walkthrough runs at six widths and records every request the demo makes. The test runner now reports a file that stops early as a failure; before, it could count one as passed.
 - Architecture and AI design notes cover both editions.
+- Phones: the demo label and the "Demo walkthrough" button no longer touch when the phone falls back to a wider font. GitHub Actions caught this.
 - Globe labels move clear of the demo controls, and the Stops panel starts closed while the walkthrough is open.
 - 543 browser checks in total, and two Node test files (10 tests).
 
