@@ -101,7 +101,7 @@
   sample.json = async function (prompt, opts) {
     cfg = loadCfg();
     if (!cfg || !cfg.key) {
-      if (DEMO) throw { message: 'This is a demo with a sample trip. Add your own AI key with the button at the bottom left to use this.' };
+      if (DEMO) throw { message: 'This is a demo with a sample trip. To use this, choose \u201cDemo: sample trip \u00b7 add AI key\u201d and add your own key.' };
       openSettings(); throw { code: 'not_granted', message: 'Add an API key in AI settings first.' };
     }
     var o = { key: cfg.key, model: cfg.model || PROVIDERS[cfg.provider].model, web: !!(opts && opts.webSearch) && !!cfg.web, signal: opts && opts.signal };
@@ -153,6 +153,7 @@
     '.eng .act{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.eng .act button{padding:10px 16px;border-radius:10px;font:inherit;cursor:pointer;min-height:44px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#ECE6DC}' +
     '.eng .act .go{background:#E5A96D;color:#1C1209;border-color:#E5A96D;font-weight:600}.eng small{display:block;color:#8B909B;margin-top:6px}' +
     '.eng-pill{position:fixed;left:16px;bottom:120px;z-index:98;padding:8px 12px;border-radius:999px;background:rgba(10,12,18,.9);border:1px solid rgba(255,255,255,.14);color:#CFC9BE;font:13px "Instrument Sans",system-ui,sans-serif;cursor:pointer}' +
+    '@media(max-width:980px){.eng-pill{left:8px;top:62px;bottom:auto;min-height:44px}body:has(.dtour) .eng-pill,body:has(.agent.open) .eng-pill,body:has([aria-modal=true]) .eng-pill{display:none}}' +
     '.eng button:focus-visible,.eng input:focus-visible,.eng-pill:focus-visible{outline:2px solid #E5A96D;outline-offset:2px}';
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -210,7 +211,7 @@
   function boot() {
     var st = el('style'); st.textContent = css; document.head.appendChild(st);
     var c = loadCfg();
-    var pill = el('button', { type: 'button', class: 'eng-pill', text: c ? 'AI: ' + PROVIDERS[c.provider].name + (c.model ? ' \u00b7 ' + c.model : '') : DEMO ? 'Demo: sample trip \u00b7 add your AI key to plan your own' : 'Choose your AI' });
+    var pill = el('button', { type: 'button', class: 'eng-pill', text: c ? 'AI: ' + PROVIDERS[c.provider].name + (c.model ? ' \u00b7 ' + c.model : '') : DEMO ? 'Demo: sample trip \u00b7 add AI key' : 'Choose your AI' });
     pill.onclick = openSettings; document.body.appendChild(pill);
     if (!c && !DEMO) setTimeout(openSettings, 400);
   }

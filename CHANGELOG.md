@@ -3,6 +3,21 @@
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
 ## Unreleased
+### Launch update
+- Nights are counted once each. Trip check, the itinerary summary and Where to Stay now count distinct nights within the trip dates, so two stays on one night can't hide a missing night, and a booked night counts once.
+- Booking inbox reads the labeled reference, not status text: "Reservation confirmed" no longer becomes the code CONFIRMED.
+- Booking inbox protects against duplicates. The same confirmation, hotel and dates shows "Already added" and is skipped. A planned stay at the same hotel and dates gets the confirmation attached instead of a second stay, with the change shown first and the rest of the stay kept. A different hotel on the same nights, or a second confirmation for an already-booked stay, starts unticked with a note to review both; nothing is replaced. AI reading and built-in reading go through the same review, and Undo reverses an import.
+- Booking inbox is now in Where to Stay as well as Transport.
+- The Kyoto demo has a two-step walkthrough of the launch film's story, with no key: "Try a slower morning" (a labeled sample suggestion in the normal review screen, with Discard, Apply and Undo) and "Try a sample booking" (a made-up confirmation for the demo's planned Kyoto Garden Hotel, read without AI). Skip and Reset demo are included. The demo works on a disposable copy, makes no AI requests and saves nothing.
+- README: "Planned by AI. Approved by you.", the Kyoto demo and the 40-second captioned launch film near the top, and the hosted and open editions described separately. Travel OS doesn't take payment or make reservations.
+- Phones: the Trip check button is now 44px tall. The demo label no longer covers the itinerary, and the walkthrough sits over the globe, so it never covers the trip.
+- Tablets: the currency buttons no longer cover the trip name, and the demo label no longer covers the weather and visa strip.
+- The slower-morning step follows the film. Trip check says "Day 2 is packed, 10 hours with no breaks", and "Ask agent to ease it" opens the sample suggestion with no AI. The new plan adds a rest before dinner, so Trip check clears once it's applied.
+- Tests: the walkthrough runs at six widths and records every request the demo makes. The test runner now reports a file that stops early as a failure; before, it could count one as passed.
+- Architecture and AI design notes cover both editions.
+- 36 new browser checks (455 in total) and two Node test files (10 tests).
+
+### Menu and wording fixes
 - Fixed: the trip menu (click the trip name in the top bar) opened but couldn't be seen on desktop, laptop and tablet sizes, so trips couldn't be switched or deleted from it. Its container shared a style that cuts off anything taller than one line, and at tablet widths the scrolling top bar cut it off too. Phones weren't affected.
 - Fixed: the Export menu couldn't be seen at tablet sizes, and the passport menu ran off the right edge of the window at 1024 and 1100 pixels wide.
 - New check that every top-bar menu can actually be seen when opened and stays on screen, at seven window sizes (29 checks, 419 in total). The earlier checks confirmed the menu existed, but the test tool counts a cut-off or covered menu as visible.

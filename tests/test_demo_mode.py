@@ -31,7 +31,7 @@ async def main():
         chk('Tabs work without a key','Budget' in await T('body').inner_text())
         await pg.keyboard.press('3');await pg.wait_for_timeout(800)
         await T('.facts .btn',has_text='Get fun facts').click();await pg.wait_for_timeout(1200)
-        ft=await T('.facts').inner_text();chk('An AI action explains how to add a key and calls no one','add your own ai key' in ft.lower() and not calls,repr(ft[-160:])+' calls='+str(len(calls)))
+        ft=await T('.facts').inner_text();chk('An AI action explains how to add a key and calls no one','add your own key' in ft.lower() and not calls,repr(ft[-160:])+' calls='+str(len(calls)))
         chk('No errors',not errs,str(errs[:2]));await b.close()
         b,pg,errs,calls=await page(p,BASE_URL+'standalone.html',"localStorage.setItem('tos.guided','1')");T=pg.locator
         chk('Without ?demo=1 the AI settings still open first',await T('.eng-ov').count()==1)

@@ -4,16 +4,25 @@
 
 # Travel OS
 
-**A desktop trip planner with a 3D globe and an AI agent that never edits without your approval.**
+**Planned by AI. Approved by you.**
 
-Scoped, tested, and shipped by a non-technical PM — built with Claude across 21 versions and 419 automated browser checks.
+Plan a trip on a 3D globe. Trip check flags packed days and tight connections. Choose which AI suggestions to apply. Once you’ve booked, paste your hotel or flight confirmation into Booking inbox, review the details and add them to your trip.
+
+<a href="https://varuninjarapu789-cpu.github.io/Travel-os/"><b>Explore the Kyoto demo</b></a> · <a href="docs/launch/kyoto.mp4">Kyoto launch film (40 seconds, captioned)</a>
+
+Built as a Claude artifact and available as an open-source browser app. Explore the sample trip without signing in.
+
+</div>
+
+[![Travel OS with a 3D globe and day-by-day itinerary](screenshots/desktop-app.png)](https://varuninjarapu789-cpu.github.io/Travel-os/)
+
+<div align="center">
 
 <a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.3"><img src="https://img.shields.io/badge/release-v21.3-E5A96D?style=flat-square" alt="Release v21.3"></a>
-<a href="docs/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-419%20passing-34D399?style=flat-square" alt="419 checks passing"></a>
+<a href="docs/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-455%20passing-34D399?style=flat-square" alt="455 checks passing"></a>
 <a href="docs/RUN_WITH_YOUR_OWN_AI.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
 
-<a href="https://varuninjarapu789-cpu.github.io/Travel-os/"><b>Live Demo</b></a> ·
 <a href="#quick-start">Quick Start</a> ·
 <a href="docs/CASE_STUDY.md">Case Study</a> ·
 <a href="docs/AI_DESIGN.md">How the AI Works</a> ·
@@ -22,17 +31,20 @@ Scoped, tested, and shipped by a non-technical PM — built with Claude across 2
 
 </div>
 
-> Travel OS is a zero-build static app: open [`src/standalone.html`](src/standalone.html) from any local web server, with no `npm install` and no build step, and bring your own Claude, GPT or Gemini API key.
+## Choose how to try it
 
-<!-- LAUNCH VIDEO
-     After uploading the .mp4 on GitHub (edit this file in the browser and drag the video into the editor),
-     GitHub inserts a link like https://github.com/user-attachments/assets/<id>.
-     Paste that link on its own line here, in place of the image below, so the video plays inline. -->
-![Travel OS as a desktop app](screenshots/desktop-app.png)
+| I want to… | Start here |
+|---|---|
+| See the planner in action | [Open the Kyoto demo](https://varuninjarapu789-cpu.github.io/Travel-os/). Choose **Try a slower morning**, then **Try a sample booking**, the same story as the film. It's free: no key, sign-up or payment, and nothing is saved. |
+| Plan my own trip | Use the open-source browser edition. Live AI planning needs your own [Claude, GPT or Gemini API key](docs/RUN_WITH_YOUR_OWN_AI.md), and your provider bills that usage. Trips are saved in your browser. |
+| Use the Claude artifact | The hosted edition is by invitation. Sign in with Claude; AI planning uses your own Claude plan, with no separate key, and trips sync across your devices. |
+| Understand how it works | Read the [architecture overview](docs/ARCHITECTURE.md) and [AI design notes](docs/AI_DESIGN.md). |
 
 ## What it does
 
-Describe a trip in one short form and Travel OS drafts it day by day on a 3D globe. With live web search on, events and fun facts link to the page that confirms them; without it, only well-known recurring events and established facts are shown, with a search link instead. Entry rules follow your passport and residence. About 15 deterministic rules check every plan before you rely on it, and the AI agent proposes edits grouped by day and by area (stays, flights, budget), applying only the groups you approve.
+Enter your dates, budget and interests to get a day-by-day itinerary. Trip check compares the plan against your schedule, stays, budget and passport details. The AI travel agent groups suggested edits by day or category so you can approve a hotel change and keep the rest of your plan.
+
+Travel OS distinguishes planned stays from booked nights. It doesn't take payment or reserve rooms or flights: Booking inbox imports reservations you've already made. With live search enabled, events and local facts link to their sources. Without it, the app shows recurring events and established facts with a search link.
 
 | Area | What the traveler gets |
 |---|---|
@@ -43,7 +55,7 @@ Describe a trip in one short form and Travel OS drafts it day by day on a 3D glo
 | Budget & visa | A running budget, entry rules for your passport and residence, live USD, EUR and INR rates |
 | Trip check | About 15 rules that flag overlaps, impossible travel times, nights without a stay, over-budget plans and passport issues |
 | AI travel agent | Changes in plain words, shown as a list you approve; Undo is always there |
-| Booking inbox | Paste a confirmation email and the flight or hotel is added |
+| Booking inbox | Paste the confirmation for a reservation you've already made, review it, and add it. A matching planned stay is marked as booked instead of added twice, repeats are skipped, and overlaps are flagged |
 | Compare and export | Trips side by side; PDF itinerary and calendar file |
 
 <table>
@@ -88,14 +100,14 @@ Open `http://localhost:8000/standalone.html`, choose Claude, GPT or Gemini, and 
 
 ## Why I built it
 
-I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 versions and 419 automated checks.
+I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 versions and 455 automated checks.
 
 ## How it was run
 
 | Practice | In this project |
 |---|---|
 | Releases | 21 versions (v1 to v21), plus point releases up to v21.3, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
-| Testing | 419 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
+| Testing | 455 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
 | Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
 | Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
 | AI quality | A 30-case scorecard, a usage log, and a token report per trip ([AI design](docs/AI_DESIGN.md), [tokens](docs/TOKEN_REPORT.md)) |
@@ -105,7 +117,7 @@ I run operations and AI data delivery programs for large technology and healthca
 
 | Measure | Result |
 |---|---|
-| Automated checks passing | 419 of 419 |
+| Automated checks passing | 455 of 455 |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
 | Text contrast failures | 102 → 4. The 4 are false positives of the pixel-sampling contrast scan: three colored dots on sample-trip chips were read as the text background, and one globe label was sampled mid-fade ([audit](docs/design/ACCESSIBILITY_AUDIT.md)) |
 | AI scorecard | 47% at v10 → 63% at v21.2 → **90% at v21.3** (27 of 30 strict cases). The agent passes all 10 cases, and every trip stays in budget with every night covered. The 3 that fail are keyword-based preference checks, two of them likely false positives ("no meat", a tapas restaurant named Bar del Pla). See [SCORECARD.md](docs/SCORECARD.md) |
