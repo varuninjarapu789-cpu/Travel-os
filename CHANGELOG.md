@@ -23,6 +23,7 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - README rewritten as a product page.
 - GitHub Actions workflow for links, build, Node and browser checks. Issue templates and labels updated.
 - Removed 15 outdated screenshots.
+- Launch film updated: the map now shows Japan and Kyoto in the right place.
 
 ### Menu and wording fixes
 - Fixed: the trip menu (click the trip name in the top bar) opened but couldn't be seen on desktop, laptop and tablet sizes, so trips couldn't be switched or deleted from it. Its container shared a style that cuts off anything taller than one line, and at tablet widths the scrolling top bar cut it off too. Phones weren't affected.

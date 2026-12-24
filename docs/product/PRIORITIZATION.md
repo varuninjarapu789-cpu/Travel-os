@@ -6,7 +6,7 @@
 2. **Evidence next.** A problem seen in testing ranks above an idea.
 3. **Then impact against effort**, both judged as low, medium or high. These are my estimates, not measured values.
 
-Example: in v21.3 I chose to fix the failing scorecard cases instead of adding features. The first few fixes were small and didn't depend on the AI, and strict passes went from 63% to 90%.
+Example: in v21.3 I chose to fix the failing scorecard cases instead of adding features. The first few fixes were small and didn't depend on the AI, and strict passes went from 63% (v21.2) to 90% (v21.3).
 
 ## Open items
 
