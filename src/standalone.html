@@ -801,6 +801,7 @@ kbd{display:inline-grid;place-items:center;min-width:44px;padding:3px 8px;border
 .dtour .dt-h{grid-column:1/-1;padding-right:84px}.dtour .note{grid-column:1/-1}.dt-x{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px}.dt-r{position:absolute;top:8px;right:56px;min-height:44px;border-color:transparent!important;background:none!important;padding:0 8px!important;color:var(--ink3)}
 .dtour-min{left:auto;right:8px;bottom:auto;top:62px;min-height:44px}}
 @media (max-width:600px){.dtour{gap:6px;padding:8px 10px 10px}.dtour .dt-h{min-height:40px}.dtour .dt-h b{font-size:16px}.dtour .note{display:none}.dt-s{padding:8px 10px;align-items:center;gap:8px}.dt-s b{font-size:13px;line-height:1.25}.dt-s small{display:none}}
+@media (min-width:981px){body:has(.dtour) .hud{max-height:max(128px,calc(100vh - 640px))}}
 @media (min-width:601px) and (max-width:980px){.tb>*{flex-shrink:0}.tb>.swtrip{flex:0 0 auto}}
 
 .mcard textarea.prefs{min-height:64px;resize:vertical;padding:10px 12px;font-size:14px}
@@ -1095,11 +1096,11 @@ class Globe{
  }
  placeLabels(){
   const q=new THREE.Quaternion();this.world.getWorldQuaternion(q);const wp=new THREE.Vector3(),n=new THREE.Vector3(),dir=new THREE.Vector3();
-  const cr=this.r.domElement.getBoundingClientRect(),avoid=[...document.querySelectorAll('.hud,.gctl')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).map(r=>({l:r.left-cr.left,t:r.top-cr.top,r:r.right-cr.left,b:r.bottom-cr.top}));
+  const cr=this.r.domElement.getBoundingClientRect(),avoid=[...document.querySelectorAll('.hud,.gctl,.eng-pill,.dtour,.dtour-min')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).map(r=>({l:r.left-cr.left,t:r.top-cr.top,r:r.right-cr.left,b:r.bottom-cr.top}));
   const placed=[],order=this.pins.map((p,i)=>i).sort((a,b)=>(this.pins[b].on?1:0)-(this.pins[a].on?1:0));
   order.forEach(i=>{const p=this.pins[i],el=this.labels[i];if(!el)return;p.pin.getWorldPosition(wp);n.copy(p.n).applyQuaternion(q);dir.copy(this.cam.position).sub(wp).normalize();const f=n.dot(dir);wp.project(this.cam);const x=(wp.x*.5+.5)*this.w,y=(-wp.y*.5+.5)*this.h;
    const right=x<this.w-230,ow=el.offsetWidth||180,oh=el.offsetHeight||48;let lx=right?x+18:x-18-ow,ly=y-oh-20;
-   avoid.forEach(o=>{if(lx<o.r&&lx+ow>o.l&&ly<o.b&&ly+oh>o.t){if(x>=o.r-60&&o.r+8+ow<this.w)lx=o.r+8;else if(o.b+8+oh<this.h)ly=Math.max(ly,o.b+8)}});
+   [...avoid,...avoid].forEach(o=>{if(lx<o.r&&lx+ow>o.l&&ly<o.b&&ly+oh>o.t){if(x>=o.r-60&&o.r+8+ow<this.w)lx=o.r+8;else if(o.b+8+oh<this.h)ly=Math.max(ly,o.b+8)}});
    const hit=placed.some(o=>lx<o[2]&&lx+(el.offsetWidth||180)>o[0]&&ly<o[3]&&ly+(el.offsetHeight||48)>o[1]);let op=f>.08&&wp.z<1?Math.min(1,(f-.08)*5):0;if(hit&&!p.on)op=0;else if(op>0)placed.push([lx,ly,lx+(el.offsetWidth||180),ly+(el.offsetHeight||48)]);
    el.style.transform=`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;el.style.opacity=op;el.style.pointerEvents=op>.5?'auto':'none'});
  }

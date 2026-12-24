@@ -7999,7 +7999,7 @@ function TripHud({
   goDay
 }) {
   const now = useNow();
-  const [open, setOpen] = useState(() => window.innerWidth > 1400);
+  const [open, setOpen] = useState(() => window.innerWidth > 1400 && !(DEMO && store.get('demoTour', '') !== 'off'));
   const d0 = parseD(trip.depart);
   const first = trip.itinerary[0]?.blocks[0]?.[0] || '09:00';
   d0.setHours(+first.slice(0, 2), +first.slice(3), 0, 0);

@@ -1341,7 +1341,7 @@ function Toolbar({trip,newTrip,save,say,install,home,setHome,ai,trav,setTrav,lib
 }
 
 function TripHud({trip,day,goDay}){
- const now=useNow();const[open,setOpen]=useState(()=>window.innerWidth>1400);const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);const ms=Math.max(0,d0-now);
+ const now=useNow();const[open,setOpen]=useState(()=>window.innerWidth>1400&&!(DEMO&&store.get('demoTour','')!=='off'));const d0=parseD(trip.depart);const first=trip.itinerary[0]?.blocks[0]?.[0]||'09:00';d0.setHours(+first.slice(0,2),+first.slice(3),0,0);const ms=Math.max(0,d0-now);
  const w=trip.daily[day];
  return <div className="hud glass">
   <div className="hudt"><span className="live"/><span className="lab">Departs in</span><b><Roll v={Math.floor(ms/864e5)}/>d</b><span className="hm">{hms(ms%864e5)}</span></div>
