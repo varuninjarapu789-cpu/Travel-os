@@ -17,7 +17,7 @@ HELP="""window.__drawn=e=>{const r=e.getBoundingClientRect();if(!r.width||r.left
  return [.1,.5,.9].every(a=>[.25,.75].every(b=>{const t=document.elementFromPoint(r.left+r.width*a,r.top+r.height*b);return t&&e.contains(t)}))};
 window.__vis=s=>[...document.querySelectorAll(s)].filter(e=>e.getBoundingClientRect().width>0);
 window.__cross=(a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.right-1&&y.left<x.right-1&&x.top<y.bottom-1&&y.top<x.bottom-1};
-window.__clash=()=>{const D=__vis('.eng-pill,.dtour,.dtour-min'),P=__vis('.right,.gctl,.tb'),o=[];D.forEach((d,i)=>{P.forEach(p=>__cross(d,p)&&o.push(d.className+' over '+p.className));D.slice(i+1).forEach(e=>__cross(d,e)&&o.push(d.className+' over '+e.className))});return o}"""
+window.__clash=()=>{const D=__vis('.eng-pill,.dtour,.dtour-min'),P=__vis('.right,.gctl,.tb,.hud,.lbl2').filter(e=>+getComputedStyle(e).opacity>.5),o=[];D.forEach((d,i)=>{P.forEach(p=>__cross(d,p)&&o.push(d.className+' over '+p.className));D.slice(i+1).forEach(e=>__cross(d,e)&&o.push(d.className+' over '+e.className))});return o}"""
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=CHROME,args=['--use-gl=swiftshader'])
@@ -36,7 +36,7 @@ async def main():
             await pg.route('**/*',route);await pg.add_init_script(HELP)
             await pg.goto(BASE_URL+'standalone.html?demo=1');await pg.wait_for_timeout(2800)
             E=pg.evaluate;B=lambda n:pg.get_by_role('button',name=n)
-            c=await E("__clash()");chk(f'{w}: the open walkthrough covers no part of the plan, top bar or globe controls',c==[],str(c))
+            c=await E("__clash()");chk(f'{w}: the open walkthrough covers no part of the plan, top bar, globe labels, Stops panel or globe controls',c==[],str(c))
             t=await E("(()=>{const e=__vis('.hcs')[0];return{n:__vis('.hcs').length,ok:!!e&&__drawn(e),h:e&&e.getBoundingClientRect().height}})()")
             chk(f'{w}: one Trip check button, fully visible'+(' and at least 44px tall' if w<800 else ''),t['n']==1 and t['ok'] and (w>=800 or t['h']>=44),json.dumps(t))
             await pg.locator('.hcs:visible').click();await pg.wait_for_timeout(500)
