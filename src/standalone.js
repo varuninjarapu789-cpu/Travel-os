@@ -154,6 +154,7 @@
     '.eng .act .go{background:#E5A96D;color:#1C1209;border-color:#E5A96D;font-weight:600}.eng small{display:block;color:#8B909B;margin-top:6px}' +
     '.eng-pill{position:fixed;left:16px;bottom:120px;z-index:98;padding:8px 12px;border-radius:999px;background:rgba(10,12,18,.9);border:1px solid rgba(255,255,255,.14);color:#CFC9BE;font:13px "Instrument Sans",system-ui,sans-serif;cursor:pointer}' +
     '@media(max-width:980px){.eng-pill{left:8px;top:62px;bottom:auto;min-height:44px}body:has(.dtour) .eng-pill,body:has(.agent.open) .eng-pill,body:has([aria-modal=true]) .eng-pill{display:none}}' +
+    '@media(max-width:600px){.eng-pill{max-width:calc(60vw - 12px);padding:8px 10px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}' +
     '.eng button:focus-visible,.eng input:focus-visible,.eng-pill:focus-visible{outline:2px solid #E5A96D;outline-offset:2px}';
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);

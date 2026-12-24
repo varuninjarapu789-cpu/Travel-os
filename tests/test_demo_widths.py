@@ -53,7 +53,10 @@ async def main():
             chk(f'{w}: the sample booking marks the planned Kyoto Garden Hotel as booked','KY7M24' in s and s.count('Kyoto Garden Hotel')==1)
             if await B('Skip the walkthrough').count(): await B('Skip the walkthrough').click();await pg.wait_for_timeout(300)
             c=await E("__clash()");v=await E("__vis('.eng-pill,.dtour-min').map(__drawn)")
-            chk(f'{w}: with the walkthrough closed, the demo label and reopen button are clear of everything',c==[] and v==[True,True],f'{c} {v}')
+            if w<600: # phones can fall back to a much wider font; the two labels must still not touch
+                st=await pg.add_style_tag(content="*{font-family:monospace!important;letter-spacing:.06em!important}");await pg.wait_for_timeout(500)
+                c+=await E("(()=>{const[a,b]=__vis('.eng-pill,.dtour-min');return __cross(a,b)?['labels touch in a wide font']:[]})()");v+=await E("__vis('.eng-pill,.dtour-min').map(__drawn)");await st.evaluate('e=>e.remove()');await pg.wait_for_timeout(300)
+            chk(f'{w}: with the walkthrough closed, the demo label and reopen button are clear of everything',c==[] and len(v)>=2 and all(v),f'{c} {v}')
             chk(f'{w}: the page never scrolls sideways',await E("document.documentElement.scrollWidth<=innerWidth"))
             if w==1440: # try every AI feature the demo offers
                 await pg.locator('.agh').click() if not await pg.locator('.agent.open').count() else None
