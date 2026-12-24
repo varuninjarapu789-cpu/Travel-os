@@ -2,16 +2,7 @@
 
 Everything needed to run a moderated usability test of Travel OS with 5 people.
 
-## Research plan
-
-| | |
-|---|---|
-| **Objective** | Find where first-time users get stuck planning, changing and checking a trip |
-| **Questions** | Can people plan a trip without help? Do they trust and understand agent changes? Do they notice and act on Trip check? Is the Discover form clear? |
-| **Method** | Moderated usability test, think-aloud, 45 minutes, remote or in person |
-| **Participants** | 5 adults who planned at least one leisure trip in the last 12 months and have a Claude account (free or paid). Mix: 2 frequent travelers, 2 occasional, 1 who usually lets someone else plan. At least 1 on a phone. |
-| **Timeline** | Week 1: recruit and schedule. Week 2: run 5 sessions. Week 3: synthesis and fixes. |
-| **Success measures** | Task success rate, time on task, errors, SUS score, confidence rating per task |
+The objective, participants, measures and hypotheses are in the [research plan](RESEARCH_PLAN.md). No sessions have been run yet.
 
 ## Before the session
 
@@ -71,7 +62,7 @@ Ask participants to rate each statement from 1 (strongly disagree) to 5 (strongl
 9. I felt very confident using the app.
 10. I needed to learn a lot of things before I could get going with this app.
 
-**Scoring:** for odd items, subtract 1 from the answer. For even items, subtract the answer from 5. Add the ten results and multiply by 2.5. The score runs from 0 to 100. 68 is about average; above 80 is good. `sus_scoring.csv` does the maths.
+**Scoring:** for odd items, subtract 1 from the answer. For even items, subtract the answer from 5. Add the ten results and multiply by 2.5. The score runs from 0 to 100. 68 is about average; above 80 is good. `sus_scoring.csv` does the math.
 
 ## Note-taking sheet (one per participant)
 

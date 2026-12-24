@@ -17,7 +17,7 @@ A calm, premium night-sky look that suits travel planning, and the globe is a me
 | Finding | Severity | Recommendation | Status |
 |---|---|---|---|
 | Discover shows a month picker and exact From / To dates together; it isn't clear which wins | 🔴 Critical | Show the month picker by default with an "Exact dates" switch that swaps it for the date fields | Fixed v20 |
-| Eight fields on Discover before the Explore button | 🟡 Moderate | Keep From, To, When and vibe visible; tuck Trip type, Budget, Who and Length under "More options" | Backlog |
+| Eight fields on Discover before the Explore button | 🟡 Moderate | Keep From, To, When and vibe visible; tuck Trip type, Budget, Who and Length under "More options" | [Backlog](../product/PRIORITIZATION.md) |
 | Gems & Events had two rows of identical-looking chips (what to search vs. what to show) | 🟡 Moderate | Label the rows "Search for" and "Show" | Fixed v18 |
 | Events listed "in Kansai Airport" as the city on travel days | 🟢 Minor | Hide airport stops from event locations | Fixed v18 |
 | Two gold primary buttons in one tab (Search again, Get fun facts) | 🟢 Minor | One primary per view; fun facts became a secondary button | Fixed v18 |
@@ -38,13 +38,13 @@ A calm, premium night-sky look that suits travel planning, and the globe is a me
 | Colors | 71 hard-coded colors | Named tokens; 50 remain, mostly translucent overlays | Fixed v18 |
 | Corner radii | 22 values | 10 / 14 / 18 for small, medium, large | Fixed v18 |
 | Body font | Monospace for all body text | Use a readable sans for body text | Fixed v20 |
-| Gradients | 38 decorative gradient fills | Keep the globe glow and gold button; flatten the rest | Backlog #8 |
+| Gradients | 38 decorative gradient fills | Keep the globe glow and gold button; flatten the rest | Backlog |
 
 ## Accessibility
 
 - **Color contrast:** passes for all real text after v18 (see the accessibility audit).
 - **Touch targets:** 44 px on phone and tablet.
-- **Text readability:** 13 px mono body is at the lower end. Line height 1.5 helps. See backlog #4.
+- **Text readability:** 13 px mono body is at the lower end. Line height 1.5 helps. Changed to a sans serif in v20.
 - **Images:** none, by design.
 
 ## What works well

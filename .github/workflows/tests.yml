@@ -1,0 +1,62 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    name: Links, build and Node tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Check links, anchors and images
+        run: python3 tools/check_links.py
+      - name: Check that app.js matches app.jsx
+        run: |
+          npm install --prefix tools --no-save --no-package-lock @babel/standalone@7.23.2
+          node tools/build.js
+          git diff --exit-code --stat src/app.js
+      - name: Node tests
+        run: |
+          npm install --prefix tests --no-save --no-package-lock three@0.128.0 react@18.2.0 react-dom@18.2.0 jspdf@2.5.1
+          node --test tests/booking-reference.test.js tests/night-coverage.test.js
+  browser:
+    name: Browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      TOS_URL: http://localhost:8765/
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install test packages
+        run: |
+          pip install playwright==1.63.0
+          npm install --prefix tests --no-save --no-package-lock three@0.128.0 react@18.2.0 react-dom@18.2.0 jspdf@2.5.1
+      - name: Run every browser check
+        run: |
+          (cd src && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 2
+          python3 tests/run_all.py
+      - name: Keep screenshots if something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screenshots
+          path: tests/output
+          if-no-files-found: ignore

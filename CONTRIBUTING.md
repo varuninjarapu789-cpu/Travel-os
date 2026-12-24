@@ -15,6 +15,19 @@ Thanks for taking an interest. Travel OS is a personal portfolio project, so cha
 3. Run the checks in [`tests/`](tests/README.md) and say in the pull request which ones you ran.
 4. Never commit an API key, a real trip or anyone's personal details. Use the sample trips.
 
+## Labels
+
+| Label | Use |
+|---|---|
+| `bug` | Something is broken |
+| `enhancement` | New or improved behavior |
+| `ux` | Confusing or hard to use |
+| `ai-quality` | Wrong, unsafe or off-request AI results |
+| `accessibility` | Keyboard, contrast, screen reader or touch size |
+| `documentation` | Documents only |
+
+Issues are planned in milestones that match the [roadmap](docs/product/ROADMAP.md). The [backlog](docs/product/PRIORITIZATION.md) explains the order.
+
 ## Writing style
 
 Plain language, sentence case, no filler. Buttons say what they do ("Add to Day 3", not "Submit"). See [docs/design/UX_COPY.md](docs/design/UX_COPY.md).

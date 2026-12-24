@@ -1,4 +1,4 @@
-# Run Travel OS with your own AI
+# Setup: run Travel OS with your own AI
 
 Travel OS has two editions:
 
@@ -27,6 +27,8 @@ You need an API key from one provider. API keys are billed per use and are separ
 | GPT | platform.openai.com | `gpt-5.5` | Web search tool in the Responses API |
 | Gemini | aistudio.google.com | `gemini-3.6-flash` | Grounding with Google Search |
 
+![Choosing an AI provider in the open edition](../../screenshots/open-edition-ai.jpg)
+
 You can type any other model name from the same provider in the settings.
 
 ## Steps
@@ -38,7 +40,7 @@ You can type any other model name from the same provider in the settings.
    - Type `python3 -m http.server 8000` and press Return. Leave the window open.
 3. **Open the app.** In your browser, go to `http://localhost:8000/standalone.html`.
 4. **Choose your AI.** Pick Claude, GPT or Gemini, paste your API key, keep **Use live web search** ticked, and click **Save and reload**.
-5. **Plan a trip.** Everything works as in the hosted edition. The button at the bottom left shows which AI is in use; click it to switch.
+5. **Plan a trip.** Everything works as in the hosted edition. A small button over the globe shows which AI is in use; click it to switch.
 
 To stop, close the browser tab and press Control + C in Terminal.
 

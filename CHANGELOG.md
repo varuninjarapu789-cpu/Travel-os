@@ -2,7 +2,7 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
-## Unreleased
+## v21.4: Launch (not released yet)
 ### Launch update
 - Nights are counted once each. Trip check, the itinerary summary and Where to Stay now count distinct nights within the trip dates, so two stays on one night can't hide a missing night, and a booked night counts once.
 - Booking inbox reads the labeled reference, not status text: "Reservation confirmed" no longer becomes the code CONFIRMED.
@@ -15,7 +15,14 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - The slower-morning step follows the film. Trip check says "Day 2 is packed, 10 hours with no breaks", and "Ask agent to ease it" opens the sample suggestion with no AI. The new plan adds a rest before dinner, so Trip check clears once it's applied.
 - Tests: the walkthrough runs at six widths and records every request the demo makes. The test runner now reports a file that stops early as a failure; before, it could count one as passed.
 - Architecture and AI design notes cover both editions.
-- 36 new browser checks (455 in total) and two Node test files (10 tests).
+- Globe labels move clear of the demo controls, and the Stops panel starts closed while the walkthrough is open.
+- 543 browser checks in total, and two Node test files (10 tests).
+
+### Repository
+- Documents reorganized by product, case study, design, research, AI, engineering, testing and launch. New product documents are marked as retrospective where they reconstruct history.
+- README rewritten as a product page.
+- GitHub Actions workflow for links, build, Node and browser checks. Issue templates and labels updated.
+- Removed 15 outdated screenshots.
 
 ### Menu and wording fixes
 - Fixed: the trip menu (click the trip name in the top bar) opened but couldn't be seen on desktop, laptop and tablet sizes, so trips couldn't be switched or deleted from it. Its container shared a style that cuts off anything taller than one line, and at tablet widths the scrolling top bar cut it off too. Phones weren't affected.
@@ -79,7 +86,7 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 
 ## v19: Fixes from a check of real trips
 - Trips inside the country you live in show as domestic instead of "Visa required".
-- Travel-time check counts the whole journey (walk, train, Tube) against door-to-door estimates; intercity trains use realiztic speeds.
+- Travel-time check counts the whole journey (walk, train, Tube) against door-to-door estimates; intercity trains use realistic speeds.
 - Rain warnings only for real rain; typical-weather rain is grouped into one note. Important problems are listed first.
 - When the plan checks in at hotels missing from Where to Stay, Trip check adds them in one click. New trips do this automatically.
 - Trips that have ended are no longer checked.
@@ -140,6 +147,6 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - Trips anywhere in the world (no longer only Italy), with flights, stays, Local Lens and restaurants.
 - Local Lens with several picks at once, From and To on Discover, live USD, EUR and INR rates, weather and events per day.
 - Route map per day.
-- Visa and passport settings, a single planning page, a realiztic globe.
+- Visa and passport settings, a single planning page, a realistic globe.
 - Restored features lost in the redesign. Sharper globe when zoomed.
 - Full desktop test and fixes.

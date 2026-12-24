@@ -1,165 +1,180 @@
 <div align="center">
 
-<img src="docs/design/app-icon.png" width="96" alt="Travel OS app icon">
+<img src="docs/design/app-icon.png" width="104" alt="Travel OS app icon">
 
 # Travel OS
 
-**Planned by AI. Approved by you.**
+### Planned by AI. Approved by you.
 
-Plan a trip on a 3D globe. Trip check flags packed days and tight connections. Choose which AI suggestions to apply. Once you’ve booked, paste your hotel or flight confirmation into Booking inbox, review the details and add them to your trip.
+A trip planner that drafts your days, checks them for mistakes and lets you approve every AI change.
 
-<a href="https://varuninjarapu789-cpu.github.io/Travel-os/"><b>Explore the Kyoto demo</b></a> · <a href="docs/launch/kyoto.mp4">Kyoto launch film (40 seconds, captioned)</a>
+<a href="https://varuninjarapu789-cpu.github.io/Travel-os/"><img src="https://img.shields.io/badge/Try_the_interactive_demo-E5A96D?style=for-the-badge" height="42" alt="Try the interactive demo"></a>
 
-Built as a Claude artifact and available as an open-source browser app. Explore the sample trip without signing in.
+Free. No key, no sign-up, nothing saved.
 
-</div>
+<a href="docs/launch/kyoto.mp4"><img src="screenshots/film-preview.jpg" width="860" alt="Watch the 40-second launch film"></a>
 
-[![Travel OS with a 3D globe and day-by-day itinerary](screenshots/desktop-app.png)](https://varuninjarapu789-cpu.github.io/Travel-os/)
+<a href="docs/launch/kyoto.mp4"><b>▶ Watch the launch film</b></a> (40 seconds, captioned). A fictional story, not a customer testimonial.
 
-<div align="center">
+<!-- Inline player: edit this file on GitHub, drag in the .mp4 (under 10 MB), and replace the preview image above with the link GitHub creates. -->
 
 <a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.3"><img src="https://img.shields.io/badge/release-v21.3-E5A96D?style=flat-square" alt="Release v21.3"></a>
-<a href="docs/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-455%20passing-34D399?style=flat-square" alt="455 checks passing"></a>
-<a href="docs/RUN_WITH_YOUR_OWN_AI.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
+<a href="docs/testing/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-543%20passing-34D399?style=flat-square" alt="543 checks passing"></a>
+<a href="docs/engineering/SETUP.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
-
-<a href="#quick-start">Quick Start</a> ·
-<a href="docs/CASE_STUDY.md">Case Study</a> ·
-<a href="docs/AI_DESIGN.md">How the AI Works</a> ·
-<a href="docs/TEST_REPORT.md">Test Report</a> ·
-<a href="CHANGELOG.md">Changelog</a>
 
 </div>
 
-## Choose how to try it
+| Explore the product | Explore the product journey | Explore the technology |
+|---|---|---|
+| [Interactive demo](https://varuninjarapu789-cpu.github.io/Travel-os/) | [Case study](docs/case-study/CASE_STUDY.md) | [Architecture](docs/engineering/ARCHITECTURE.md) |
+| [Launch film](docs/launch/kyoto.mp4) | [Product requirements](docs/product/PRD.md) | [AI design](docs/ai/AI_DESIGN.md) and [guardrails](docs/ai/GUARDRAILS.md) |
+| [Key features](#key-features) | [Roadmap](docs/product/ROADMAP.md) and [decisions](docs/product/DECISION_LOG.md) | [Testing](docs/testing/TEST_STRATEGY.md) |
+| [Walkthrough](#try-the-walkthrough) | [Research plan](docs/research/RESEARCH_PLAN.md) | [Setup](docs/engineering/SETUP.md) |
 
-| I want to… | Start here |
-|---|---|
-| See the planner in action | [Open the Kyoto demo](https://varuninjarapu789-cpu.github.io/Travel-os/). Choose **Try a slower morning**, then **Try a sample booking**, the same story as the film. It's free: no key, sign-up or payment, and nothing is saved. |
-| Plan my own trip | Use the open-source browser edition. Live AI planning needs your own [Claude, GPT or Gemini API key](docs/RUN_WITH_YOUR_OWN_AI.md), and your provider bills that usage. Trips are saved in your browser. |
-| Use the Claude artifact | The hosted edition is by invitation. Sign in with Claude; AI planning uses your own Claude plan, with no separate key, and trips sync across your devices. |
-| Understand how it works | Read the [architecture overview](docs/ARCHITECTURE.md) and [AI design notes](docs/AI_DESIGN.md). |
+## The problem
 
-## What it does
+Planning a trip is spread across flights, hotels, maps, events, entry rules and a budget sheet. AI can draft an itinerary in seconds, but the draft may overlap, miss a hotel night or include an event that doesn't exist. Finding those mistakes is left to you.
 
-Enter your dates, budget and interests to get a day-by-day itinerary. Trip check compares the plan against your schedule, stays, budget and passport details. The AI travel agent groups suggested edits by day or category so you can approve a hotel change and keep the rest of your plan.
+## The solution
 
-Travel OS distinguishes planned stays from booked nights. It doesn't take payment or reserve rooms or flights: Booking inbox imports reservations you've already made. With live search enabled, events and local facts link to their sources. Without it, the app shows recurring events and established facts with a search link.
+Travel OS keeps the plan in one place and splits the work three ways:
 
-| Area | What the traveler gets |
-|---|---|
-| Plan | A day-by-day itinerary from a short form, with flexible or exact dates, round trip or one way, and a budget |
-| Where to stay | One stay per stop, with check-in and check-out dates |
-| Gems & events | Events on your exact dates, local picks, and fun facts, linked to the page that confirms them when live web search is on |
-| Transport | Flight, train, bus, ferry and car options per leg, with rough time and cost |
-| Budget & visa | A running budget, entry rules for your passport and residence, live USD, EUR and INR rates |
-| Trip check | About 15 rules that flag overlaps, impossible travel times, nights without a stay, over-budget plans and passport issues |
-| AI travel agent | Changes in plain words, shown as a list you approve; Undo is always there |
-| Booking inbox | Paste the confirmation for a reservation you've already made, review it, and add it. A matching planned stay is marked as booked instead of added twice, repeats are skipped, and overlaps are flagged |
-| Compare and export | Trips side by side; PDF itinerary and calendar file |
+1. **AI drafts** the days and suggests changes.
+2. **Fixed rules check** times, nights, budget, travel and passport details, with no AI involved.
+3. **You decide.** Nothing changes until you apply it, and you can undo it.
+
+## Key features
 
 <table>
   <tr>
-    <td width="50%"><img src="screenshots/agent-review.jpg" alt="The agent's proposed changes, waiting for approval"></td>
-    <td width="50%"><img src="screenshots/trip-check.jpg" alt="Trip check"></td>
+    <td width="50%"><img src="screenshots/agent-review.jpg" alt="Proposed changes waiting for approval"></td>
+    <td width="50%"><img src="screenshots/trip-check.jpg" alt="Trip check showing that Day 2 is packed"></td>
   </tr>
   <tr>
-    <td><b>You approve every change.</b> The agent lists what it would change, time by time. Nothing applies until you say so.</td>
-    <td><b>Rules check the AI.</b> Trip check flags packed days, missing nights, budget and passport issues, each with a fix.</td>
+    <td><b>Review every AI change.</b> Edits are grouped by day and category, with the old and new times side by side.</td>
+    <td><b>Trip check.</b> About 15 rules flag packed days, missing nights, budget and passport issues.</td>
   </tr>
   <tr>
-    <td><img src="screenshots/ways-to-travel.jpg" alt="Ways to travel"></td>
-    <td><img src="screenshots/budget-visa.jpg" alt="Budget and visa"></td>
+    <td><img src="screenshots/booking-inbox.jpg" alt="Booking inbox matching a confirmation to a planned stay"></td>
+    <td><img src="screenshots/desktop-app.jpg" alt="Itinerary beside a 3D globe"></td>
   </tr>
   <tr>
-    <td><b>Ways to travel.</b> Flight, train, bus, ferry and car per leg, cheapest or fastest first.</td>
-    <td><b>Budget and visa.</b> A running total against your ceiling, and entry rules for your passport.</td>
-  </tr>
-  <tr>
-    <td><img src="screenshots/compare.jpg" alt="Compare trips"></td>
-    <td><img src="screenshots/open-edition-ai.jpg" alt="Choose your AI"></td>
-  </tr>
-  <tr>
-    <td><b>Compare trips.</b> Up to three side by side, with the best value in each row highlighted.</td>
-    <td><b>Choose your AI.</b> The open edition runs on Claude, GPT or Gemini with your own key.</td>
+    <td><b>Booking inbox.</b> Paste a confirmation you already have. Repeats are skipped and a planned stay becomes booked.</td>
+    <td><b>Day-by-day plan on a globe.</b> Stays, gems and events, transport, budget and entry rules in one trip.</td>
   </tr>
 </table>
 
+<details>
+<summary><b>More screens:</b> ways to travel, budget and entry rules, trip comparison</summary>
+<br>
+<img src="screenshots/ways-to-travel.jpg" alt="Every leg of the trip, ready to compare">
+<img src="screenshots/budget-visa.jpg" alt="Running budget and entry rules">
+<img src="screenshots/compare.jpg" alt="Trips compared side by side">
+</details>
+
+Trips can also be exported as a PDF or a calendar file.
+
+Travel OS doesn't take payment or make reservations. Check prices and entry rules with official sources before you book.
+
+## Try the walkthrough
+
+The [demo](https://varuninjarapu789-cpu.github.io/Travel-os/) opens a Kyoto trip and follows the story in the film.
+
+1. **Try a slower morning.** Day 2 starts at 6:30. Review a sample suggestion to start at 10:00, then apply it, discard it or undo it.
+2. **Try a sample booking.** Read a made-up hotel confirmation and watch the planned stay become booked.
+
+<p align="center"><img src="screenshots/phone-walkthrough.jpg" width="760" alt="The walkthrough on a phone: sample trip, proposed change and booked stay"></p>
+
+The demo is simulated: the suggestion is a labeled sample, and no AI provider is contacted. It shows how review works, not how good live AI answers are.
+
+## Why I built Travel OS
+
+I work in project management, leading AI, data and research initiatives. My interest in product management led me to build Travel OS as an independent exploration of what it takes to bring an AI-powered product from an initial idea to a working release.
+
+Using Claude as my development partner, I took ownership of product direction, requirements, feature prioritization, user experience, AI evaluation, quality assurance and release planning. Claude wrote the code and automated tests, and drafted documents that I reviewed.
+
+This repository documents the product, the decisions behind it, the mistakes I encountered and what I learned along the way. Start with the **[case study](docs/case-study/CASE_STUDY.md)**.
+
+## How it evolved
+
+| Phase | What changed | Why |
+|---|---|---|
+| v1 to v8 | Globe, itinerary and budget, then worldwide trips | Explore the idea |
+| v9 to v13 | Review before applying, Trip check, Booking inbox, scorecard | Control and checking turned out to be the real value |
+| v14 to v19 | Sources, travel-time check, two-device merge, accessibility | My own trips exposed errors |
+| v20 to v21.3 | Claude, GPT or Gemini, public demo, scorecard fixes | Let more people try it, and measure the AI |
+
+Three decisions shaped it most: [AI proposes and the traveler applies, code handles what must always be true, and the public demo is simulated](docs/product/DECISION_LOG.md). More in [product evolution](docs/case-study/PRODUCT_EVOLUTION.md) and [lessons learned](docs/case-study/LESSONS_LEARNED.md).
+
+## What's been verified
+
+| Measure | Result |
+|---|---|
+| Automated checks | 543 of 543 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
+| AI scorecard | 47% (v10) → 63% (v21.2) → **90%** (v21.3) of 30 strict cases, one run each, with Claude ([details](docs/ai/SCORECARD.md)) |
+| Time until usable | 0.9 s on a fast laptop, 2.4 s with the processor slowed 4× |
+| Demo AI requests | 0, checked at six screen widths |
+
+**Not verified yet:** usability with real users, a real phone, Safari and Firefox, and live GPT or Gemini. See [known limitations](docs/testing/KNOWN_LIMITATIONS.md) and [success metrics](docs/product/SUCCESS_METRICS.md).
+
+## Two editions
+
+| | Hosted Claude edition | Open-source edition |
+|---|---|---|
+| Access | By invitation, with a Claude account | Anyone |
+| AI | Your own Claude plan | Your own Claude, GPT or Gemini API key, billed by the provider |
+| Trips | Saved privately and synced across your devices | Saved in your browser |
+| Installs as a desktop app | Yes | No |
+
+I never see your trips or keys. More in [architecture](docs/engineering/ARCHITECTURE.md) and [security](SECURITY.md).
+
 ## Quick start
 
-**Open edition** — zero-build: no `npm install` and no build step. Download this repository, then:
+There's nothing to install or build. Download this repository, then:
 
 ```sh
 cd src
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000/standalone.html`, choose Claude, GPT or Gemini, and paste your own API key. To look around first without a key, try the [live demo](https://varuninjarapu789-cpu.github.io/Travel-os/) or open `http://localhost:8000/standalone.html?demo=1`. Both start on a built-in sample trip. Step by step: [Run with your own AI](docs/RUN_WITH_YOUR_OWN_AI.md).
+Open `http://localhost:8000/standalone.html` and add your API key, or add `?demo=1` to explore without one. Step by step: [setup guide](docs/engineering/SETUP.md).
 
-**Hosted edition** — ask the owner for an email invite and sign in with your Claude account (a free plan works). It can be installed as a desktop app from the Claude desktop app.
+## Roadmap
 
-## Why I built it
-
-I run operations and AI data delivery programs for large technology and healthcare clients. I built Travel OS with Claude to see how far a non-engineer could take a real product, running it the way I run client programs: written requirements, versioned releases, test plans, defect triage and honest metrics. The result: 21 versions and 455 automated checks.
-
-## How it was run
-
-| Practice | In this project |
+| Milestone | Focus |
 |---|---|
-| Releases | 21 versions (v1 to v21), plus point releases up to v21.3, each with scope, testing and release notes ([CHANGELOG.md](CHANGELOG.md)) |
-| Testing | 455 automated checks in a real browser, on desktop, tablet and phone sizes ([tests](tests/README.md)) |
-| Real-world checks | A fact check and a full diagnosis of my own trips, which led to the fixes in v16, v17 and v19 |
-| Design reviews | Accessibility audit, design system cleanup, UX copy review, design critique, handoff spec ([design](docs/design)) |
-| AI quality | A 30-case scorecard, a usage log, and a token report per trip ([AI design](docs/AI_DESIGN.md), [tokens](docs/TOKEN_REPORT.md)) |
-| Research | A 5-person usability test kit with SUS survey, ready to run ([research](docs/research)) |
+| **v21.4** | Launch: keyless walkthrough, duplicate-safe bookings, phone and tablet fixes |
+| **v22.0** | A cinematic redesign of the globe |
+| **v22.1** | Usability sessions, fixes from what they show, repeat AI scorecards |
 
-## Numbers
-
-| Measure | Result |
-|---|---|
-| Automated checks passing | 455 of 455 |
-| Time until usable | 0.9 s on a fast laptop, 2.4 s on a slow one |
-| Text contrast failures | 102 → 4. The 4 are false positives of the pixel-sampling contrast scan: three colored dots on sample-trip chips were read as the text background, and one globe label was sampled mid-fade ([audit](docs/design/ACCESSIBILITY_AUDIT.md)) |
-| AI scorecard | 47% at v10 → 63% at v21.2 → **90% at v21.3** (27 of 30 strict cases). The agent passes all 10 cases, and every trip stays in budget with every night covered. The 3 that fail are keyword-based preference checks, two of them likely false positives ("no meat", a tapas restaurant named Bar del Pla). See [SCORECARD.md](docs/SCORECARD.md) |
-| Typical trip | About 23,000 tokens and 18 AI requests to plan and refine |
-| Usability test | Planned with 5 people; not yet run |
-
-## Privacy and safety
-
-- **Hosted edition:** each person signs in with their own Claude account; trips are stored privately per person, no API keys exist, and AI use counts against the viewer's own Claude plan.
-- **Open edition:** the traveler's own API key stays in their browser and is sent only to the AI provider they choose; trips stay in that browser.
-- Every AI request carries a guard against instructions hidden in pasted emails or web pages.
-- With live web search on, events and facts without a confirming page are dropped. Without it, only well-known recurring events and established facts are listed, and they link to a search instead.
-
-![What runs where](docs/design/architecture.svg)
-
-More in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Plans, not commitments. See the [roadmap](docs/product/ROADMAP.md) and [prioritized backlog](docs/product/PRIORITIZATION.md).
 
 ## Repository
 
-| Folder or file | What's inside |
+| Folder | What's inside |
 |---|---|
-| [`index.html`](index.html) | Entry point for the [live demo](https://varuninjarapu789-cpu.github.io/Travel-os/) on GitHub Pages; it opens `src/standalone.html?demo=1` |
-| [`src/`](src) | The app: hosted page (`index.html`), open edition (`standalone.html`, `standalone.js`), app source (`app.jsx`) and its compiled copy (`app.js`), globe map, icons |
-| [`tools/`](tools) | `build.js`, which rebuilds `src/app.js` from `src/app.jsx`; only needed after editing the source |
-| [`tests/`](tests) | Automated browser checks, a fake Claude for offline runs, and a sample trip |
-| [`docs/`](docs) | Case study, AI design, architecture, token report, own-AI guide, test report, AI scorecard, backlog |
-| [`docs/design/`](docs/design) | Critique, design system, accessibility audit, UX copy, handoff spec, icon and logo sources |
-| [`docs/research/`](docs/research) | Usability test kit, synthesis template, SUS scoring sheet |
-| [`screenshots/`](screenshots) | Desktop app, desktop screens, phone screens |
-| [`CHANGELOG.md`](CHANGELOG.md) | Every release, newest first |
+| [`docs/product`](docs/product) | Vision, requirements, personas, roadmap, priorities, metrics, decisions |
+| [`docs/case-study`](docs/case-study) | Case study, evolution, lessons |
+| [`docs/design`](docs/design) | Design system, flows, accessibility, brand, UX copy, critique, handoff spec |
+| [`docs/research`](docs/research) | Research plan, test kit, findings so far |
+| [`docs/ai`](docs/ai) | AI design, guardrails, scorecard, token use |
+| [`docs/engineering`](docs/engineering) | Architecture, setup, technical decisions |
+| [`docs/testing`](docs/testing) | Strategy, report, known limitations |
+| [`docs/launch`](docs/launch) | Launch plan and film |
+| [`src`](src), [`tests`](tests), [`tools`](tools) | The app, its automated checks, and the build and link-check scripts |
+| [`index.html`](index.html) | Entry point for the live demo |
 
-## Credits
+## About the creator
 
-- Planned, specified, tested and shipped by Varun Injarapu. Built with Claude.
-- Libraries: [three.js](https://threejs.org) (MIT), [React](https://react.dev) (MIT), [jsPDF](https://github.com/parallax/jsPDF) (MIT).
-- Globe image (`src/earth.jpg`): NASA Blue Marble imagery, courtesy of [NASA Visible Earth](https://visibleearth.nasa.gov/collection/1484/blue-marble). NASA imagery is generally not under copyright in the United States, so this image is not covered by the project's MIT license. Use of the image does not imply NASA endorsement.
-- Typefaces: Cormorant Garamond, Instrument Sans and JetBrains Mono, from Google Fonts (SIL Open Font License).
+**Varun Injarapu** is a project manager in Boston moving toward product management. Connect on [LinkedIn](https://www.linkedin.com/in/varuninjarapu).
 
-## Contributing
+Feedback is welcome through [issues](https://github.com/varuninjarapu789-cpu/Travel-os/issues). See [CONTRIBUTING.md](CONTRIBUTING.md), or [SECURITY.md](SECURITY.md) for private reports.
 
-Ideas and bug reports are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and please report security issues privately as described in [SECURITY.md](SECURITY.md).
+## Credits and license
 
-## License
+Built with Claude. Uses [three.js](https://threejs.org), [React](https://react.dev) and [jsPDF](https://github.com/parallax/jsPDF) (MIT), and Cormorant Garamond, Instrument Sans and JetBrains Mono (SIL Open Font License).
+
+Globe image: NASA Blue Marble imagery, courtesy of [NASA Visible Earth](https://visibleearth.nasa.gov/collection/1484/blue-marble). It isn't covered by this project's license, and its use doesn't imply NASA endorsement.
 
 [MIT](LICENSE) © 2026 Varun Injarapu

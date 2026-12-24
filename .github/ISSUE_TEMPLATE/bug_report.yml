@@ -6,13 +6,18 @@ body:
     id: edition
     attributes:
       label: Edition
-      options: [Hosted (inside Claude), Open (own API key)]
+      options: [Demo (no key), Open (own API key), Hosted (inside Claude)]
     validations: {required: true}
   - type: dropdown
     id: ai
     attributes:
       label: AI in use
-      options: [Claude, GPT, Gemini]
+      options: [None (demo), Claude, GPT, Gemini]
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari
   - type: textarea
     id: steps
     attributes:
