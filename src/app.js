@@ -9398,7 +9398,7 @@ function StatusStrip({
   })());
 }
 /* keyless demo walkthrough: sample content only, no AI, nothing saved */
-const narrowUI = () => window.matchMedia && window.matchMedia('(max-width:720px)').matches;
+const narrowUI = () => window.matchMedia && window.matchMedia('(max-width:980px)').matches;
 function DemoTour({
   open,
   setOpen,
@@ -9439,7 +9439,8 @@ function DemoTour({
     onClick: onReset
   }, "Reset demo"));
 }
-const DEMO_SLOW = 'Try a slower morning';
+const DEMO_SLOW = 'Can we start later on day two?';
+const demoSlowAsk = t => t === DEMO_SLOW || /^Day 2 is too packed\b/.test(t);
 const DEMO_MAIL = `SAMPLE EMAIL FOR THE TRAVEL OS DEMO. NOT A REAL BOOKING.
 
 Kyoto Garden Hotel, Kyoto
@@ -9463,9 +9464,10 @@ const demoCopy = t => {
   c.stays = [{
     ...DEMO_STAY
   }, ...c.stays.filter(x => !/Celestine/.test(x.name))];
+  c.itinerary[1].blocks[0][3] = 'Fushimi Inari';
   return c;
 };
-const SLOW_DAY2 = [['10:00', '11:45', 'explore', 'Fushimi Inari before the crowds'], ['12:30', '14:30', 'explore', 'Kiyomizu-dera and Sannenzaka'], ['14:45', '15:45', 'dine', 'Yudofu lunch near Nanzen-ji'], ['16:00', '17:30', 'explore', 'Philosopher\u2019s Path'], ['19:00', '21:00', 'dine', 'Kaiseki in Gion']];
+const SLOW_DAY2 = [['10:00', '11:45', 'explore', 'Fushimi Inari'], ['12:30', '14:30', 'explore', 'Kiyomizu-dera and Sannenzaka'], ['14:45', '15:45', 'dine', 'Yudofu lunch near Nanzen-ji'], ['16:00', '17:30', 'explore', 'Philosopher\u2019s Path'], ['17:30', '18:30', 'buffer', 'Rest before dinner'], ['19:00', '21:00', 'dine', 'Kaiseki in Gion']];
 function demoSlow(t) {
   const d = t.itinerary[1];
   if (!d || !/Fushimi Inari/.test((d.blocks[0] || [])[3] || '') || d.blocks[0][0] !== '06:30') return null;
@@ -9525,14 +9527,14 @@ function Agent({
     say('u', label || text);
     setBusy(true);
     try {
-      if (DEMO && text === DEMO_SLOW) {
+      if (DEMO && demoSlowAsk(text)) {
         const nt = demoSlow(trip);
         if (!nt) {
           say('a', 'The sample suggestion only works on the original Day 2. Choose Reset demo to start again.');
           setBusy(false);
           return;
         }
-        say('a', 'Sample suggestion, made without AI: start Fushimi Inari at 10:00 instead of 6:30, then shift the rest of Day 2 so everything still fits before dinner. Review the new times below. Nothing changes until you apply them.');
+        say('a', 'Let’s move Fushimi Inari to ten in the morning. The rest of Day 2 shifts to fit, with a rest before dinner. This is a sample suggestion, made without AI. Nothing changes until you apply it.');
         setPend({
           trip: nt,
           groups: tripDiff(trip, nt),

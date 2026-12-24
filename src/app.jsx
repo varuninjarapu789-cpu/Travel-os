@@ -1554,7 +1554,7 @@ function StatusStrip({trip,day,onHealth}){
  return <div className="status"><span><Wx c={w&&w.cond||trip.weather.cond} size={15}/>Weather: {wx}</span><i/><span className={trip.visa.status==='visa-required'?'warn':''}>Visa: {V}</span><i/><span className={lay!=null&&lay<60?'warn':''}>Layover buffer: {lay==null?'no connections':durTxt(lay)}</span><i/>{(()=>{const h=healthCheck(trip);const w=h.filter(x=>x.sev==='warn').length;return <button className={'hcs'+(w?' warn':'')} onClick={onHealth} title="Run the trip check (H)">Trip check: {w?`${w} to fix`:h.length?`${h.length} to review`:'all clear'}</button>})()}</div>;
 }
 /* keyless demo walkthrough: sample content only, no AI, nothing saved */
-const narrowUI=()=>window.matchMedia&&window.matchMedia('(max-width:720px)').matches;
+const narrowUI=()=>window.matchMedia&&window.matchMedia('(max-width:980px)').matches;
 function DemoTour({open,setOpen,done,onSlow,onBook,onReset,hide}){
  if(hide)return null;
  if(!open)return <button className="dtour-min glass" onClick={()=>setOpen(true)}>Demo walkthrough</button>;
@@ -1566,7 +1566,8 @@ function DemoTour({open,setOpen,done,onSlow,onBook,onReset,hide}){
   <button className="btn sm dt-r" onClick={onReset}>Reset demo</button>
  </aside>;
 }
-const DEMO_SLOW='Try a slower morning';
+const DEMO_SLOW='Can we start later on day two?';
+const demoSlowAsk=t=>t===DEMO_SLOW||/^Day 2 is too packed\b/.test(t);
 const DEMO_MAIL=`SAMPLE EMAIL FOR THE TRAVEL OS DEMO. NOT A REAL BOOKING.
 
 Kyoto Garden Hotel, Kyoto
@@ -1574,8 +1575,8 @@ Confirmation number: KY7M24
 Check-in 12 Nov 2027 for 4 nights, $240 per night`;
 /* the demo's disposable copy plans a stay at the fictional hotel from the launch film, so the sample confirmation can attach to it */
 const DEMO_STAY={name:'Kyoto Garden Hotel',area:'Gion, Kyoto',checkin:'2027-11-12',checkout:'2027-11-16',nightly:240,kind:'Hotel',code:''};
-const demoCopy=t=>{const c=JSON.parse(JSON.stringify({...t,chat:[]}));c.stays=[{...DEMO_STAY},...c.stays.filter(x=>!/Celestine/.test(x.name))];return c};
-const SLOW_DAY2=[['10:00','11:45','explore','Fushimi Inari before the crowds'],['12:30','14:30','explore','Kiyomizu-dera and Sannenzaka'],['14:45','15:45','dine','Yudofu lunch near Nanzen-ji'],['16:00','17:30','explore','Philosopher\u2019s Path'],['19:00','21:00','dine','Kaiseki in Gion']];
+const demoCopy=t=>{const c=JSON.parse(JSON.stringify({...t,chat:[]}));c.stays=[{...DEMO_STAY},...c.stays.filter(x=>!/Celestine/.test(x.name))];c.itinerary[1].blocks[0][3]='Fushimi Inari';return c};
+const SLOW_DAY2=[['10:00','11:45','explore','Fushimi Inari'],['12:30','14:30','explore','Kiyomizu-dera and Sannenzaka'],['14:45','15:45','dine','Yudofu lunch near Nanzen-ji'],['16:00','17:30','explore','Philosopher\u2019s Path'],['17:30','18:30','buffer','Rest before dinner'],['19:00','21:00','dine','Kaiseki in Gion']];
 function demoSlow(t){const d=t.itinerary[1];if(!d||!/Fushimi Inari/.test((d.blocks[0]||[])[3]||'')||d.blocks[0][0]!=='06:30')return null;
  const it=t.itinerary.slice();it[1]={...d,blocks:SLOW_DAY2.map(b=>b.slice())};return normalize({...t,itinerary:it})}
 function Agent({ai,trip,update,open,setOpen,undo,canUndo,ask,clearAsk,onHealth,resetKey}){
@@ -1589,8 +1590,8 @@ function Agent({ai,trip,update,open,setOpen,undo,canUndo,ask,clearAsk,onHealth,r
  const say=(r,t,extra)=>update(x=>({...x,chat:[...x.chat,{r,t,...(extra||{})}]}),true);
  const run=async(text,label)=>{text=(text||q).trim();if(!text||busy||!trip)return;setQ('');setOpen(true);setPend(null);say('u',label||text);setBusy(true);
   try{
-   if(DEMO&&text===DEMO_SLOW){const nt=demoSlow(trip);if(!nt){say('a','The sample suggestion only works on the original Day 2. Choose Reset demo to start again.');setBusy(false);return}
-    say('a','Sample suggestion, made without AI: start Fushimi Inari at 10:00 instead of 6:30, then shift the rest of Day 2 so everything still fits before dinner. Review the new times below. Nothing changes until you apply them.');setPend({trip:nt,groups:tripDiff(trip,nt),id:trip.id});setBusy(false);return}
+   if(DEMO&&demoSlowAsk(text)){const nt=demoSlow(trip);if(!nt){say('a','The sample suggestion only works on the original Day 2. Choose Reset demo to start again.');setBusy(false);return}
+    say('a','Let’s move Fushimi Inari to ten in the morning. The rest of Day 2 shifts to fit, with a rest before dinner. This is a sample suggestion, made without AI. Nothing changes until you apply it.');setPend({trip:nt,groups:tripDiff(trip,nt),id:trip.id});setBusy(false);return}
    if(!ai){const r=localEdit(trip,text);if(r){const g=tripDiff(trip,normalize(r.trip));say('a',r.summary);if(g.length)setPend({trip:normalize(r.trip),groups:g,id:trip.id})}else say('a',`I need ${AIN} for that change, and it isn\u2019t available in this view. Hotel cuts and budget changes still work offline.`);setBusy(false);return}
    const r=await agentCall(ai,trip,text);const groups=tripDiff(trip,r.trip);
    say('a',r.summary+(groups.length?'':' Nothing in the trip changed.'),{steps:r.steps});

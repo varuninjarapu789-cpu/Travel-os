@@ -796,7 +796,12 @@ kbd{display:inline-grid;place-items:center;min-width:44px;padding:3px 8px;border
 .dt-s.ok .dt-n{background:var(--gold);color:#1C1209;border-color:var(--gold)}
 .dt-r{justify-self:start}
 .dtour-min{position:fixed;left:16px;bottom:166px;z-index:97;padding:8px 12px;border-radius:999px;font-size:13px;color:var(--ink2)}
-@media (max-width:720px){.dtour{left:8px;right:8px;bottom:auto;top:62px;width:auto}.dtour-min{left:auto;right:8px;bottom:auto;top:62px;padding:6px 10px;font-size:12px}}
+/* stacked layout: the globe is the top pane, so the walkthrough sits over the globe and never covers the plan */
+@media (max-width:980px){.dtour{left:8px;right:8px;top:62px;bottom:auto;width:auto;grid-template-columns:1fr 1fr;padding:12px}
+.dtour .dt-h{grid-column:1/-1;padding-right:84px}.dtour .note{grid-column:1/-1}.dt-x{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px}.dt-r{position:absolute;top:8px;right:56px;min-height:44px;border-color:transparent!important;background:none!important;padding:0 8px!important;color:var(--ink3)}
+.dtour-min{left:auto;right:8px;bottom:auto;top:62px;min-height:44px}}
+@media (max-width:600px){.dtour{gap:6px;padding:8px 10px 10px}.dtour .dt-h{min-height:40px}.dtour .dt-h b{font-size:16px}.dtour .note{display:none}.dt-s{padding:8px 10px;align-items:center;gap:8px}.dt-s b{font-size:13px;line-height:1.25}.dt-s small{display:none}}
+@media (min-width:601px) and (max-width:980px){.tb>*{flex-shrink:0}.tb>.swtrip{flex:0 0 auto}}
 
 .mcard textarea.prefs{min-height:64px;resize:vertical;padding:10px 12px;font-size:14px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px}.pchips .tchip{font-size:12px;padding:5px 10px;min-height:30px}
@@ -893,7 +898,7 @@ kbd{display:inline-grid;place-items:center;min-width:44px;padding:3px 8px;border
  .agent:not(.open) .agh .agi{color:var(--on-gold)}
  .right{grid-template-rows:auto minmax(0,1fr) auto}
  .status{display:none}
- .hcs.ph{display:inline-flex;margin:0 auto 4px;min-height:36px;align-items:center}
+ .hcs.ph{display:inline-flex;margin:0 auto 4px;min-height:44px;padding:3px 14px;align-items:center}
  .thead{text-align:left}.thead h1{font-size:22px}.thead p{font-size:14px}
  .tabs2{margin:10px -14px;border-radius:0;border-left:0;border-right:0;padding:4px 14px;scroll-snap-type:x mandatory;-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}
  .tabs2 button{flex:0 0 auto;scroll-snap-align:start;min-height:44px}
