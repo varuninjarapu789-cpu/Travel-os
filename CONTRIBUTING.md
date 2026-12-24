@@ -32,4 +32,4 @@ Issues are planned in milestones that match the [roadmap](docs/product/ROADMAP.m
 
 Plain language, sentence case, no filler. Buttons say what they do ("Add to Day 3", not "Submit"). See [docs/design/UX_COPY.md](docs/design/UX_COPY.md).
 
-By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+By taking part you agree to follow the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
