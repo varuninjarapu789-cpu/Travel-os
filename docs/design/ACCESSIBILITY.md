@@ -61,8 +61,8 @@ The 4 remaining flags: colored dots on sample-trip chips measured as the text ba
 ## Other checks
 
 - 200% zoom: no sideways scrolling.
-- Reduced motion: honoured.
-- Unlabelled inputs: none.
+- Reduced motion: honored.
+- Unlabeled inputs: none.
 
 ## Priority fixes left
 

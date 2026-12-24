@@ -1,6 +1,6 @@
 # Research synthesis: Travel OS usability test
 
-> **Status: template.** No sessions have been run yet. Fill this in after the 5 sessions in the [usability test kit](USABILITY_TEST_KIT.md). The hypotheses below come from my own testing and the design critique; the sessions will confirm or reject them.
+> **Status: template.** No sessions have been run yet. Fill this in after the 5 sessions in the [usability test kit](USABILITY_TEST_KIT.md). The hypotheses come from the [research plan](RESEARCH_PLAN.md).
 
 **Method:** Moderated usability test | **Participants:** _ of 5
 **Date:** _ | **Researcher:** Varun Injarapu
@@ -23,13 +23,13 @@ _3 to 4 sentences: the biggest problem found, what worked, and the one change th
 
 ## Hypotheses to test
 
-| # | Hypothesis | Source | Confirmed? | Evidence |
-|---|---|---|---|---|
-| H1 | People will be unsure whether the month or the exact dates control the trip | Design critique | | |
-| H2 | People won't notice Trip check unless prompted | My own use | | |
-| H3 | People will apply agent changes without reading the review list | AI products generally | | |
-| H4 | People will trust events more when they see a source link | Fact-check finding | | |
-| H5 | Pasting a booking email will feel risky to some people | Privacy questions | | |
+| # | Hypothesis | Confirmed? | Evidence |
+|---|---|---|---|
+| H1 | People will be unsure whether the month or the exact dates control the trip | | |
+| H2 | People won't notice Trip check unless prompted | | |
+| H3 | People will apply agent changes without reading the review list | | |
+| H4 | People will trust events more when they see a source link | | |
+| H5 | Pasting a booking email will feel risky to some people | | |
 
 ## Key themes
 

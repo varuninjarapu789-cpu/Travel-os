@@ -1,13 +1,13 @@
-# Test report (v21.3)
+# Test report (v21.4 candidate)
 
-Run on December 22, 2026, with `tests/run_all.py`. All tests run in a real browser against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the scorecard.
+One full run of `tests/run_all.py` on December 24, 2026, on the final app code (commit `8ac3e8a`). It took 27 minutes. The tests run in Chrome against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the [scorecard](../ai/SCORECARD.md).
 
 ## Summary
 
 | Suite | What it covers | Result |
 |---|---|---|
 | Full app walk-through | Every tab, every main button, settings, sync, export, first-run guide | 120 / 120 |
-| Agent, trip check, inbox, scorecard | Review-before-apply, Undo, rules, email parsing | 34 / 34 |
+| Agent, trip check, inbox, scorecard | Review-before-apply, Undo, rules, email parsing; run at desktop and phone size | 34 + 34 / 68 |
 | Planning | Delete, stays per stop, dates, budget, events, PDF | 33 + 8 / 41 |
 | Ways to travel | Modes per leg, choosing one, budget update, links | 23 / 23 |
 | Sign-in | Gate, private data, owner-only scorecard | 8 / 8 |
@@ -27,13 +27,26 @@ Run on December 22, 2026, with `tests/run_all.py`. All tests run in a real brows
 | Menus can be seen | Every top-bar menu opens fully on screen, at seven window sizes from desktop to phone | 29 / 29 |
 | Booking inbox duplicates | New: exact repeats, planned-stay matches, overlaps, Cancel, Undo, AI and built-in reading | 16 / 16 |
 | Demo walkthrough | New: slower morning, sample booking, Skip, Reset, no AI requests, nothing saved, phone | 20 / 20 |
-| **Total** | | **455 / 455** |
+| Demo at six widths | New: 375, 390, 430, 768, 1024 and 1440 pixels. Trip check can be tapped, demo controls cover nothing, both steps work, every network request recorded | 54 / 54 |
+| **Total** | | **543 / 543** |
 
 Two Node tests also pass (10 of 10): `booking-reference.test.js` and `night-coverage.test.js`, run with `node --test`.
 
-Earlier versions of this report gave a total of 363; that was an addition error. The suite had 368 checks before demo mode and had 376 with it; v21.3 adds 14 for the scorecard fixes, for 390, the menu check adds 29, for 419, and the launch update adds 36, for 455, all run with `tests/run_all.py`. The speed test reports timings and has no pass/fail checks.
+The speed test reports timings and has no pass or fail checks.
+
+### Demo network check
+
+The full walkthrough ran at all six widths, and every AI entry point tried was refused with an explanation. The page contacted only the site itself, Google Fonts and the script library. No AI provider was contacted, and the repository contains no API key, so the demo has no AI cost.
+
+### Corrections
+
+- Reports before v21.2 said 363 checks. That was an addition error; the number was 368.
+- An earlier v21.4 draft reported 455 passing. That was put together from more than one run. The number above is from a single run.
+- Until v21.4 the test runner could count a file that stopped early as passed. It now reports it as a failure.
 
 ## Other checks
+
+These were run on earlier versions (v16 to v20) and not repeated for v21.4.
 
 | Check | Result |
 |---|---|
@@ -48,16 +61,4 @@ Earlier versions of this report gave a total of 363; that was an addition error.
 | Speed | Usable in 0.9 s (fast laptop), 2.4 s (4× slower CPU), 4.3 s on slow 3G |
 | Memory | 11 MB to 15 MB after switching trips 40 times |
 
-## Real-world fact check
-
-I checked four events the app suggested for my own New York trip. One was confirmed, one was probably last year's date, and two couldn't be found. Since v16 every event needs a source page for the exact date, and since v18 fun facts need one too.
-
-## Real-trip diagnosis (v19)
-
-Running Trip check on my five real trips found five bugs: domestic US trips marked "Visa required", a false travel-time alarm on a 90-minute train, eleven rain warnings for ordinary showers, hotels named in the plan but missing from Where to Stay, and a finished trip still being checked. All five were fixed in v19.
-
-## Known limits
-
-- The AI quality scorecard is run separately against the real AI: 47% at v10, 63% at v21.2, 90% at v21.3. See [SCORECARD.md](SCORECARD.md).
-- Not yet tested by people other than me. The usability kit is ready.
-- Not yet tested on a real phone, only an emulated one.
+Checks on my own trips are in [findings](../research/FINDINGS.md). What hasn't been tested is in [known limitations](KNOWN_LIMITATIONS.md).

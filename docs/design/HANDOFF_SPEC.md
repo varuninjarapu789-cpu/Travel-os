@@ -42,7 +42,7 @@ The trip screen is where travelers spend most of their time. The left side holds
 
 ## States and interactions
 
-| Element | State | Behaviour |
+| Element | State | Behavior |
 |---|---|---|
 | Primary button | Busy | Label becomes "Searching 12s" with a running timer; disabled |
 | Primary button | Disabled | 50% opacity, no pointer |

@@ -1,6 +1,6 @@
 # UX copy review: Travel OS v18
 
-**Voice:** calm, plain and specific, like a well-travelled friend. No hype, no exclamation marks, sentence case.
+**Voice:** calm, plain and specific, like a well-traveled friend. No hype, no exclamation marks, sentence case.
 
 ## Rules applied
 

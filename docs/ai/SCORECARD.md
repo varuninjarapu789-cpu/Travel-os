@@ -59,7 +59,7 @@ The rules weren't changed to make these pass. Making the keyword checks smarter 
 | Agent: "Swap Day 2 and Day 3" | The days were not swapped |
 | Agent: "Remove Nara from the trip" | Nara was removed, but the trip length changed |
 
-The two "overlapping times" failures both start from the Amalfi sample trip, and in the sunset case the agent changed nothing. So the overlap is probably in the sample trip itself, not in the agent's work. That is the first thing to check.
+The two "overlapping times" failures both start from the Amalfi sample trip, and in the sunset case the agent changed nothing. The overlap turned out to be in the sample trip itself, not in the agent's work.
 
 ## Fixes in v21.3
 

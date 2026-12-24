@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" font-family="Helvetica, Arial, sans-serif">
   <rect width="960" height="420" rx="18" fill="#0B0E15"/>
   <text x="40" y="52" fill="#F6D7B5" font-size="24" font-weight="700">What runs where</text>
-  <text x="40" y="78" fill="#ACA79E" font-size="14">No servers of its own. Each traveller's trips and AI use stay with that traveller.</text>
+  <text x="40" y="78" fill="#ACA79E" font-size="14">No servers of its own. Each traveler's trips and AI use stay with that traveler.</text>
 
-  <!-- traveller -->
+  <!-- traveler -->
   <rect x="40" y="120" width="230" height="250" rx="14" fill="#141925" stroke="#2A3040"/>
-  <text x="60" y="152" fill="#ECE6DC" font-size="17" font-weight="700">Traveller's computer</text>
+  <text x="60" y="152" fill="#ECE6DC" font-size="17" font-weight="700">Traveler's computer</text>
   <rect x="60" y="172" width="190" height="80" rx="10" fill="#1C2333" stroke="#E5A96D"/>
   <text x="76" y="200" fill="#ECE6DC" font-size="15" font-weight="700">Travel OS</text>
   <text x="76" y="222" fill="#ACA79E" font-size="12">Globe, itinerary, budget</text>
@@ -13,7 +13,7 @@
   <text x="60" y="290" fill="#ACA79E" font-size="12">Hosted: inside Claude or as a</text>
   <text x="60" y="308" fill="#ACA79E" font-size="12">desktop app</text>
   <text x="60" y="334" fill="#ACA79E" font-size="12">Open: in the browser, on the</text>
-  <text x="60" y="352" fill="#ACA79E" font-size="12">traveller's own computer</text>
+  <text x="60" y="352" fill="#ACA79E" font-size="12">traveler's own computer</text>
 
   <!-- arrows -->
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E5A96D"/></marker></defs>
@@ -25,7 +25,7 @@
   <!-- hosted -->
   <rect x="410" y="120" width="240" height="250" rx="14" fill="#141925" stroke="#2A3040"/>
   <text x="430" y="152" fill="#ECE6DC" font-size="17" font-weight="700">Hosted edition</text>
-  <text x="430" y="174" fill="#ACA79E" font-size="12">On the traveller's own Claude account</text>
+  <text x="430" y="174" fill="#ACA79E" font-size="12">On the traveler's own Claude account</text>
   <rect x="430" y="190" width="200" height="62" rx="10" fill="#1C2333"/>
   <text x="446" y="216" fill="#ECE6DC" font-size="14" font-weight="700">Claude</text>
   <text x="446" y="236" fill="#ACA79E" font-size="12">14 AI jobs, live web search</text>
@@ -37,7 +37,7 @@
   <!-- open -->
   <rect x="680" y="120" width="240" height="250" rx="14" fill="#141925" stroke="#2A3040"/>
   <text x="700" y="152" fill="#ECE6DC" font-size="17" font-weight="700">Open edition</text>
-  <text x="700" y="174" fill="#ACA79E" font-size="12">On the traveller's own API key</text>
+  <text x="700" y="174" fill="#ACA79E" font-size="12">On the traveler's own API key</text>
   <rect x="700" y="190" width="200" height="62" rx="10" fill="#1C2333"/>
   <text x="716" y="216" fill="#ECE6DC" font-size="14" font-weight="700">Claude · GPT · Gemini</text>
   <text x="716" y="236" fill="#ACA79E" font-size="12">Same jobs, live web search</text>

@@ -10,7 +10,7 @@ Travel OS uses a small set of named values (tokens) so that colors, text sizes a
 | Token uses | 416 | 519 | 102 color values moved onto tokens |
 | Font sizes | 28 unique | 12 | Snapped to the type scale below (106 changes) |
 | Corner radii | 22 unique | 17 | Common values snapped to 10 / 14 / 18 (44 changes) |
-| Decorative gradients | 64 | 38 fills | See backlog #8 |
+| Decorative gradients | 64 | 38 fills | See the [backlog](../product/PRIORITIZATION.md) |
 | `!important` | 12 | 14 | Two added for phone and contrast fixes |
 
 ## Color tokens
