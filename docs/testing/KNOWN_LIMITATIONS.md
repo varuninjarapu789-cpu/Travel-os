@@ -3,7 +3,7 @@
 ## Not tested yet
 
 - **People.** Nobody outside the project has taken part in a usability session.
-- **A real phone.** Phone and tablet sizes are emulated in Chrome.
+- **More real phones.** I tried the live demo on my iPhone on December 27, 2026, and it worked. Android and other phone sizes are only emulated in Chrome.
 - **Slower graphics.** The globe has been timed on one real computer, an Apple M4 Pro. Older laptops and phones haven't been timed.
 - **Safari and Firefox.** The automated checks run in Chrome only.
 - **Screen readers.** Automated accessibility checks pass; no screen-reader user has tried it.

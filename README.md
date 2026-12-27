@@ -12,9 +12,9 @@ A trip planner that drafts your days, checks them for mistakes and lets you appr
 
 Free. No key, no sign-up, nothing saved.
 
-<a href="docs/launch/kyoto.mp4"><img src="screenshots/film-preview.jpg" width="860" alt="Watch the 40-second launch film"></a>
+<a href="https://varuninjarapu789-cpu.github.io/Travel-os/watch.html"><img src="screenshots/film-preview.jpg" width="860" alt="Watch the 40-second launch film"></a>
 
-<a href="docs/launch/kyoto.mp4"><b>▶ Watch the launch film</b></a> (40 seconds, captioned). A fictional story, not a customer testimonial.
+<a href="https://varuninjarapu789-cpu.github.io/Travel-os/watch.html"><b>▶ Watch the launch film</b></a> (40 seconds, captioned). A fictional story, not a customer testimonial.
 
 <!-- Inline player: edit this file on GitHub, drag in the .mp4 (under 10 MB), and replace the preview image above with the link GitHub creates. -->
 
@@ -28,7 +28,7 @@ Free. No key, no sign-up, nothing saved.
 | Explore the product | Explore the product journey | Explore the technology |
 |---|---|---|
 | [Interactive demo](https://varuninjarapu789-cpu.github.io/Travel-os/) | [Case study](docs/case-study/CASE_STUDY.md) | [Architecture](docs/engineering/ARCHITECTURE.md) |
-| [Launch film](docs/launch/kyoto.mp4) | [Product requirements](docs/product/PRD.md) | [AI design](docs/ai/AI_DESIGN.md) and [guardrails](docs/ai/GUARDRAILS.md) |
+| [Launch film](https://varuninjarapu789-cpu.github.io/Travel-os/watch.html) | [Product requirements](docs/product/PRD.md) | [AI design](docs/ai/AI_DESIGN.md) and [guardrails](docs/ai/GUARDRAILS.md) |
 | [Key features](#key-features) | [Roadmap](docs/product/ROADMAP.md) and [decisions](docs/product/DECISION_LOG.md) | [Testing](docs/testing/TEST_STRATEGY.md) |
 | [Walkthrough](#try-the-walkthrough) | [Research plan](docs/research/RESEARCH_PLAN.md) | [Setup](docs/engineering/SETUP.md) |
 
@@ -118,7 +118,7 @@ Three decisions shaped it most: [AI proposes and the traveler applies, code hand
 | Time until usable | 0.9 s on a fast laptop, 2.4 s with the processor slowed 4× |
 | Demo AI requests | 0, checked at six screen widths |
 
-**Not verified yet:** usability with real users, a real phone, Safari and Firefox, and live GPT or Gemini. See [known limitations](docs/testing/KNOWN_LIMITATIONS.md) and [success metrics](docs/product/SUCCESS_METRICS.md).
+**Not verified yet:** usability with real users, phones other than one iPhone, Safari on a computer, Firefox, and live GPT or Gemini. See [known limitations](docs/testing/KNOWN_LIMITATIONS.md) and [success metrics](docs/product/SUCCESS_METRICS.md).
 
 ## Two editions
 

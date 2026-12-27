@@ -13,6 +13,7 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - **For everyone.** With reduced motion on, nothing moves by itself. Browsers without 3D graphics get a flat map.
 - First picture in about 0.9 seconds on a 10 Mbps connection, down from 2.1. No new services, keys or AI calls.
 - New automatic globe test (22 checks).
+- The launch film now plays in the browser, on its own watch page. Before, the link opened a GitHub file page that didn't play it.
 
 ## v21.4: Launch
 ### Launch update
