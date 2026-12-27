@@ -6,7 +6,7 @@ Travel OS has no analytics and no known outside users, so there are no adoption,
 
 | Metric | Result | Source |
 |---|---|---|
-| AI scorecard, strict cases passed | 47% (v10) → 63% (v21.2) → 90% (v21.3), one run each | [Scorecard](../ai/SCORECARD.md) |
+| AI scorecard, strict cases passed | 47% (v10) → 63% (v21.2) → 90% (v21.3), one run each. Not repeated since v21.3 | [Scorecard](../ai/SCORECARD.md) |
 | Trips within 5% of budget | 4 of 15 → 15 of 15 | Scorecard |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s with the processor slowed 4× | [Test report](../testing/TEST_REPORT.md) |
 | Text contrast failures | 102 → 4 flagged, all false positives | [Accessibility](../design/ACCESSIBILITY.md) |

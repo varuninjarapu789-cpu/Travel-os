@@ -112,7 +112,7 @@ Three decisions shaped it most: [AI proposes and the traveler applies, code hand
 | Measure | Result |
 |---|---|
 | Automated checks | 543 of 543 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
-| AI scorecard | 47% (v10) → 63% (v21.2) → **90%** (v21.3) of 30 strict cases, one run each, with Claude ([details](docs/ai/SCORECARD.md)) |
+| AI scorecard | 47% (v10) → 63% (v21.2) → **90% (v21.3)** of 30 strict cases, one run each, with Claude. Not repeated since v21.3 ([details](docs/ai/SCORECARD.md)) |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s with the processor slowed 4× |
 | Demo AI requests | 0, checked at six screen widths |
 
@@ -131,7 +131,7 @@ I never see your trips or keys. More in [architecture](docs/engineering/ARCHITEC
 
 ## Quick start
 
-There's nothing to install or build. Download this repository, then:
+Just looking? The [demo](https://varuninjarapu789-cpu.github.io/Travel-os/) needs no setup. To run your own copy, there's nothing to install or build. Download this repository, then:
 
 ```sh
 cd src

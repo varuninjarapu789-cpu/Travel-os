@@ -10,7 +10,7 @@
 
 ## Known behavior
 
-- **AI results vary.** The 90% scorecard result is one run, and scores can move a few points between runs.
+- **AI results vary.** The 90% scorecard result is one run on v21.3, not repeated since, and scores can move a few points between runs.
 - **Three scorecard cases fail at v21.3.** Two look like false positives of a keyword check.
 - **Prices, travel times and entry rules are guidance.** Check official sources before booking.
 - **Hidden-instruction protection isn't absolute.** Review every change that follows a pasted email.

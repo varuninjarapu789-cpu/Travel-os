@@ -40,6 +40,7 @@ The full walkthrough ran at all six widths, and every AI entry point tried was r
 
 ### Corrections
 
+- The run above passed on my test machine. The first run on GitHub Actions then found two failures it had missed: on phones, two demo labels touched when a wider font loaded. Both the layout and the test were fixed. Results for the current code are on [GitHub Actions](https://github.com/varuninjarapu789-cpu/Travel-os/actions/workflows/tests.yml).
 - Reports before v21.2 said 363 checks. That was an addition error; the number was 368.
 - An earlier v21.4 draft reported 455 passing. That was put together from more than one run. The number above is from a single run.
 - Until v21.4 the test runner could count a file that stopped early as passed. It now reports it as a failure.

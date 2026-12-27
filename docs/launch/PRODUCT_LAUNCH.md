@@ -18,7 +18,7 @@ The [launch film](kyoto.mp4) is 40 seconds and captioned. Its story is fictional
 | Kyoto Garden Hotel, Nov 12 to 16, $240, KY7M24 | The same sample confirmation | None |
 | "Read with AI" | "Read without AI" | The demo never contacts an AI provider |
 | A stay is added | The planned stay becomes booked | The demo avoids adding the same hotel twice |
-| Cinematic globe | The app's current globe | Redesign planned for v22 |
+| Gold map with a flight line to Kyoto | The app's current globe | Redesign planned for v22 |
 
 ## Checklist
 
