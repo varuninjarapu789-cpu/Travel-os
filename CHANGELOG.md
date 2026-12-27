@@ -7,7 +7,7 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - New look for the Earth, close to the launch film: bronze land, ink-dark sea and lit coastlines, made from the same NASA image. No new files to download.
 - Routes keep the same thin width at any zoom and draw themselves in. Before, they turned into a thick white bar up close.
 - Pins are sharper, and only the current stop pulses.
-- Place labels stay inside the globe area and beside their own pin. On phones, only the current stop is named, so the map stays visible.
+- Place labels stay inside the globe area and beside their own pin, and never hide another stop. On phones, only the current stop is named, so the map stays visible.
 - With reduced motion turned on, the globe no longer spins, pulses or flies between places.
 - New automatic test for the globe (14 checks).
 

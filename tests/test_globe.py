@@ -13,6 +13,7 @@ window.__lab=()=>{const c=__g.canvas.getBoundingClientRect(),o=[],B=e=>e.getBoun
  const L=__g.labels.filter(e=>e&&+e.style.opacity>.05),A=[...document.querySelectorAll('.hud,.gctl,.eng-pill,.dtour,.dtour-min')].filter(e=>B(e).width>0);
  L.forEach((e,i)=>{const r=B(e),n=e.innerText.split('\\n')[0];if(r.left<c.left-1||r.right>c.right+1||r.top<c.top-1||r.bottom>c.bottom+1)o.push(n+' leaves the globe area');A.forEach(a=>X(r,B(a))&&o.push(n+' over '+a.className));L.slice(i+1).forEach(f=>X(r,B(f))&&o.push(n+' over another label'))});
  const V=__g.world.position.constructor;__g.labels.forEach((e,i)=>{if(!L.includes(e)||i===__g.active)return;const v=new V();__g.pins[i].pin.getWorldPosition(v);v.project(__g.cam);const x=c.left+(v.x*.5+.5)*c.width,y=c.top+(-v.y*.5+.5)*c.height,r=B(e),d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d>60)o.push(e.innerText.split('\\n')[0]+' is '+Math.round(d)+'px from its pin')});
+ {const V=__g.world.position.constructor;__g.pins.forEach((p,i)=>{const v=new V(),n=p.n.clone().transformDirection(__g.world.matrixWorld);p.pin.getWorldPosition(v);if(n.dot(__g.cam.position.clone().sub(v).normalize())<.05)return;v.project(__g.cam);const x=c.left+(v.x*.5+.5)*c.width,y=c.top+(-v.y*.5+.5)*c.height-4;L.forEach(e=>{const r=B(e);if(e!==__g.labels[__g.active]&&x>r.left&&x<r.right&&y>r.top&&y<r.bottom)o.push(e.innerText.split('\\n')[0]+' hides pin '+i)})})}
  const a=__g.labels[__g.active];if(!a||+a.style.opacity<.5)o.push('the active stop has no label');return o}"""
 async def main():
     async with async_playwright() as p:
@@ -36,7 +37,7 @@ async def main():
                 await pg.wait_for_function(settle,timeout=90000);await pg.wait_for_timeout(250)
                 bad+=[f'day {d}: {x}' for x in await pg.evaluate('__lab()')]
                 await pg.keyboard.press('ArrowRight')
-            chk(f'{w}: on all six days labels stay in view, beside their pins, clear of controls and each other',bad==[],'; '.join(bad)[:400])
+            chk(f'{w}: on all six days labels stay in view, beside their pins, clear of controls, pins and each other',bad==[],'; '.join(bad)[:400])
             if w==1440:
                 await pg.wait_for_function('__g.legs.length&&__g.legs.every(l=>l.uni.uDraw.value===1)',timeout=60000)
                 chk('Every route finishes drawing',True)
