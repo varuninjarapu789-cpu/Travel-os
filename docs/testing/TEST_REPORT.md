@@ -1,4 +1,4 @@
-# Test report (v21.4 candidate)
+# Test report (v21.4)
 
 One full run of `tests/run_all.py` on December 24, 2026, on the final app code (commit `8ac3e8a`). It took 27 minutes. The tests run in Chrome against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the [scorecard](../ai/SCORECARD.md).
 

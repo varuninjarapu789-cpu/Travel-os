@@ -33,13 +33,13 @@ Taking payment, reserving travel, web photos, social features, and running AI at
 | R8 | Ignore instructions hidden in pasted text | v16 | Shipped |
 | R9 | Give a confirming page for events (v16) and fun facts (v18) when live search is on | v16, v18 | Shipped |
 | R10 | Work with Claude, GPT or Gemini on the traveler's own key | v21 | Shipped. No live check on GPT or Gemini is recorded |
-| R11 | Never add the same booking twice or silently replace a confirmed one | v21.4 | Built, not released |
-| R12 | Let visitors try the core story with no key and no AI cost | v21.4 | Built, not released |
+| R11 | Never add the same booking twice or silently replace a confirmed one | v21.4 | Shipped |
+| R12 | Let visitors try the core story with no key and no AI cost | v21.4 | Shipped |
 | R13 | First-time travelers can complete the five test tasks without help | None | **Not validated** ([research plan](../research/RESEARCH_PLAN.md)) |
 
-## MVP
+## MVP (retrospective assessment)
 
-The first build (v1) had three parts: globe, itinerary and budget. Looking back, v10 is the better definition of the MVP. It was the first version that contained the actual idea: review before applying, plus Trip check. Versions 2 to 9 added breadth such as worldwide trips, stays, restaurants, visa rules and sync before that idea was in place. [Lessons learned](../case-study/LESSONS_LEARNED.md) covers what that cost.
+No MVP was defined while building. The first build (v1) had three parts: globe, itinerary and budget. Looking back, I assess v10 as the MVP. It was the first version that contained the actual idea: review before applying, plus Trip check. Versions 2 to 9 added breadth such as worldwide trips, stays, restaurants, visa rules and sync before that idea was in place. [Lessons learned](../case-study/LESSONS_LEARNED.md) covers what that cost.
 
 ## Assumptions still to test
 

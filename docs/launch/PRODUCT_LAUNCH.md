@@ -1,6 +1,6 @@
 # Launch: v21.4
 
-**Status: ready for review. Not released.**
+**Status: v21.4 released on GitHub on December 27, 2026. Not announced yet.**
 
 **Message:** Planned by AI. Approved by you.
 **Audience:** people who might try it, and people reviewing it as a product management portfolio project.
@@ -18,16 +18,16 @@ The [launch film](kyoto.mp4) is 40 seconds and captioned. Its story is fictional
 | Kyoto Garden Hotel, Nov 12 to 16, $240, KY7M24 | The same sample confirmation | None |
 | "Read with AI" | "Read without AI" | The demo never contacts an AI provider |
 | A stay is added | The planned stay becomes booked | The demo avoids adding the same hotel twice |
-| Gold map with a flight line to Kyoto | The app's current globe | Redesign planned for v22 |
+| Gold map with a flight line to Kyoto | The app's current globe | Improvements planned for v21.5 |
 
 ## Checklist
 
 - [x] Full test suite passes in one run on the final code (543 of 543)
-- [ ] Merge and check the live demo
+- [x] Merge and check the live demo
 - [ ] Scan the film's QR code on a real phone and finish both steps
 - [ ] Watch the film once with sound and compare the captions
-- [ ] Publish the v21.4 release
-- [ ] Update the hosted Claude edition
+- [x] Publish the v21.4 release
+- [x] Update the hosted Claude edition
 - [ ] Set the social preview image and pin the repository
 
 ## Measuring the launch

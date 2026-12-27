@@ -2,7 +2,7 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
-## v21.4: Launch (not released yet)
+## v21.4: Launch
 ### Launch update
 - Nights are counted once each. Trip check, the itinerary summary and Where to Stay now count distinct nights within the trip dates, so two stays on one night can't hide a missing night, and a booked night counts once.
 - Booking inbox reads the labeled reference, not status text: "Reservation confirmed" no longer becomes the code CONFIRMED.
