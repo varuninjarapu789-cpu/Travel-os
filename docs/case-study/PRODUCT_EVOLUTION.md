@@ -1,5 +1,7 @@
 # Product evolution
 
+For features, screenshots and measurements by version, see the [version history](VERSION_HISTORY.md).
+
 > **Retrospective**, written from the [changelog](../../CHANGELOG.md). Dates are commit dates in US Eastern time. The repository was created on December 20, 2026. Commits before that were added from saved versions and carry the time each version was saved. The first build (v1) has no commit, so it has no verified date.
 
 | Phase | Releases | What changed | What it taught me |

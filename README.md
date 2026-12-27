@@ -107,7 +107,7 @@ This repository documents the product, the decisions behind it, the mistakes I e
 | v21.4 | Keyless walkthrough, duplicate-safe bookings, phone fixes, launch film | Make it easy to understand and try |
 | v21.5 | New Earth, routes and camera, chosen from [three designs](docs/design/globe/README.md) | Show clearly where a trip goes, and make the place feel real |
 
-Three decisions shaped it most: [AI proposes and the traveler applies, code handles what must always be true, and the public demo is simulated](docs/product/DECISION_LOG.md). More in [product evolution](docs/case-study/PRODUCT_EVOLUTION.md) and [lessons learned](docs/case-study/LESSONS_LEARNED.md).
+Three decisions shaped it most: [AI proposes and the traveler applies, code handles what must always be true, and the public demo is simulated](docs/product/DECISION_LOG.md). See **[the full version history with screenshots and measurements](docs/case-study/VERSION_HISTORY.md)**, [product evolution](docs/case-study/PRODUCT_EVOLUTION.md) and [lessons learned](docs/case-study/LESSONS_LEARNED.md).
 
 ## What's been verified
 

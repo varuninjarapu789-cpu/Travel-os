@@ -33,3 +33,12 @@ Issues are planned in milestones that match the [roadmap](docs/product/ROADMAP.m
 Plain language, sentence case, no filler. Buttons say what they do ("Add to Day 3", not "Submit"). See [docs/design/UX_COPY.md](docs/design/UX_COPY.md).
 
 By taking part you agree to follow the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
+
+## Releasing a version
+
+Every version is recorded in the same four places:
+
+1. [CHANGELOG.md](CHANGELOG.md): what changed.
+2. [Version history](docs/case-study/VERSION_HISTORY.md): a row for features, and new numbers for tests, speed and AI quality. Write "Not repeated" when something wasn't measured.
+3. [Test report](docs/testing/TEST_REPORT.md): the result of one full run.
+4. A GitHub release with a version tag.
