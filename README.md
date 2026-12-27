@@ -175,6 +175,6 @@ Feedback is welcome through [issues](https://github.com/varuninjarapu789-cpu/Tra
 
 Built with Claude. Uses [three.js](https://threejs.org), [React](https://react.dev) and [jsPDF](https://github.com/parallax/jsPDF) (MIT), and Cormorant Garamond, Instrument Sans and JetBrains Mono (SIL Open Font License).
 
-Globe image: NASA Blue Marble imagery, courtesy of [NASA Visible Earth](https://visibleearth.nasa.gov/collection/1484/blue-marble). It isn't covered by this project's license, and its use doesn't imply NASA endorsement.
+Globe: made with [Natural Earth](https://www.naturalearthdata.com/), public-domain map data. The launch film shows the earlier globe, which used NASA Blue Marble imagery.
 
 [MIT](LICENSE) © 2026 Varun Injarapu

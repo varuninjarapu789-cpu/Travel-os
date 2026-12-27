@@ -18,7 +18,7 @@
 | 12 | Simulate the public demo | v21.4 | Real AI at my cost; ask visitors for a key first | No cost, no key and the same result every time | It shows the review flow, not live AI quality. It's labeled as a sample |
 | 13 | Never replace a confirmed booking silently | v21.4 | Overwrite when dates match | A wrong booking is worse than an extra question | More review for overlapping stays |
 | 14 | Ship the globe work separately, as v21.5 | v21.4 | Include it in the launch | Visual changes shouldn't delay or hide the launch fixes | The film looks more cinematic than the current app |
-| 15 | Which globe to use: **pending** | v21.5 | Cinematic Champagne, Natural Earth, Midnight Atlas, or a blend of the first two | [Options, measurements and recommendation](../design/globe/README.md) | To be written with the decision |
+| 15 | Natural terrain under champagne light for the globe | v21.5 | Cinematic Champagne, Natural Earth, Midnight Atlas ([comparison](../design/globe/README.md)) | Places stay recognizable, and gold is kept for the trip | Larger images than Midnight Atlas, and about 1.25 MB more when zooming in |
 
 ## Decisions I reversed or corrected
 

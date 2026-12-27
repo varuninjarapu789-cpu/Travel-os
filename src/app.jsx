@@ -1696,7 +1696,7 @@ function App({boot}){
  useEffect(()=>{const g=globe.current;if(!g)return;
   if(explore){g.setTrip({id:'explore',origin:home,stops:places.map(p=>({...p,kind:'stay'})),fan:true});g.setActive(-1);g.setMode('explore');g.fit([home,...places],.5)}
   else if(trip&&view==='trip'){g.setTrip(trip);g.setMode('trip');const loc=trip.stops.filter(s=>s.kind!=='hub');g.fit(loc.length?loc:trip.stops,.24);const k=Math.min(day,trip.days-1);g.setActive(trip.itinerary[k].stop+1)}
-  else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.setMode('world');g.flyTo(home.lat,home.lon,false,2.6);g.fitAlt=2.6}
+  else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.setMode('world');g.flyTo(home.lat,home.lon,false,3.05);g.home={lat:home.lat,lon:home.lon};g.fitAlt=3.05}
   const n=explore?places.length+1:trip&&view==='trip'?trip.stops.length+1:1;g.labels=labels.current.slice(0,n)},[geoKey]);
  const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);setView('trip');setTab('itin');const si=trip.itinerary[k].stop,s=trip.stops[si];const g=globe.current;if(g){g.flyTo(s.lat,s.lon,false,Math.max(.2,g.fitAlt*.85));g.setActive(si+1)}},[trip]);
  const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setView('trip');setTab('itin');say(`${t.title} is open.`)};

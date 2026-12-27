@@ -2,9 +2,17 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
-## v21.5: Earth and globe (in review, not released)
+## v21.5: Signature Earth (in review, not released)
 
-- Three new globe designs are built and measured against the current one: [options and recommendation](docs/design/globe/README.md). Release notes will follow when one is chosen.
+- **New Earth.** Natural terrain, deep navy seas and warm light, about four times sharper up close. Chosen from [three designs](docs/design/globe/README.md).
+- **Trips are easier to follow.** Thin great-circle routes draw themselves in, a small light moves along the current one, and the current stop has a soft pulse.
+- **Smoother camera.** It turns the short way round, rises on long trips and settles closer. Touch the globe at any time to take over.
+- **Readable labels.** They stay beside their own marker, never hide another stop, and are shorter on phones.
+- **Fits the screen.** The whole Earth now sits clear of the control bar.
+- **Route distance** now says it is a straight line.
+- **For everyone.** With reduced motion on, nothing moves by itself. Browsers without 3D graphics get a flat map.
+- First picture in about 0.9 seconds on a 10 Mbps connection, down from 2.1. No new services, keys or AI calls.
+- New automatic globe test (22 checks).
 
 ## v21.4: Launch
 ### Launch update

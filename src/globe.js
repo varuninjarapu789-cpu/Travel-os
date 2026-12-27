@@ -64,7 +64,7 @@ class Globe{
   this.stars=new THREE.Points(sg,new THREE.PointsMaterial({size:1.2*this.pr,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.5,depthWrite:false}));this.scene.add(this.stars);
   this.glow=glowTex();this.mark={on:markTex(K.mark,K.route),off:markTex('#C6A574','#8F7B5C'),home:markTex(K.mark,'#D6C7AE',true)};
   this.route=new THREE.Group();this.world.add(this.route);
-  this.cur={rx:.6,ry:1.2,alt:2.7};this.tgt={rx:.6,ry:1.2,alt:2.7};this.vel={x:0,y:0};this.fitAlt=2.7;this.idle=0;this.T=0;
+  this.cur={rx:.6,ry:1.2,alt:3.05};this.tgt={rx:.6,ry:1.2,alt:3.05};this.vel={x:0,y:0};this.fitAlt=2.7;this.idle=0;this.T=0;
   this.pins=[];this.legs=[];this.labels=[];this.active=-1;this.mode='world';this.onPick=null;this.seen=true;
   canvas.addEventListener('webglcontextlost',e=>e.preventDefault());canvas.addEventListener('webglcontextrestored',()=>{this.dirty=1});
   this.bind();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);this.resize();
@@ -140,7 +140,9 @@ class Globe{
    this.idle+=dt;if(!still&&this.mode==='world'&&this.idle>3)t.ry+=dt*.012*Math.min(1,(this.idle-3)/2);
    const a=still?1:1-Math.exp(-dt*7);c.rx+=(t.rx-c.rx)*a;c.ry+=(t.ry-c.ry)*a;c.alt+=(t.alt-c.alt)*(still?1:1-Math.exp(-dt*5))}
   const alt=c.alt;this.world.rotation.x=c.rx;this.world.rotation.y=c.ry;
-  const pitch=clamp((1.1-alt)/1.0,0,1)*.95;this.cam.position.set(0,-Math.sin(pitch)*alt,1+Math.cos(pitch)*alt);this.cam.up.set(0,1,0);this.cam.lookAt(0,0,clamp(1-(alt-.35)/2.1,0,1));this.cam.near=Math.max(.0004,alt*.02);this.cam.updateProjectionMatrix();
+  const pitch=clamp((1.1-alt)/1.0,0,1)*.95;this.cam.position.set(0,-Math.sin(pitch)*alt,1+Math.cos(pitch)*alt);this.cam.up.set(0,1,0);this.cam.lookAt(0,0,clamp(1-(alt-.35)/2.1,0,1));this.cam.near=Math.max(.0004,alt*.02);
+  /* seen whole, the Earth sits a little high so the control bar never covers it */
+  this.cam.setViewOffset(this.w,this.h,0,this.h*.05*clamp((alt-1.2)/1.6,0,1),this.w,this.h);
   this.air.lerp(this.airT,1-Math.exp(-dt*1.4));const K=this.K,near=clamp((1.25-alt)/1.0,0,1);this.coastMat.opacity=mix(K.coastFar,K.coastNear,near);
   const close=alt<.95;if(close!==this._c){this._c=close;this.canvas.parentElement&&this.canvas.parentElement.classList.toggle('close',close)}
   this.needTiles();this.tiles.forEach(e=>{if(e.mesh){e.fade=Math.min(1,e.fade+dt*2);e.mesh.material.uniforms.uAlpha.value=e.fade*clamp((1.35-alt)/.35,0,1);e.mesh.visible=e.mesh.material.uniforms.uAlpha.value>0}});

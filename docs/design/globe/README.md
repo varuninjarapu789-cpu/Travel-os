@@ -1,6 +1,6 @@
 # Choosing the globe (v21.5)
 
-**Status: decision pending.** Three directions are built and working. No direction has been chosen, and the live app still uses the v21.4 globe.
+**Status: decided on December 27, 2026.** I chose a blend of A and B: natural terrain under warm champagne light. It ships with v21.5.
 
 > Claude built the three options, took the measurements and wrote the recommendation below. The brief, the criteria and the final choice are mine.
 
@@ -73,11 +73,19 @@ Drawing was timed with software rendering and no graphics card. It compares the 
 
 ## Decision
 
-To be completed when a direction is chosen: what was chosen, why, and what was given up.
+I chose the **A + B blend** after comparing all the options in the working app. It was also my preference before the comparison: A's cinematic light and routes with B's natural terrain.
+
+What I gave up:
+
+- **C's clarity and size.** Its images are less than half the size, and routes stand out more. The dark route edge recovers some of that contrast.
+- **A's full mood.** Land is no longer champagne everywhere.
+- **The smallest download.** Zooming in loads about 1.25 MB more over Japan. v21.4 loaded nothing extra, but was blurred there.
 
 ## Sources and trade-offs
 
 - **Map data:** [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m land cover, shaded relief, gray earth and ocean floor. Public domain; credit isn't required, so "Made with Natural Earth" is a courtesy.
-- **How it's made:** `tools/earth/bake.py` colors the same data for each option. `src/globe.js` draws it.
+- **How it's made:** `tools/earth/bake.py` colors the same data for each option. `src/globe.js` draws the chosen one. The other looks are kept in the script and in [this earlier version of the engine](https://github.com/varuninjarapu789-cpu/Travel-os/blob/c9bf996/src/globe.js).
 - **Close-up detail** loads only when you zoom in, so the first view stays small. The cost is a short wait the first time you visit a region.
+- **Without 3D graphics** the app shows a flat map with the same picture, trips and labels.
+- **Battery:** the globe is drawn half as often when nothing is moving, and only on change when reduced motion is on.
 - **It won't match Google Earth up close.** Street-level imagery would need a paid service and an API key, which would break the free demo.

@@ -10077,8 +10077,12 @@ function App({
       });
       g.setActive(0);
       g.setMode('world');
-      g.flyTo(home.lat, home.lon, false, 2.6);
-      g.fitAlt = 2.6;
+      g.flyTo(home.lat, home.lon, false, 3.05);
+      g.home = {
+        lat: home.lat,
+        lon: home.lon
+      };
+      g.fitAlt = 3.05;
     }
     const n = explore ? places.length + 1 : trip && view === 'trip' ? trip.stops.length + 1 : 1;
     g.labels = labels.current.slice(0, n);
