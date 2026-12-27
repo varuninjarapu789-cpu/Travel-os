@@ -1364,7 +1364,7 @@ function GlobePane({canvas,labels,trip,day,goDay,globe,explore,places,home,sel})
    return <button key={'s'+i} ref={el=>labels.current[i]=el} className={'lbl2'+(on?' on':'')} onClick={()=>{const k=trip.itinerary.findIndex(d=>d.stop===si);if(k>=0)goDay(k)}}><span className="lic" style={{'--a':MOODS[trip.mood].a1}}>{s.kind==='hub'?I.plane:i}</span><div><b>{s.kind==='hub'?s.name:`Stop ${i}: ${s.name}`}</b><span>{dd.length?(dd.length>1?'Days '+dd.slice(0,-1).join(', ')+' and '+dd[dd.length-1]:'Day '+dd[0]):'Transit'}{s.code?', '+s.code:''}</span>{st&&st.nightly>0&&<em>{fmtMoney(st.nightly)}/night</em>}</div></button>})}</div>
   {trip&&!explore&&<TripHud trip={trip} day={day} goDay={goDay}/>}
   <div className="gctl glass">
-   <div className="gct"><b>{explore?`Exploring ${places.length} ideas from ${home.code}`:trip?'3D Globe View':'The world'}</b>{trip&&!explore&&<span> · Route {mi?Math.round(km*.621).toLocaleString()+' mi':Math.round(km).toLocaleString()+' km'} · {trip.stops.length} stop{trip.stops.length>1?'s':''}</span>}</div>
+   <div className="gct"><b>{explore?`Exploring ${places.length} ideas from ${home.code}`:trip?'3D Globe View':'The world'}</b>{trip&&!explore&&<span> · Route {mi?Math.round(km*.621).toLocaleString()+' mi':Math.round(km).toLocaleString()+' km'} straight line · {trip.stops.length} stop{trip.stops.length>1?'s':''}</span>}</div>
    <div className="gcr">
     <div className="zbtns"><button onClick={()=>globe.current?.zoom(-.5)} aria-label="Zoom in">+</button><button onClick={()=>globe.current?.zoom(.5)} aria-label="Zoom out">−</button><button onClick={()=>globe.current?.resetZoom()} aria-label="Fit route">◎</button></div>
     {trip&&!explore&&<div className="dsc" role="tablist" aria-label="Days">{trip.itinerary.map((d,k)=><button key={k} role="tab" aria-selected={k===day} className={k===day?'on':''} onClick={()=>goDay(k)} title={d.title}><i/><span>Day {k+1}</span></button>)}</div>}
@@ -1696,7 +1696,7 @@ function App({boot}){
  useEffect(()=>{const g=globe.current;if(!g)return;
   if(explore){g.setTrip({id:'explore',origin:home,stops:places.map(p=>({...p,kind:'stay'})),fan:true});g.setActive(-1);g.setMode('explore');g.fit([home,...places],.5)}
   else if(trip&&view==='trip'){g.setTrip(trip);g.setMode('trip');const loc=trip.stops.filter(s=>s.kind!=='hub');g.fit(loc.length?loc:trip.stops,.24);const k=Math.min(day,trip.days-1);g.setActive(trip.itinerary[k].stop+1)}
-  else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.setMode('world');g.flyTo(home.lat,home.lon,false,2.6);g.fitAlt=2.6}
+  else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.setMode('world');g.flyTo(home.lat,home.lon,false,3.05);g.home={lat:home.lat,lon:home.lon};g.fitAlt=3.05}
   const n=explore?places.length+1:trip&&view==='trip'?trip.stops.length+1:1;g.labels=labels.current.slice(0,n)},[geoKey]);
  const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);setView('trip');setTab('itin');const si=trip.itinerary[k].stop,s=trip.stops[si];const g=globe.current;if(g){g.flyTo(s.lat,s.lon,false,Math.max(.2,g.fitAlt*.85));g.setActive(si+1)}},[trip]);
  const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setView('trip');setTab('itin');say(`${t.title} is open.`)};

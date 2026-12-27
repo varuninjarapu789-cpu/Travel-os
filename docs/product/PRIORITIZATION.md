@@ -19,7 +19,7 @@ Example: in v21.3 I chose to fix the failing scorecard cases instead of adding f
 | 5 | Screen-reader test | Automated checks can't replace one | [Accessibility](../design/ACCESSIBILITY.md) | Medium | Medium | v22.0 |
 | 6 | Smarter preference checks in the scorecard | "No meat" is counted as meat | Scorecard | Medium | Low | v22.0 |
 | 7 | Fewer fields on Discover | Eight fields come before the Explore button | [Design critique](../design/DESIGN_CRITIQUE.md) | Medium | Medium | After sessions |
-| 8 | Reduce decorative gradients | 38 fills, some with no purpose | Design system audit | Low | Medium | v21.5 |
+| 8 | Reduce decorative gradients | 38 fills, some with no purpose | Design system audit | Low | Medium | Later |
 | 9 | Measure token savings live | The 30% saving is an estimate | [Token report](../ai/TOKEN_REPORT.md) | Medium | Low | Later |
 | 10 | Lite mode with fewer AI requests | Free plan limits would last longer | Question raised during planning | Medium | Medium | Later |
 | 11 | Read-only trip sharing | Many trips involve more than one person | Assumption | Medium | High | Later |

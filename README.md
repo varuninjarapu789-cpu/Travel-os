@@ -18,8 +18,8 @@ Free. No key, no sign-up, nothing saved.
 
 <!-- Inline player: edit this file on GitHub, drag in the .mp4 (under 10 MB), and replace the preview image above with the link GitHub creates. -->
 
-<a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.4"><img src="https://img.shields.io/badge/release-v21.4-E5A96D?style=flat-square" alt="Release v21.4"></a>
-<a href="docs/testing/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-543%20passing-34D399?style=flat-square" alt="543 checks passing"></a>
+<a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.5"><img src="https://img.shields.io/badge/release-v21.5-E5A96D?style=flat-square" alt="Release v21.5"></a>
+<a href="docs/testing/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-565%20passing-34D399?style=flat-square" alt="565 checks passing"></a>
 <a href="docs/engineering/SETUP.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
 
@@ -105,6 +105,7 @@ This repository documents the product, the decisions behind it, the mistakes I e
 | v14 to v19 | Sources, travel-time check, two-device merge, accessibility | My own trips exposed errors |
 | v20 to v21.3 | Claude, GPT or Gemini, public demo, scorecard fixes | Let more people try it, and measure the AI |
 | v21.4 | Keyless walkthrough, duplicate-safe bookings, phone fixes, launch film | Make it easy to understand and try |
+| v21.5 | New Earth, routes and camera, chosen from [three designs](docs/design/globe/README.md) | Show clearly where a trip goes, and make the place feel real |
 
 Three decisions shaped it most: [AI proposes and the traveler applies, code handles what must always be true, and the public demo is simulated](docs/product/DECISION_LOG.md). More in [product evolution](docs/case-study/PRODUCT_EVOLUTION.md) and [lessons learned](docs/case-study/LESSONS_LEARNED.md).
 
@@ -112,7 +113,7 @@ Three decisions shaped it most: [AI proposes and the traveler applies, code hand
 
 | Measure | Result |
 |---|---|
-| Automated checks | 543 of 543 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
+| Automated checks | 565 of 565 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
 | AI scorecard | 47% (v10) → 63% (v21.2) → **90% (v21.3)** of 30 strict cases, one run each, with Claude. Not repeated since v21.3 ([details](docs/ai/SCORECARD.md)) |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s with the processor slowed 4× |
 | Demo AI requests | 0, checked at six screen widths |
@@ -145,7 +146,6 @@ Open `http://localhost:8000/standalone.html` and add your API key, or add `?demo
 
 | Milestone | Focus |
 |---|---|
-| **v21.5** | A better Earth and globe experience |
 | **v22.0** | Usability sessions, fixes from what they show, repeat AI scorecards |
 
 Plans, not commitments. See the [roadmap](docs/product/ROADMAP.md) and [prioritized backlog](docs/product/PRIORITIZATION.md).
@@ -175,6 +175,6 @@ Feedback is welcome through [issues](https://github.com/varuninjarapu789-cpu/Tra
 
 Built with Claude. Uses [three.js](https://threejs.org), [React](https://react.dev) and [jsPDF](https://github.com/parallax/jsPDF) (MIT), and Cormorant Garamond, Instrument Sans and JetBrains Mono (SIL Open Font License).
 
-Globe image: NASA Blue Marble imagery, courtesy of [NASA Visible Earth](https://visibleearth.nasa.gov/collection/1484/blue-marble). It isn't covered by this project's license, and its use doesn't imply NASA endorsement.
+Globe: made with [Natural Earth](https://www.naturalearthdata.com/), public-domain map data. The launch film shows the earlier globe, which used NASA Blue Marble imagery.
 
 [MIT](LICENSE) © 2026 Varun Injarapu

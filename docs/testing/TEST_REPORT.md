@@ -1,6 +1,8 @@
-# Test report (v21.4)
+# Test report (v21.5)
 
-One full run of `tests/run_all.py` on December 24, 2026, on the final app code (commit `8ac3e8a`). It took 27 minutes. The tests run in Chrome against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the [scorecard](../ai/SCORECARD.md).
+One full run of `tests/run_all.py` on [GitHub Actions](https://github.com/varuninjarapu789-cpu/Travel-os/actions/runs/52179721994) on December 27, 2026 (commit `3092d03`). The tests run in Chrome against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the [scorecard](../ai/SCORECARD.md).
+
+After that run, one small change simplified how the app falls back to a flat map. The globe checks passed again (22 of 22), and the full suite runs again on every push.
 
 ## Summary
 
@@ -28,7 +30,8 @@ One full run of `tests/run_all.py` on December 24, 2026, on the final app code (
 | Booking inbox duplicates | New: exact repeats, planned-stay matches, overlaps, Cancel, Undo, AI and built-in reading | 16 / 16 |
 | Demo walkthrough | New: slower morning, sample booking, Skip, Reset, no AI requests, nothing saved, phone | 20 / 20 |
 | Demo at six widths | New: 375, 390, 430, 768, 1024 and 1440 pixels. Trip check can be tapped, demo controls cover nothing, both steps work, every network request recorded | 54 / 54 |
-| **Total** | | **543 / 543** |
+| Globe | New: labels at six widths, routes, camera, reduced motion, Earth images line up with real coordinates, flat map without 3D graphics | 22 / 22 |
+| **Total** | | **565 / 565** |
 
 Two Node tests also pass (10 of 10): `booking-reference.test.js` and `night-coverage.test.js`, run with `node --test`.
 
@@ -38,16 +41,28 @@ The speed test reports timings and has no pass or fail checks.
 
 The full walkthrough ran at all six widths, and every AI entry point tried was refused with an explanation. The page contacted only the site itself, Google Fonts and the script library. No AI provider was contacted, and the repository contains no API key, so the demo has no AI cost.
 
+### Speed against v21.4
+
+Both versions, three runs each on the same machine with no graphics card. Lower is better.
+
+| | v21.5 usable | v21.4 usable |
+|---|---|---|
+| Normal laptop, fast connection | 0.6 to 0.8 s | 0.8 to 0.9 s |
+| Processor 4× slower | 3.2 to 4.2 s | 3.3 to 4.1 s |
+| Also on slow 3G | 4.4 to 5.2 s | 4.8 to 5.5 s |
+
+Frame rate on a real graphics card hasn't been measured.
+
 ### Corrections
 
-- The run above passed on my test machine. The first run on GitHub Actions then found two failures it had missed: on phones, two demo labels touched when a wider font loaded. Both the layout and the test were fixed. Results for the current code are on [GitHub Actions](https://github.com/varuninjarapu789-cpu/Travel-os/actions/workflows/tests.yml).
+- The v21.4 run (543 checks) passed on my test machine. The first run on GitHub Actions then found two failures it had missed: on phones, two demo labels touched when a wider font loaded. Both the layout and the test were fixed. Results for the current code are on [GitHub Actions](https://github.com/varuninjarapu789-cpu/Travel-os/actions/workflows/tests.yml).
 - Reports before v21.2 said 363 checks. That was an addition error; the number was 368.
-- An earlier v21.4 draft reported 455 passing. That was put together from more than one run. The number above is from a single run.
+- An earlier v21.4 draft reported 455 passing. That was put together from more than one run. The published numbers are from single runs.
 - Until v21.4 the test runner could count a file that stopped early as passed. It now reports it as a failure.
 
 ## Other checks
 
-These were run on earlier versions (v16 to v20) and not repeated for v21.4.
+These were run on earlier versions (v16 to v20) and not repeated since, except speed and the security probe, which were run again on v21.5.
 
 | Check | Result |
 |---|---|
@@ -59,7 +74,7 @@ These were run on earlier versions (v16 to v20) and not repeated for v21.4.
 | Focus in dialogs | Kept inside; Esc closes |
 | 200% zoom | No overflow |
 | Visual baseline | 10 desktop screens; only Gems & Events changed this release, as intended |
-| Speed | Usable in 0.9 s (fast laptop), 2.4 s (4× slower CPU), 4.3 s on slow 3G |
-| Memory | 11 MB to 15 MB after switching trips 40 times |
+| Speed (earlier machine) | Usable in 0.9 s (fast laptop), 2.4 s (4× slower CPU), 4.3 s on slow 3G. See the v21.5 comparison above |
+| Memory | 11 MB to 16 MB after switching trips 40 times (v21.5) |
 
 Checks on my own trips are in [findings](../research/FINDINGS.md). What hasn't been tested is in [known limitations](KNOWN_LIMITATIONS.md).
