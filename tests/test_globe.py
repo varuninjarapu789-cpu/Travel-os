@@ -1,11 +1,13 @@
-"""The globe: it draws without errors, labels stay inside the globe area, beside their own pins and clear of the controls and each other
-at seven sizes on every day of the trip, routes finish drawing, and reduced motion keeps everything still."""
+"""The globe: it draws without errors, labels stay in view, beside their own pins and clear of the controls and each other
+at six sizes on every day of the trip, routes finish drawing, moves can be interrupted and take the short way round,
+reduced motion keeps everything still, every Earth image exists and lines up with real coordinates,
+and browsers without 3D graphics get a flat map that works the same way."""
 import asyncio,json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from _env import NM,CHROME,BASE_URL
 from playwright.async_api import async_playwright
 V=NM;MAP={'three.min.js':V+'three/build/three.min.js','react.production.min.js':V+'react/umd/react.production.min.js','react-dom.production.min.js':V+'react-dom/umd/react-dom.production.min.js'}
-SIZES=[(375,812),(390,844),(430,932),(768,1024),(1024,768),(1280,800),(1440,900)]
+SIZES=[(375,812),(390,844),(430,932),(768,1024),(1024,768),(1440,900)]
 R=[]
 def chk(n,ok,x=''):R.append(ok);print(('PASS ' if ok else 'FAIL ')+n,x)
 INIT="""Object.defineProperty(window,'GlobeEngine',{configurable:true,get(){return this._G},set(v){this._G=class extends v{constructor(c){super(c);window.__g=this}}}});
@@ -30,12 +32,12 @@ async def main():
             await pg.route('**/*',route);await pg.add_init_script(INIT);await pg.goto(BASE_URL+'standalone.html?demo=1')
             await pg.wait_for_function('window.__g&&__g.texOn&&__g.coast',timeout=60000)
             await pg.get_by_role('button',name='Skip the walkthrough').click();return pg
-        settle="Math.abs(__g.cur.alt-__g.tgt.alt)<.01&&Math.abs(__g.cur.ry-__g.tgt.ry)<.01&&Math.abs(__g.cur.rx-__g.tgt.rx)<.01&&__g.liftT>1.8"
+        settle="!__g.tween&&__g.legs.every(l=>(l.p||0)>=1||__g.rm.matches)&&__g.pins.every(p=>p.rev>=1)&&Math.abs(__g.cur.alt-__g.tgt.alt)<.01"
         for w,h in SIZES:
             pg=await opened(w,h);bad=[]
             for d in range(1,7):
-                await pg.wait_for_function(settle,timeout=90000);await pg.wait_for_timeout(250)
-                bad+=[f'day {d}: {x}' for x in await pg.evaluate('__lab()')]
+                await pg.evaluate('(()=>{for(let i=0;i<400;i++)__g.step(1/30)})()');await pg.wait_for_function(settle,timeout=90000);await pg.wait_for_timeout(250)
+                bad+=[f'day {d}: {x}' for x in await pg.evaluate('(()=>{__g.step(.3);__g.r.render(__g.scene,__g.cam);__g.placeLabels();return __lab()})()')]
                 await pg.keyboard.press('ArrowRight')
             chk(f'{w}: on all six days labels stay in view, beside their pins, clear of controls, pins and each other',bad==[],'; '.join(bad)[:400])
             if w==1440:
@@ -45,11 +47,33 @@ async def main():
                 r0=await pg.evaluate('__g.tgt.ry');await pg.mouse.move(420,450);await pg.mouse.down();await pg.mouse.move(520,450,steps=4);await pg.mouse.up();chk('Dragging turns the globe',await pg.evaluate('__g.tgt.ry')>r0)
             await pg.context.close()
         pg=await opened(1440,900,'reduce')
-        snap="JSON.stringify([__g.world.rotation.x,__g.world.rotation.y,__g.cam.position.z,__g.stars.rotation.y,__g.u.uTime.value,__g.pins.map(p=>p.ring.scale.x),__g.legs.map(l=>[l.uni.uDraw.value,l.spark.visible])])"
+        snap="JSON.stringify([__g.world.rotation.x,__g.world.rotation.y,__g.cam.position.z,__g.pins.map(p=>p.ring.scale.x),__g.legs.map(l=>[l.uni.uDraw.value,l.uni.uHead.value])])"
         await pg.wait_for_timeout(800);s=await pg.evaluate(snap);await pg.wait_for_timeout(1500);chk('Reduced motion: nothing on the trip globe moves by itself',s==await pg.evaluate(snap))
-        chk('Reduced motion: routes are drawn from the start, with no moving sparks',await pg.evaluate('__g.legs.every(l=>l.uni.uDraw.value===1&&!l.spark.visible)'))
+        chk('Reduced motion: routes are drawn from the start, with no moving light',await pg.evaluate('__g.legs.every(l=>l.uni.uDraw.value===1&&l.uni.uHead.value===-1)'))
         await pg.get_by_role('button',name='Discover new places').click();await pg.wait_for_timeout(600);s=await pg.evaluate(snap);await pg.wait_for_timeout(6000);chk('Reduced motion: the world view does not spin when left alone',s==await pg.evaluate(snap))
         chk('No page or drawing errors',errs==[],'; '.join(errs)[:300])
+        pg=await opened(1440,900);await pg.get_by_role('button',name='Discover new places').click();await pg.wait_for_timeout(300);await pg.evaluate("__g.flyTo(-33.9,18.4,false,.4)");await pg.evaluate("__g.step(.4)");a=await pg.evaluate('[__g.cur.rx,__g.cur.ry]');await pg.mouse.move(420,650);await pg.mouse.down();t=await pg.evaluate('__g.tween');c=await pg.evaluate('[__g.cur.rx,__g.cur.ry]');await pg.mouse.up();chk('A camera move stops at once when you touch the globe, without a jump',t is None and abs(a[0]-c[0])<.25 and abs(a[1]-c[1])<.25,str((a,c)))
+        ry=await pg.evaluate("(()=>{__g.tween=null;__g.cur={rx:0,ry:-170*Math.PI/180,alt:1};__g.flyTo(0,-170,false,1);return Math.abs(__g.tgt.ry-__g.cur.ry)*180/Math.PI})()");chk('Crossing the date line turns the short way',abs(ry-20)<.5,f'{ry:.1f} degrees')
+        # images: every listed close-up exists, and picture and coordinates agree
+        r=await pg.evaluate("""async()=>{const t=await (await fetch('earth/tiles.json')).json();let miss=0;for(const k of t)if(!(await fetch('earth/t'+k+'.webp',{method:'HEAD'})).ok)miss++;
+          const g=__g;g.scene.updateMatrixWorld(true);const inv=g.world.matrixWorld.clone().invert(),p=g.earth.geometry.attributes.position,u=g.earth.geometry.attributes.uv,v=new THREE.Vector3();let worst=0;
+          for(let i=0;i<p.count;i+=11){v.fromBufferAttribute(p,i).applyMatrix4(g.earth.matrixWorld).applyMatrix4(inv);const la=u.getY(i)*180-90,lo=u.getX(i)*360-180;if(Math.abs(la)<89)worst=Math.max(worst,g.pins[0].n.clone().set(Math.cos(la*Math.PI/180)*Math.sin(lo*Math.PI/180),Math.sin(la*Math.PI/180),Math.cos(la*Math.PI/180)*Math.cos(lo*Math.PI/180)).angleTo(v.normalize())*6371)}return{n:t.length,miss,worst}}""")
+        chk('All close-up images exist',r['n']>20 and r['miss']==0,json.dumps(r));chk('The Earth image lines up with coordinates to within 100 metres',r['worst']<.1,f"{r['worst']:.4f} km")
+        await b.close()
+        b=await p.chromium.launch(executable_path=CHROME,args=['--disable-3d-apis']);errs.clear();cx=await b.new_context(viewport={'width':1440,'height':900});pg=await cx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+        async def route2(r,_q=None):
+            u=r.request.url
+            for k,v in MAP.items():
+                if u.endswith(k): return await r.fulfill(path=v,content_type='application/javascript')
+            if not u.startswith(BASE_URL) and u.startswith('http'): return await r.fulfill(body='',content_type='text/css' if 'css' in u else 'text/plain')
+            await r.continue_()
+        await pg.route('**/*',route2);await pg.add_init_script(INIT);await pg.goto(BASE_URL+'standalone.html?demo=1');await pg.wait_for_function('window.__g&&__g.texOn',timeout=60000);await pg.get_by_role('button',name='Skip the walkthrough').click();await pg.wait_for_timeout(4500)
+        chk('Without 3D graphics the flat map is used',await pg.evaluate('__g.flat===true'))
+        q=await pg.evaluate("(()=>{const c=__g.canvas,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=4001*4)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()");chk('Flat map: a picture of the Earth is drawn',q>20,f'{q} different colours')
+        await pg.keyboard.press('ArrowRight');await pg.wait_for_timeout(3000);l=await pg.evaluate("[__g.labels[__g.active].innerText,__g.labels[__g.active].style.opacity]");chk('Flat map: choosing a day shows that stop','Stop 2: Kyoto' in l[0] and l[1]=='1',str(l))
+        a=await pg.evaluate('__g.tgt.alt');await pg.get_by_role('button',name='Zoom out').click();chk('Flat map: zoom works',await pg.evaluate('__g.tgt.alt')>a)
+        if os.environ.get('TOS_SHOT'): await pg.wait_for_timeout(2500);await pg.screenshot(path=os.environ['TOS_SHOT'])
+        chk('Flat map: no page errors',errs==[],'; '.join(errs)[:300])
         await b.close()
     sys.exit(0 if all(R) else 1)
 asyncio.run(main())

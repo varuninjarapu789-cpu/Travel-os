@@ -1,6 +1,5 @@
 /* Travel OS globe: the Earth, trip routes, markers and labels (Three.js r128).
-   One engine, three looks. The look only changes the images and the colours in LOOKS; camera, light and motion are shared.
-   Earth data: Natural Earth (public domain). See docs/design/globe/README.md for sources and trade-offs. */
+   Earth data: Natural Earth (public domain). See docs/design/globe/README.md for the design decision, sources and trade-offs. */
 window.GlobeEngine=(function(){
 'use strict';
 const D2R=Math.PI/180,FOV=36,TAN=Math.tan(FOV/2*D2R);
@@ -8,12 +7,8 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,easeOut=t=>1-Math.pow(1-t,3);
 function v3(lat,lon,r){r=r||1;const la=lat*D2R,lo=lon*D2R;return new THREE.Vector3(Math.cos(la)*Math.sin(lo)*r,Math.sin(la)*r,Math.cos(la)*Math.cos(lo)*r)}
 function toLL(v){const n=v.clone().normalize();return{lat:Math.asin(n.y)/D2R,lon:Math.atan2(n.x,n.z)/D2R}}
-const LOOKS={
- a:{name:'Cinematic Champagne',route:'#F2CE96',mark:'#F5E9D8',coast:'#C6A574',coastFar:.16,coastNear:.42,air:'#D2BFA0',airIn:.20,airOut:.80,sheen:.20,sheenC:'#FFDDB0',grid:0,gain:1.10,night:.17},
- b:{name:'Natural Earth',route:'#F2CE96',mark:'#F5E9D8',coast:'#CFC6B0',coastFar:.04,coastNear:.20,air:'#86ABC9',airIn:.26,airOut:.80,sheen:.16,sheenC:'#FFEBD0',grid:0,gain:1.12,night:.16},
- m:{name:'Champagne light, natural terrain',route:'#F2CE96',mark:'#F5E9D8',coast:'#CDB993',coastFar:.08,coastNear:.28,air:'#C2BBAA',airIn:.22,airOut:.80,sheen:.20,sheenC:'#FFE2BC',grid:0,gain:1.12,night:.16},
- c:{name:'Midnight Atlas',route:'#F2CE96',mark:'#F5E9D8',coast:'#D6B98C',coastFar:.50,coastNear:.72,air:'#7C8FA6',airIn:.14,airOut:.50,sheen:.05,sheenC:'#D6B98C',grid:.055,gain:1.12,night:.34}
-};
+/* the chosen look: natural terrain under warm champagne light. The other designs are in docs/design/globe */
+const LOOK={route:'#F2CE96',mark:'#F5E9D8',coast:'#CDB993',coastFar:.08,coastNear:.28,air:'#C2BBAA',airIn:.22,airOut:.80,sheen:.20,sheenC:'#FFE2BC',gain:1.12,night:.16};
 const VS=`varying vec3 vN;varying vec3 vV;varying vec2 vUv;
 void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`;
 /* images are stored lighter than they look so dark seas keep their detail; pow() undoes that */
@@ -46,7 +41,7 @@ const image=(url,ok,no)=>new THREE.TextureLoader().load(url,ok,undefined,no||(()
 
 class Globe{
  constructor(canvas,opt){
-  opt=Object.assign({look:'a',base:'earth/',tiles:null},window.TOS_GLOBE||{},opt||{});this.opt=opt;this.canvas=canvas;const K=this.K=LOOKS[opt.look]||LOOKS.a;
+  opt=Object.assign({base:'earth/',tiles:null},opt||{});this.opt=opt;this.canvas=canvas;const K=this.K=LOOK;
   const r=this.r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
   this.pr=Math.min(window.devicePixelRatio||1,2);r.setPixelRatio(this.pr);
   this.rm=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
@@ -57,15 +52,13 @@ class Globe{
   this.u={uAir:{value:this.air},uAirIn:{value:K.airIn},uAirOut:{value:K.airOut},uSheen:{value:K.sheen},uSheenC:C(K.sheenC),uGain:{value:K.gain},uNight:{value:K.night},uPx:{value:.002}};
   this.surf=new THREE.Group();this.surf.rotation.y=-Math.PI/2;this.world.add(this.surf);
   this.earthMat=this.mat(null,1);this.earth=new THREE.Mesh(new THREE.SphereGeometry(1,192,192),this.earthMat);this.earth.visible=false;this.surf.add(this.earth);
-  const b=opt.base+opt.look+'/',max=Math.min(16,r.capabilities.getMaxAnisotropy());this.times={start:performance.now()};
+  const b=opt.base,max=Math.min(16,r.capabilities.getMaxAnisotropy());this.times={start:performance.now()};
   const use=(t,k)=>{t.anisotropy=max;t.minFilter=THREE.LinearMipmapLinearFilter;t.wrapS=THREE.RepeatWrapping;const o=this.earthMat.uniforms.uMap.value;this.earthMat.uniforms.uMap.value=t;this.earth.visible=true;this.dirty=1;if(o)o.dispose();this.times[k]=performance.now()-this.times.start};
   image(b+'first.webp',t=>{if(!this.texOn)use(t,'first')});image(b+'globe.webp',t=>{this.texOn=true;use(t,'full')});
   this.tiles=new Map();this.tileList=opt.tiles;if(!this.tileList)fetch(b+'tiles.json').then(x=>x.ok?x.json():null).then(j=>{this.tileList=j}).catch(()=>{});
   this.coastMat=new THREE.LineBasicMaterial({color:new THREE.Color(K.coast),transparent:true,opacity:K.coastFar,depthWrite:false});
   fetch(opt.coast||'coast.txt').then(x=>x.ok?x.text():null).then(t=>t&&this.addCoast(t)).catch(()=>{});
   this.atm=new THREE.Mesh(new THREE.SphereGeometry(1.03,128,96),new THREE.ShaderMaterial({uniforms:this.u,vertexShader:VS,fragmentShader:AIR_FS,side:THREE.BackSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,transparent:true,depthWrite:false}));this.scene.add(this.atm);
-  if(K.grid){const gm=this.gridMat=new THREE.LineBasicMaterial({color:new THREE.Color(K.coast),transparent:true,opacity:K.grid,depthWrite:false});const add=p=>this.world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),gm));
-   for(let la=-60;la<=60;la+=30){const p=[];for(let lo=-180;lo<=180;lo+=2)p.push(v3(la,lo,1.0008));add(p)}for(let lo=-180;lo<180;lo+=30){const p=[];for(let la=-80;la<=80;la+=2)p.push(v3(la,lo,1.0008));add(p)}}
   const sp=[],sc=[];let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<900;i++){const v=new THREE.Vector3(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(60);sp.push(v.x,v.y,v.z);const k=.25+R()*R()*.75;sc.push(k,k*.97,k*.92)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));
   this.stars=new THREE.Points(sg,new THREE.PointsMaterial({size:1.2*this.pr,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.5,depthWrite:false}));this.scene.add(this.stars);
@@ -73,6 +66,7 @@ class Globe{
   this.route=new THREE.Group();this.world.add(this.route);
   this.cur={rx:.6,ry:1.2,alt:2.7};this.tgt={rx:.6,ry:1.2,alt:2.7};this.vel={x:0,y:0};this.fitAlt=2.7;this.idle=0;this.T=0;
   this.pins=[];this.legs=[];this.labels=[];this.active=-1;this.mode='world';this.onPick=null;this.seen=true;
+  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());canvas.addEventListener('webglcontextrestored',()=>{this.dirty=1});
   this.bind();this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);this.resize();
   if(window.IntersectionObserver){this.io=new IntersectionObserver(e=>{this.seen=e[e.length-1].isIntersecting});this.io.observe(canvas)}
   this.last=performance.now();this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);
@@ -88,7 +82,7 @@ class Globe{
   this.tileList.forEach(k=>{const[i,j]=k.split('_').map(Number);const w=-180+i*45,n=90-j*45;let dl=((lon-w)%360+360)%360;const lo=dl<=45?lon:(dl<202.5?w+45:w),la=clamp(lat,n-45,n);const a=c.angleTo(v3(la,lo));if(a<reach)want.push([a,k,i,j])});
   want.sort((a,b)=>a[0]-b[0]);const cap=this.w<700?3:5;
   want.slice(0,cap).forEach(([,k,i,j])=>{const h=this.tiles.get(k);if(h){h.used=now;return}const e={used:now,fade:0};this.tiles.set(k,e);
-   image(this.opt.base+this.opt.look+'/t'+k+'.webp',tx=>{tx.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());tx.minFilter=THREE.LinearMipmapLinearFilter;
+   image(this.opt.base+'t'+k+'.webp',tx=>{tx.anisotropy=Math.min(8,this.r.capabilities.getMaxAnisotropy());tx.minFilter=THREE.LinearMipmapLinearFilter;
     const g=new THREE.SphereGeometry(1,24,48,i*Math.PI/4,Math.PI/4,j*Math.PI/4,Math.PI/4),uv=g.attributes.uv;for(let q=0;q<uv.count;q++)uv.setXY(q,(11+uv.getX(q)*2025)/2048,1-(11+(1-uv.getY(q))*2025)/2048);
     const m=this.mat(tx,0);m.transparent=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2;e.mesh=new THREE.Mesh(g,m);e.mesh.renderOrder=1;this.surf.add(e.mesh);this.dirty=1},()=>{e.bad=1})});
   if(this.tiles.size>cap+3){const old=[...this.tiles].filter(([,e])=>e.mesh&&now-e.used>4000).sort((a,b)=>a[1].used-b[1].used)[0];if(old){this.surf.remove(old[1].mesh);old[1].mesh.geometry.dispose();old[1].mesh.material.uniforms.uMap.value.dispose();old[1].mesh.material.dispose();this.tiles.delete(old[0])}}
@@ -147,7 +141,7 @@ class Globe{
    const a=still?1:1-Math.exp(-dt*7);c.rx+=(t.rx-c.rx)*a;c.ry+=(t.ry-c.ry)*a;c.alt+=(t.alt-c.alt)*(still?1:1-Math.exp(-dt*5))}
   const alt=c.alt;this.world.rotation.x=c.rx;this.world.rotation.y=c.ry;
   const pitch=clamp((1.1-alt)/1.0,0,1)*.95;this.cam.position.set(0,-Math.sin(pitch)*alt,1+Math.cos(pitch)*alt);this.cam.up.set(0,1,0);this.cam.lookAt(0,0,clamp(1-(alt-.35)/2.1,0,1));this.cam.near=Math.max(.0004,alt*.02);this.cam.updateProjectionMatrix();
-  this.air.lerp(this.airT,1-Math.exp(-dt*1.4));const K=this.K,near=clamp((1.25-alt)/1.0,0,1);this.coastMat.opacity=mix(K.coastFar,K.coastNear,near);if(this.gridMat)this.gridMat.opacity=K.grid*Math.min(1,alt*1.4);
+  this.air.lerp(this.airT,1-Math.exp(-dt*1.4));const K=this.K,near=clamp((1.25-alt)/1.0,0,1);this.coastMat.opacity=mix(K.coastFar,K.coastNear,near);
   const close=alt<.95;if(close!==this._c){this._c=close;this.canvas.parentElement&&this.canvas.parentElement.classList.toggle('close',close)}
   this.needTiles();this.tiles.forEach(e=>{if(e.mesh){e.fade=Math.min(1,e.fade+dt*2);e.mesh.material.uniforms.uAlpha.value=e.fade*clamp((1.35-alt)/.35,0,1);e.mesh.visible=e.mesh.material.uniforms.uAlpha.value>0}});
   const px=2*TAN/this.h;this.u.uPx.value=px*1.05;this.drawT=(this.drawT||0)+dt;this.actT=(this.actT||0)+dt;
@@ -162,14 +156,19 @@ class Globe{
  }
  loop(now){
   requestAnimationFrame(this.loop);if(document.hidden||!this.w||!this.seen||this.paused){this.last=now;return}
-  const raw=(now-this.last)/1000;this.last=now;this.step(Math.min(raw,.05));this.r.render(this.scene,this.cam);if(this.labels.length)this.placeLabels();this.frames=(this.frames||0)+1;
+  const raw=(now-this.last)/1000;this.last=now;this.acc=(this.acc||0)+raw;const busy=this.tween||this.idle<1.5||this.legs.some(l=>(l.p||0)<1)||[...this.tiles.values()].some(e=>e.mesh&&e.fade<1);
+  if(!busy&&(this._odd=!this._odd))return;const dt=Math.min(this.acc,.05);this.acc=0;this.step(dt);
+  if(this.rm.matches){const c=this.cur,k=[c.rx,c.ry,c.alt,this.w,this.h,this.active,this.pins.length,this.labels.length,this.air.getHex(),!!this.coast,this.pr].join();if(k===this._still&&!busy&&!this.dirty)return;this._still=k;this.dirty=0}
+  this.r.render(this.scene,this.cam);if(this.labels.length)this.placeLabels();this.frames=(this.frames||0)+1;
   /* on slow hardware draw fewer pixels instead of dropping frames */
   if(raw<.5){this._s=(this._s||0)*.95+raw*.05;if(this._s>.03&&this.frames%60===0&&this.pr>1){this.pr=Math.max(1,this.pr-.5);this.r.setPixelRatio(this.pr);this.resize()}}
  }
+ screen(){const q=this._q||(this._q=new THREE.Quaternion());this.world.getWorldQuaternion(q);const wp=new THREE.Vector3(),n=new THREE.Vector3(),dir=new THREE.Vector3();
+  return this.pins.map(p=>{p.pin.getWorldPosition(wp);n.copy(p.n).applyQuaternion(q);const f=n.dot(dir.copy(this.cam.position).sub(wp).normalize());wp.project(this.cam);return{x:(wp.x*.5+.5)*this.w,y:(-wp.y*.5+.5)*this.h,f,z:wp.z}})}
  placeLabels(){
-  const q=this._q||(this._q=new THREE.Quaternion());this.world.getWorldQuaternion(q);const wp=new THREE.Vector3(),n=new THREE.Vector3(),dir=new THREE.Vector3(),W=this.w,H=this.h,m=6;
-  const cr=this.r.domElement.getBoundingClientRect(),s=cr.width/W||1,avoid=[...document.querySelectorAll('.hud,.gctl,.eng-pill,.dtour,.dtour-min')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).map(r=>({l:(r.left-cr.left)/s,t:(r.top-cr.top)/s,r:(r.right-cr.left)/s,b:(r.bottom-cr.top)/s}));
-  const pos=this.pins.map(p=>{p.pin.getWorldPosition(wp);n.copy(p.n).applyQuaternion(q);const f=n.dot(dir.copy(this.cam.position).sub(wp).normalize());wp.project(this.cam);return{x:(wp.x*.5+.5)*W,y:(-wp.y*.5+.5)*H,f,z:wp.z}});
+  const W=this.w,H=this.h,m=6;
+  const cr=this.canvas.getBoundingClientRect(),s=cr.width/W||1,avoid=[...document.querySelectorAll('.hud,.gctl,.eng-pill,.dtour,.dtour-min')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).map(r=>({l:(r.left-cr.left)/s,t:(r.top-cr.top)/s,r:(r.right-cr.left)/s,b:(r.bottom-cr.top)/s}));
+  const pos=this.screen();
   const spots=pos.map((o,i)=>o.f>.05&&o.z<1?{l:o.x-9,t:o.y-9,r:o.x+9,b:o.y+9}:null).filter(Boolean);
   const placed=[],order=this.pins.map((p,i)=>i).sort((a,b)=>(this.pins[b].on?1:0)-(this.pins[a].on?1:0));
   order.forEach(i=>{const p=this.pins[i],el=this.labels[i];if(!el)return;const{x,y,f,z}=pos[i],ow=el.offsetWidth||180,oh=el.offsetHeight||48,g=p.on?17:13;
@@ -182,8 +181,40 @@ class Globe{
    if(on&&!only)near.forEach((q0,k)=>{const q=fitIn(q0[0],q0[1]),far=Math.hypot(q[0]-q0[0],q[1]-q0[1]);if(!p.on&&gap(q)>48)return;const c=hits(q,avoid)*50+hits(q,placed)*20+hits(q,spots)*(p.on?60:20)+far*2+(k>7?Math.hypot(q[0]+ow/2-x,q[1]+oh/2-y)*.6+40:k*6)-(el._k===k?8:0);if(c<bc){bc=c;best=q;bk=k}});
    let op=0,lx=x,ly=y;if(best){[lx,ly]=best;el._k=bk;const clear=!hits(best,placed)&&(p.on||(!hits(best,avoid)&&!hits(best,spots)));if(clear){op=Math.min(1,(f-.08)*5)*p.rev;placed.push({l:lx-2,t:ly-2,r:lx+ow+2,b:ly+oh+2})}}
    if(op>0)el.style.transform=`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;el.style.opacity=op;el.style.pointerEvents=op>.5?'auto':'none'})}
- dispose(){this.paused=true;this.ro.disconnect();this.io&&this.io.disconnect();this.r.dispose();this.r.forceContextLoss&&this.r.forceContextLoss()}
 }
-Globe.toLL=toLL;Globe.v3=v3;Globe.LOOKS=LOOKS;Globe.miles=(a,b)=>v3(a.lat,a.lon).angleTo(v3(b.lat,b.lon))*3958.8;
-return Globe;
+
+/* For browsers without 3D graphics: the same Earth image as a flat map, with the same trips, labels and controls. */
+class FlatMap{
+ constructor(canvas,opt){opt=Object.assign({base:'earth/'},opt||{});this.canvas=canvas;this.flat=true;this.x=canvas.getContext('2d');if(!this.x)throw new Error('No canvas support');this.rm=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+  this.cur={rx:.6,ry:1.2,alt:2.7};this.tgt={...this.cur};this.vel={x:0,y:0};this.fitAlt=2.7;this.pins=[];this.legs=[];this.labels=[];this.active=-1;this.idle=0;this.tiles=new Map();
+  /* the stored image is lighter than it should look: darken it once */
+  this.dark=(im,max)=>{const c=document.createElement('canvas'),k=Math.min(1,max/im.width);c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),q=new Uint8ClampedArray(256).map((_,i)=>Math.pow(i/255,1.5)*255);for(let i=0;i<d.data.length;i++)if(i%4<3)d.data[i]=q[d.data[i]];x.putImageData(d,0,0);return c};
+  this.base=opt.base;fetch(opt.base+'tiles.json').then(r=>r.ok?r.json():null).then(j=>{this.tileList=j;this.dirty=1}).catch(()=>{});
+  const im=new Image();im.onload=()=>{this.map=this.dark(im,2048);this.texOn=true;this.dirty=1};im.src=opt.base+'globe.webp';
+  this.stop=()=>{this.tween=null;this.tgt={...this.cur};this.idle=0};Globe.prototype.bind.call(this);
+  this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(canvas);this.resize();this.last=performance.now();this.loop=this.loop.bind(this);requestAnimationFrame(this.loop)}
+ resize(){const w=this.canvas.clientWidth,h=this.canvas.clientHeight,r=Math.min(window.devicePixelRatio||1,2);if(!w||!h)return;this.canvas.width=w*r;this.canvas.height=h*r;this.pr=r;this.w=w;this.h=h;this.dirty=1}
+ setMode(){}setMood(){}
+ clearRoute(){this.pins=[];this.legs=[]}
+ setTrip(t){this.trip=t;this.pins=[t.origin].concat(t.stops||[]).map((p,i)=>({lat:p.lat,lon:p.lon,n:v3(p.lat,p.lon),home:i===0,rev:1}));this.legs=this.pins.slice(1).map((b,i)=>{const a=(t.fan?this.pins[0]:this.pins[i]).n,g=a.angleTo(b.n),P=[];if(g>1e-5)for(let k=0;k<=64;k++){const u=k/64,q=toLL(a.clone().multiplyScalar(Math.sin((1-u)*g)/Math.sin(g)).add(b.n.clone().multiplyScalar(Math.sin(u*g)/Math.sin(g))));P.push(q)}return{P,to:i+1,p:1}});this.setActive(this.active)}
+ setActive(i){this.active=i;this.pins.forEach((p,k)=>{p.on=k===i});this.dirty=1}
+ /* degrees to pixels: the same framing as the globe at the same distance */
+ scale(){return this.h/Math.min(178,2*this.cur.alt*TAN/D2R*1.05)}
+ at(la,lo){const k=this.scale(),dx=((lo+this.cur.ry/D2R+180)%360+360)%360-180;return[this.w/2+dx*k,this.h/2-(la-this.cur.rx/D2R)*k]}
+ screen(){return this.pins.map(p=>{const[x,y]=this.at(p.lat,p.lon);return{x,y,f:1,z:0}})}
+ loop(now){requestAnimationFrame(this.loop);if(document.hidden||!this.w||this.paused){this.last=now;return}const dt=Math.min((now-this.last)/1000,.05);this.last=now;const w=this.tween,c=this.cur,t=this.tgt;
+  if(w){w.t=Math.min(1,w.t+dt/w.dur);const e=ease(w.t);c.rx=mix(w.a.rx,w.b.rx,e);c.ry=mix(w.a.ry,w.b.ry,e);c.alt=Math.exp(mix(Math.log(w.a.alt),Math.log(w.b.alt),e))+w.lift*Math.pow(Math.sin(Math.PI*w.t),2);if(w.t>=1)this.tween=null}else{c.rx=t.rx;c.ry=t.ry;c.alt+=(t.alt-c.alt)*(this.rm.matches?1:1-Math.exp(-dt*6))}
+  const key=[c.rx,c.ry,c.alt.toFixed(4),this.w,this.h,this.active,this.labels.length].join();if(key===this._key&&!this.dirty)return;this._key=key;this.dirty=0;this.draw();if(this.labels.length)this.placeLabels()}
+ draw(){const x=this.x,W=this.w,H=this.h,k=this.scale();x.setTransform(this.pr,0,0,this.pr,0,0);x.fillStyle='#0B1219';x.fillRect(0,0,W,H);if(this.map){const w=360*k,top=this.at(90,0)[1];let l=this.at(0,-180)[0];l=((l%w)+w)%w-w;for(;l<W;l+=w)x.drawImage(this.map,l,top,w,180*k);if(this.tileList&&k*45>700)this.tileList.forEach(t=>{const[i,j]=t.split('_').map(Number),s=45*k,y=this.at(90-j*45,0)[1];let u=this.at(0,-180+i*45)[0];if(u>W)u-=w;if(u+s<0)u+=w;if(u>W||u+s<0||y>H||y+s<0)return;const e=this.tiles.get(t);if(e){if(e.c)x.drawImage(e.c,11,11,2025,2025,u,y,s+.5,s+.5);return}if(this.tiles.size>6)this.tiles.clear();const n={};this.tiles.set(t,n);const im=new Image();im.onload=()=>{n.c=this.dark(im,2048);this.dirty=1};im.src=this.base+'t'+t+'.webp'})}
+  x.lineJoin='round';this.legs.forEach(L=>{const on=L.to===this.active,path=()=>{x.beginPath();let px=null;L.P.forEach(q=>{const[a,b]=this.at(q.lat,q.lon);if(px==null||Math.abs(a-px)>W)x.moveTo(a,b);else x.lineTo(a,b);px=a});x.stroke()};x.lineWidth=5;x.strokeStyle='rgba(8,10,15,.55)';path();x.lineWidth=2;x.strokeStyle=on?LOOK.route:'rgba(242,206,150,.65)';path()});
+  this.pins.map((p,i)=>i).sort((a,b)=>(this.pins[a].on?1:0)-(this.pins[b].on?1:0)).forEach(i=>{const p=this.pins[i],[a,b]=this.at(p.lat,p.lon),r=p.on?8:5.5;x.beginPath();x.arc(a,b,r+1.5,0,7);x.fillStyle='#0B0E14';x.fill();x.lineWidth=2;x.strokeStyle=p.on?LOOK.route:'#A98F68';x.stroke();if(!p.home){x.beginPath();x.arc(a,b,r*.45,0,7);x.fillStyle=p.on?LOOK.mark:'#C6A574';x.fill()}})}
+}
+['flyTo','fit','zoom','resetZoom','placeLabels'].forEach(k=>{FlatMap.prototype[k]=Globe.prototype[k]});
+
+/* 3D where the browser can draw it, the flat map where it can't */
+function Engine(canvas,opt){let probe=null;try{const c=document.createElement('canvas');probe=window.THREE&&(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
+ if(probe){const x=probe.getExtension('WEBGL_lose_context');x&&x.loseContext();try{return new Globe(canvas,opt)}catch(e){console.warn('3D globe unavailable, showing the flat map.',e)}}
+ return new FlatMap(canvas,opt)}
+Engine.toLL=toLL;Engine.v3=v3;Engine.Globe=Globe;Engine.FlatMap=FlatMap;
+return Engine;
 })();
