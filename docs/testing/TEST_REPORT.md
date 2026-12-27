@@ -1,4 +1,4 @@
-# Test report (v21.5, in review)
+# Test report (v21.5)
 
 One full run of `tests/run_all.py` on [GitHub Actions](https://github.com/varuninjarapu789-cpu/Travel-os/actions/runs/52179721994) on December 27, 2026 (commit `3092d03`). The tests run in Chrome against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the [scorecard](../ai/SCORECARD.md).
 

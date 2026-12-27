@@ -2,7 +2,7 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
-## v21.5: Signature Earth (in review, not released)
+## v21.5: Signature Earth
 
 - **New Earth.** Natural terrain, deep navy seas and warm light, about four times sharper up close. Chosen from [three designs](docs/design/globe/README.md).
 - **Trips are easier to follow.** Thin great-circle routes draw themselves in, a small light moves along the current one, and the current stop has a soft pulse.
