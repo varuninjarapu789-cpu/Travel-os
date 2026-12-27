@@ -17,7 +17,7 @@
 | 11 | Keep the scorecard rules unchanged | v21.3 | Relax checks that produced false positives | Changing the rules would make 47%, 63% and 90% impossible to compare | The score counts two likely false positives as failures |
 | 12 | Simulate the public demo | v21.4 | Real AI at my cost; ask visitors for a key first | No cost, no key and the same result every time | It shows the review flow, not live AI quality. It's labeled as a sample |
 | 13 | Never replace a confirmed booking silently | v21.4 | Overwrite when dates match | A wrong booking is worse than an extra question | More review for overlapping stays |
-| 14 | Ship the globe redesign separately as v22 | v21.4 | Include it in the launch | Visual changes shouldn't delay or hide the launch fixes | The film looks more cinematic than the current app |
+| 14 | Ship the globe work separately, as v21.5 | v21.4 | Include it in the launch | Visual changes shouldn't delay or hide the launch fixes | The film looks more cinematic than the current app |
 
 ## Decisions I reversed or corrected
 

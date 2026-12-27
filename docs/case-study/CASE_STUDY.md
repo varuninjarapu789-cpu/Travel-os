@@ -1,6 +1,6 @@
 # Case study: Travel OS
 
-**My role:** product direction, requirements, prioritization, AI evaluation, testing and release decisions. **Built with:** Claude, which wrote the code, the automated tests and first drafts of the documents. **When:** v1 to v21.3 between December 19 and 22, 2026; launch preparation since then. **Status:** working product, no outside users tested yet.
+**My role:** product direction, requirements, prioritization, AI evaluation, testing and release decisions. **Built with:** Claude, which wrote the code, the automated tests and first drafts of the documents. **When:** commits for v2 to v21.3 are dated December 19 to 22, 2026, and v21.4 followed on December 27. The first build (v1) has no commit, so its date isn't recorded. **Status:** working product, no outside users tested yet.
 
 ## 1. The problem
 
@@ -24,7 +24,7 @@ People who plan their own leisure trips. I work with three [proto-personas](../p
 
 ## 4. Scope and trade-offs
 
-The first build was a globe, an itinerary and a budget. The product became itself at v10, when the review step and Trip check arrived. The [PRD](../product/PRD.md) lists what shipped and what was left out: payments, reservations and photos.
+The first build was a globe, an itinerary and a budget. No MVP was defined at the time. **Looking back, I assess v10 (December 19) as the MVP:** it was the first version with the review step and Trip check. That is a retrospective judgment. The [PRD](../product/PRD.md) lists what shipped and what was left out: payments, reservations and photos.
 
 Priorities followed one order: trust, then evidence, then impact against effort. For example, two-device data loss and invented events (v16) came before design cleanup (v18). See [prioritization](../product/PRIORITIZATION.md).
 
