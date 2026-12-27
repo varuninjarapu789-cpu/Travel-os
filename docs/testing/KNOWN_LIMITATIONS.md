@@ -4,7 +4,7 @@
 
 - **People.** Nobody outside the project has taken part in a usability session.
 - **A real phone.** Phone and tablet sizes are emulated in Chrome.
-- **A real graphics card.** The globe's frame rate has only been compared with software rendering.
+- **Slower graphics.** The globe has been timed on one real computer, an Apple M4 Pro. Older laptops and phones haven't been timed.
 - **Safari and Firefox.** The automated checks run in Chrome only.
 - **Screen readers.** Automated accessibility checks pass; no screen-reader user has tried it.
 - **GPT and Gemini, live.** Their connections are tested with simulated replies. The scorecard has only been run with Claude.

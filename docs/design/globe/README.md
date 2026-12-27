@@ -62,7 +62,8 @@ Drawing was timed with software rendering and no graphics card. It compares the 
 - Labels, controls, dragging, zoom, date-line turns and reduced motion: 15 of 15 on each of A, B, C and the blend, at 375, 390, 430, 768, 1024 and 1440 pixels.
 - The image and the coordinates line up to within 1 metre on the globe itself.
 - 96.6% of 20,000 sampled coastline points are within about 10 km of the coast in the image, and 90.4% within about 5 km.
-- Not tested: a real phone, a real graphics card, Safari, Firefox, and people outside the project.
+- On a real graphics card (Apple M4 Pro), the finished globe takes 0.9 to 2.0 ms a frame, well inside 60 frames a second.
+- Not tested: a real phone, older graphics, Safari, Firefox, and people outside the project.
 
 ## Recommendation
 

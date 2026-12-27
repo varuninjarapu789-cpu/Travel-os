@@ -51,7 +51,7 @@ Both versions, three runs each on the same machine with no graphics card. Lower 
 | Processor 4× slower | 3.2 to 4.2 s | 3.3 to 4.1 s |
 | Also on slow 3G | 4.4 to 5.2 s | 4.8 to 5.5 s |
 
-Frame rate on a real graphics card hasn't been measured.
+On a real graphics card (Apple M4 Pro, live demo, 1000 × 800, December 27, 2026) one frame took 0.9 ms close up and 2.0 ms for the whole globe. Anything under 16.7 ms leaves room for 60 frames a second. Older laptops and phones haven't been timed.
 
 ### Corrections
 

@@ -83,6 +83,7 @@ Measured on December 27, 2026, with every version on the same machine and a fast
 | Globe detail at the equator | 9.8 km per pixel | 2.5 km per pixel | v21.5 |
 | First globe picture, 10 Mbps | 2.1 s | 0.9 s | v21.5 |
 | Drawing the whole globe, no graphics card | 335 to 379 ms | 214 ms | v21.5 |
+| Drawing the whole globe, Apple M4 Pro | Not measured | 2.0 ms | v21.5 |
 
 ## What isn't recorded
 
