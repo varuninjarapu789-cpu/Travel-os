@@ -4,6 +4,7 @@
 
 - **People.** Nobody outside the project has taken part in a usability session.
 - **A real phone.** Phone and tablet sizes are emulated in Chrome.
+- **A real graphics card.** The globe's frame rate has only been compared with software rendering.
 - **Safari and Firefox.** The automated checks run in Chrome only.
 - **Screen readers.** Automated accessibility checks pass; no screen-reader user has tried it.
 - **GPT and Gemini, live.** Their connections are tested with simulated replies. The scorecard has only been run with Claude.
@@ -16,5 +17,7 @@
 - **Hidden-instruction protection isn't absolute.** Review every change that follows a pasted email.
 - **Open edition trips live in one browser.** Clearing browser data deletes them, so export a copy.
 - **If the same day is edited on two devices,** the device that syncs last wins.
+- **Close-up detail stops at a regional view.** The globe shows mountains and coastlines, not streets.
+- **The first close look at a region takes a moment** while its sharper image loads.
 - **The demo is simulated.** It shows how review works, not how good live AI answers are.
 - **One date field segment has no focus ring** in Chrome.

@@ -214,9 +214,7 @@ class FlatMap{
 ['flyTo','fit','zoom','resetZoom','placeLabels'].forEach(k=>{FlatMap.prototype[k]=Globe.prototype[k]});
 
 /* 3D where the browser can draw it, the flat map where it can't */
-function Engine(canvas,opt){let probe=null;try{const c=document.createElement('canvas');probe=window.THREE&&(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
- if(probe){const x=probe.getExtension('WEBGL_lose_context');x&&x.loseContext();try{return new Globe(canvas,opt)}catch(e){console.warn('3D globe unavailable, showing the flat map.',e)}}
- return new FlatMap(canvas,opt)}
+function Engine(canvas,opt){try{return new Globe(canvas,opt)}catch(e){console.warn('3D globe unavailable, showing the flat map.',e);return new FlatMap(canvas,opt)}}
 Engine.toLL=toLL;Engine.v3=v3;Engine.Globe=Globe;Engine.FlatMap=FlatMap;
 return Engine;
 })();

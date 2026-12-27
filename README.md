@@ -19,7 +19,7 @@ Free. No key, no sign-up, nothing saved.
 <!-- Inline player: edit this file on GitHub, drag in the .mp4 (under 10 MB), and replace the preview image above with the link GitHub creates. -->
 
 <a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.4"><img src="https://img.shields.io/badge/release-v21.4-E5A96D?style=flat-square" alt="Release v21.4"></a>
-<a href="docs/testing/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-543%20passing-34D399?style=flat-square" alt="543 checks passing"></a>
+<a href="docs/testing/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-565%20passing-34D399?style=flat-square" alt="565 checks passing"></a>
 <a href="docs/engineering/SETUP.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
 
@@ -112,7 +112,7 @@ Three decisions shaped it most: [AI proposes and the traveler applies, code hand
 
 | Measure | Result |
 |---|---|
-| Automated checks | 543 of 543 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
+| Automated checks | 565 of 565 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
 | AI scorecard | 47% (v10) → 63% (v21.2) → **90% (v21.3)** of 30 strict cases, one run each, with Claude. Not repeated since v21.3 ([details](docs/ai/SCORECARD.md)) |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s with the processor slowed 4× |
 | Demo AI requests | 0, checked at six screen widths |
