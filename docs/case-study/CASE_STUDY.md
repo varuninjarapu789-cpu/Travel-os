@@ -60,7 +60,7 @@ The v21.3 result shaped how I think about AI products. The biggest gains came fr
 | Measured | Result |
 |---|---|
 | AI scorecard | 47% (v10) → 63% (v21.2) → 90% (v21.3) of 30 strict cases, one run each. Not repeated since v21.3 |
-| Automated checks | 565, all passing in one run ([test report](../testing/TEST_REPORT.md)) |
+| Automated checks | 579, all passing in one run ([test report](../testing/TEST_REPORT.md)) |
 | Time until usable | 0.9 s on a fast laptop |
 
 Not measured: adoption, satisfaction, or whether it saves anyone time. The [success metrics](../product/SUCCESS_METRICS.md) page sets out how I'd measure them.

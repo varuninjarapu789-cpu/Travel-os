@@ -1,4 +1,4 @@
-# Version history: from first idea to v21.5
+# Version history: from first idea to v21.6
 
 How Travel OS changed, in features and in numbers. The [changelog](../../CHANGELOG.md) has every detail. [Product evolution](PRODUCT_EVOLUTION.md) explains why.
 
@@ -37,15 +37,16 @@ Dates are commit dates, US Eastern time, 2026.
 | v21.3 | Dec 22 | Live demo, fixes from the AI scorecard |
 | v21.4 | Dec 27 | Demo walkthrough without a key, duplicate-safe bookings, launch film |
 | **v21.5** | Dec 27 | **New Earth, routes and camera**, chosen from three designs |
+| v21.6 | Dec 28 | Nearby stops share one card, routes fade at the horizon, the finished walkthrough folds away |
 
 ## The numbers
 
 ### Quality
 
-| Measure | v10 | v20.4 | v21.2 | v21.3 | v21.4 | v21.5 |
-|---|---|---|---|---|---|---|
-| AI scorecard, 30 strict cases | 47% | – | 63% | 90% | Not repeated | Not repeated |
-| Automated checks passing | – | 333 | 368 | 390 | 543 | 565 |
+| Measure | v10 | v20.4 | v21.2 | v21.3 | v21.4 | v21.5 | v21.6 |
+|---|---|---|---|---|---|---|---|
+| AI scorecard, 30 strict cases | 47% | – | 63% | 90% | Not repeated | Not repeated | Not repeated |
+| Automated checks passing | – | 333 | 368 | 390 | 543 | 565 | 579 |
 
 Each scorecard result is one run, so a few points either way could be chance. The checks were first published with v20.4. The v21.2 report said 363, which was an addition error.
 
@@ -67,10 +68,12 @@ Measured on December 27, 2026, with every version on the same machine and a fast
 | v21.3 | 0.18 s | 2.2 MB |
 | v21.4 | 0.15 s | 2.2 MB |
 | **v21.5** | 0.17 s | 2.1 MB |
+| v21.6 | 0.17 s | 2.1 MB |
 
 - **v9 made it about 10 times faster to start.** Until then the browser translated the code on every visit. Since v9 it is prepared in advance.
 - **It has stayed fast since,** while the app code grew by about 70% from v9 to v21.5.
 - **v21.5 loads less at first** than v21.4, but zooming in loads sharper images: about 1.25 MB over Japan.
+- **v21.6 was measured on December 28,** as the median of six runs. v21.5 took 0.14 s in the same session, so small differences here are noise. Drawing the whole globe without a graphics card took 199 to 237 ms a frame, against 211 to 274 ms for v21.5.
 - This test uses no internet delay, so real visits take longer. The [test report](../testing/TEST_REPORT.md) covers slower computers and connections.
 
 ### Design and globe

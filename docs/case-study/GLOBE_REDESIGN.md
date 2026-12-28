@@ -1,6 +1,6 @@
 # Case study: redesigning the globe
 
-**What:** the globe in Travel OS, redesigned in v21.5 and polished in v21.6 (not released yet). **When:** December 27 and 28, 2026. **My role:** the brief, the criteria and the final choice. **Built with:** Claude, which wrote the code, built the options, took the measurements and drafted this page.
+**What:** the globe in Travel OS, redesigned in v21.5 and polished in v21.6. **When:** December 27 and 28, 2026. **My role:** the brief, the criteria and the final choice. **Built with:** Claude, which wrote the code, built the options, took the measurements and drafted this page.
 
 ## In short
 

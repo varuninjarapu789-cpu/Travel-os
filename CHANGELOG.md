@@ -2,7 +2,7 @@
 
 All notable changes to Travel OS, newest first. Each version is listed under [Releases](https://github.com/varuninjarapu789-cpu/Travel-os/releases) on GitHub as it is published. v1 to v8 were shipped in quick succession while the core idea was taking shape, so their notes are grouped and shorter.
 
-## v21.6: Globe polish (not released yet)
+## v21.6: Globe polish
 
 - **One card for nearby stops.** Zoomed far out, stops that share a spot on the globe become one card, such as "Kansai, Japan, 5 stops". Choose it to zoom in. Before, up to four cards crowded the same area.
 - **Routes fade at the horizon.** Seen whole, a route stays close to the Earth and softens as it goes round. Before, it stuck out past the edge and stopped in space.
@@ -10,7 +10,8 @@ All notable changes to Travel OS, newest first. Each version is listed under [Re
 - **Honest ticks.** A step is ticked when its change is in the trip, not when its button is pressed. Undo takes the tick back.
 - The number on the current stop's label is readable again.
 - The flat map, for browsers without 3D graphics, groups stops the same way.
-- 14 new automatic checks: 10 for the globe, 4 for the walkthrough.
+- 14 new automatic checks: 10 for the globe, 4 for the walkthrough. 579 in total, all passing.
+- Start-up and drawing speed are about the same as v21.5.
 - New case study: [Redesigning the globe](docs/case-study/GLOBE_REDESIGN.md).
 
 ## v21.5: Signature Earth
