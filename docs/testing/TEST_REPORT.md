@@ -1,8 +1,8 @@
-# Test report (v21.5)
+# Test report (v21.6)
 
-One full run of `tests/run_all.py` on [GitHub Actions](https://github.com/varuninjarapu789-cpu/Travel-os/actions/runs/52179721994) on December 27, 2026 (commit `3092d03`). The tests run in Chrome against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the [scorecard](../ai/SCORECARD.md).
+One full run of `tests/run_all.py` on [GitHub Actions](https://github.com/varuninjarapu789-cpu/Travel-os/actions/runs/52355885671) on December 28, 2026 (commit `bdfb343`). The tests run in Chrome against a fake Claude that returns fixed answers, so results don't depend on AI luck. AI quality is measured separately by the [scorecard](../ai/SCORECARD.md).
 
-After that run, one small change simplified how the app falls back to a flat map. The globe checks passed again (22 of 22), and the full suite runs again on every push.
+After that run, only documents changed. The full suite runs again on every push.
 
 ## Summary
 
@@ -28,10 +28,10 @@ After that run, one small change simplified how the app falls back to a flat map
 | Scorecard fixes | New in v21.3 | 14 / 14 |
 | Menus can be seen | Every top-bar menu opens fully on screen, at seven window sizes from desktop to phone | 29 / 29 |
 | Booking inbox duplicates | New: exact repeats, planned-stay matches, overlaps, Cancel, Undo, AI and built-in reading | 16 / 16 |
-| Demo walkthrough | New: slower morning, sample booking, Skip, Reset, no AI requests, nothing saved, phone | 20 / 20 |
+| Demo walkthrough | Slower morning, sample booking, folding away when done, Skip, Reset, no AI requests, nothing saved, phone | 24 / 24 |
 | Demo at six widths | New: 375, 390, 430, 768, 1024 and 1440 pixels. Trip check can be tapped, demo controls cover nothing, both steps work, every network request recorded | 54 / 54 |
-| Globe | New: labels at six widths, routes, camera, reduced motion, Earth images line up with real coordinates, flat map without 3D graphics | 22 / 22 |
-| **Total** | | **565 / 565** |
+| Globe | Labels at six widths, grouped stops and routes when seen whole, camera, reduced motion, Earth images line up with real coordinates, flat map without 3D graphics | 32 / 32 |
+| **Total** | | **579 / 579** |
 
 Two Node tests also pass (10 of 10): `booking-reference.test.js` and `night-coverage.test.js`, run with `node --test`.
 

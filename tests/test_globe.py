@@ -1,4 +1,4 @@
-"""The globe: it draws without errors, labels stay in view, beside their own pins and clear of the controls and each other
+"""The globe: stops that share a spot become one card from far away, routes fade at the horizon, it draws without errors, labels stay in view, beside their own pins and clear of the controls and each other
 at six sizes on every day of the trip, routes finish drawing, moves can be interrupted and take the short way round,
 reduced motion keeps everything still, every Earth image exists and lines up with real coordinates,
 and browsers without 3D graphics get a flat map that works the same way."""
@@ -46,6 +46,18 @@ async def main():
                 a=await pg.evaluate('__g.tgt.alt');await pg.get_by_role('button',name='Zoom out').click();c=await pg.evaluate('__g.tgt.alt');chk('Zoom out moves the view away',c>a,f'{a:.2f} to {c:.2f}')
                 r0=await pg.evaluate('__g.tgt.ry');await pg.mouse.move(420,450);await pg.mouse.down();await pg.mouse.move(520,450,steps=4);await pg.mouse.up();chk('Dragging turns the globe',await pg.evaluate('__g.tgt.ry')>r0)
             await pg.context.close()
+        # seen whole: stops that share a spot become one card, and no route is left hanging in space
+        far="(()=>{__g.flyTo(__g.home.lat,__g.home.lon,false,3.4);for(let i=0;i<300;i++)__g.step(1/30);__g.r.render(__g.scene,__g.cam);__g.placeLabels();__g.placeLabels()})()"
+        grp="(()=>{const B=e=>e.getBoundingClientRect(),X=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,G=__g.clusters.filter(e=>+e.style.opacity>.5),c=B(__g.canvas),r=G[0]&&B(G[0]);return{n:G.length,t:G[0]&&G[0].innerText.replace(/\\n/g,' '),single:__g.labels.filter(e=>e&&+e.style.opacity>.05).length,pins:__g.pins.filter((p,i)=>i&&p.pin.visible).length,clear:!!r&&r.left>=c.left&&r.right<=c.right&&r.top>=c.top&&![...document.querySelectorAll('.hud,.gctl,.eng-pill,.dtour,.dtour-min')].some(a=>B(a).width&&X(r,B(a))),tab:G[0]&&G[0].tabIndex}})()"
+        sky="""(()=>{const g=__g,gl=g.r.getContext();g.r.render(g.scene,g.cam);const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,d=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,d);const v=new THREE.Vector3(0,0,0).project(g.cam),cx=(v.x*.5+.5)*W,cy=(v.y*.5+.5)*H,D=g.cam.position.length(),R=H/2*Math.tan(Math.asin(1/D))/Math.tan(g.cam.fov*Math.PI/360);let n=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(Math.hypot(x-cx,y-cy)<R*1.02)continue;const i=(y*W+x)*4;if(d[i]>110&&d[i]-d[i+2]>40)n++}return n})()"""
+        for w,h in((1440,900),(1024,768),(390,844)):
+            pg=await opened(w,h);await pg.evaluate('(()=>{for(let i=0;i<400;i++)__g.step(1/30)})()');await pg.wait_for_function(settle,timeout=90000);near=await pg.evaluate("__g.clusters.filter(e=>+e.style.opacity>.5).length")
+            await pg.evaluate(far);await pg.wait_for_timeout(400);r=await pg.evaluate(grp)
+            chk(f'{w}: seen whole, the five Kansai stops are one card with one pin, clear of the controls',near==0 and r['n']==1 and r['single']==0 and r['pins']==1 and r['clear'] and r['tab']==0 and 'Kansai, Japan' in r['t'] and '5 stops' in r['t'],json.dumps(r))
+            n=await pg.evaluate(sky);chk(f'{w}: seen whole, no part of the route hangs in space beyond the Earth',n<12,f'{n} gold pixels')
+            await pg.evaluate("__g.clusters.find(e=>+e.style.opacity>.5).click()");await pg.evaluate('(()=>{for(let i=0;i<400;i++)__g.step(1/30);__g.r.render(__g.scene,__g.cam);__g.placeLabels();__g.placeLabels()})()')
+            r=await pg.evaluate("({alt:__g.cur.alt,g:__g.clusters.filter(e=>+e.style.opacity>.5).length,s:__g.labels.filter(e=>e&&+e.style.opacity>.05).length})");chk(f'{w}: choosing the card zooms in until the stops stand apart',r['alt']<.8 and r['g']==0 and r['s']>=1,json.dumps(r))
+            await pg.context.close()
         pg=await opened(1440,900,'reduce')
         snap="JSON.stringify([__g.world.rotation.x,__g.world.rotation.y,__g.cam.position.z,__g.pins.map(p=>p.ring.scale.x),__g.legs.map(l=>[l.uni.uDraw.value,l.uni.uHead.value])])"
         await pg.wait_for_timeout(800);s=await pg.evaluate(snap);await pg.wait_for_timeout(1500);chk('Reduced motion: nothing on the trip globe moves by itself',s==await pg.evaluate(snap))
@@ -72,6 +84,8 @@ async def main():
         q=await pg.evaluate("(()=>{const c=__g.canvas,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=4001*4)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()");chk('Flat map: a picture of the Earth is drawn',q>20,f'{q} different colours')
         await pg.keyboard.press('ArrowRight');await pg.wait_for_timeout(3000);l=await pg.evaluate("[__g.labels[__g.active].innerText,__g.labels[__g.active].style.opacity]");chk('Flat map: choosing a day shows that stop','Stop 2: Kyoto' in l[0] and l[1]=='1',str(l))
         a=await pg.evaluate('__g.tgt.alt');await pg.get_by_role('button',name='Zoom out').click();chk('Flat map: zoom works',await pg.evaluate('__g.tgt.alt')>a)
+        await pg.evaluate("__g.flyTo(__g.home.lat,__g.home.lon,false,3.4)");await pg.wait_for_function("Math.abs(__g.cur.alt-3.4)<.05&&!__g.tween",timeout=60000);await pg.wait_for_timeout(900);r=await pg.evaluate(grp.replace('p.pin.visible','!p.tucked'))
+        chk('Flat map: far away, the stops become one card too',r['n']==1 and r['single']==0 and r['pins']==1,json.dumps(r))
         if os.environ.get('TOS_SHOT'): await pg.wait_for_timeout(2500);await pg.screenshot(path=os.environ['TOS_SHOT'])
         chk('Flat map: no page errors',errs==[],'; '.join(errs)[:300])
         await b.close()

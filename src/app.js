@@ -8054,6 +8054,7 @@ function TripHud({
 function GlobePane({
   canvas,
   labels,
+  groups,
   trip,
   day,
   goDay,
@@ -8087,7 +8088,21 @@ function GlobePane({
   }), /*#__PURE__*/React.createElement("div", {
     className: "lbls",
     "aria-hidden": !trip && !explore
-  }, pts.map((p, i) => {
+  }, (trip || explore) && [0, 1, 2, 3].map(k => /*#__PURE__*/React.createElement("button", {
+    key: 'g' + k,
+    ref: el => groups.current[k] = el,
+    className: "lbl2 grp",
+    style: {
+      opacity: 0,
+      pointerEvents: 'none'
+    },
+    tabIndex: -1,
+    onClick: e => globe.current && globe.current.openGroup(e.currentTarget)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "lic"
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null), /*#__PURE__*/React.createElement("span", {
+    className: "sub"
+  })))), pts.map((p, i) => {
     if (i === 0 && !explore && trip) return /*#__PURE__*/React.createElement("div", {
       key: 'o' + i,
       ref: el => labels.current[i] = el,
@@ -9409,20 +9424,21 @@ function DemoTour({
   hide
 }) {
   if (hide) return null;
+  const all = done.slow && done.book;
   if (!open) return /*#__PURE__*/React.createElement("button", {
-    className: "dtour-min glass",
+    className: 'dtour-min glass' + (all ? ' ok' : ''),
     onClick: () => setOpen(true)
-  }, "Demo walkthrough");
+  }, all ? /*#__PURE__*/React.createElement(React.Fragment, null, I.check, "Demo complete") : 'Demo walkthrough');
   return /*#__PURE__*/React.createElement("aside", {
     className: "dtour glass",
     "aria-label": "Demo walkthrough"
   }, /*#__PURE__*/React.createElement("div", {
     className: "dt-h"
-  }, /*#__PURE__*/React.createElement("b", null, "Try the story from the film"), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("b", null, all ? 'You’ve seen both steps' : 'Try the story from the film'), /*#__PURE__*/React.createElement("button", {
     className: "dt-x",
     onClick: () => setOpen(false),
-    "aria-label": "Skip the walkthrough"
-  }, "Skip")), /*#__PURE__*/React.createElement("p", {
+    "aria-label": all ? 'Close the walkthrough' : 'Skip the walkthrough'
+  }, all ? 'Close' : 'Skip')), /*#__PURE__*/React.createElement("p", {
     className: "note"
   }, "Two short steps with sample data. No key, no sign-up, and nothing is saved."), /*#__PURE__*/React.createElement("button", {
     className: 'dt-s' + (done.slow ? ' ok' : ''),
@@ -9911,7 +9927,6 @@ function App({
     setTourOpenS(v);
     store.set('demoTour', v ? '' : 'off');
   };
-  const [tourDone, setTourDone] = useState({});
   const [staySeed, setStaySeed] = useState(null);
   const [resetKey, setResetKey] = useState(0);
   const [runs, setRunsS] = useState(() => store.get('evals', []));
@@ -9978,6 +9993,7 @@ function App({
   const canvas = useRef(),
     globe = useRef(),
     labels = useRef([]),
+    groups = useRef([]),
     st = useRef();
   st.current = {
     trip,
@@ -10086,6 +10102,7 @@ function App({
     }
     const n = explore ? places.length + 1 : trip && view === 'trip' ? trip.stops.length + 1 : 1;
     g.labels = labels.current.slice(0, n);
+    g.clusters = groups.current.filter(Boolean);
   }, [geoKey]);
   const goDay = useCallback(k => {
     if (!trip) return;
@@ -10101,6 +10118,17 @@ function App({
       g.setActive(si + 1);
     }
   }, [trip]);
+  /* a walkthrough step counts when its change is in the trip, not when its button is pressed; Undo takes the tick back */
+  const tourDone = DEMO && trip ? {
+    slow: trip.itinerary.some(d => /Fushimi Inari/.test((d.blocks[0] || [])[3] || '') && d.blocks[0][0] === '10:00'),
+    book: trip.stays.some(x => x.code === 'KY7M24')
+  } : {};
+  const tourAll = !!(tourDone.slow && tourDone.book);
+  useEffect(() => {
+    if (!tourAll) return;
+    const t = setTimeout(() => setTourOpenS(false), 1500);
+    return () => clearTimeout(t);
+  }, [tourAll]);
   const launch = t0 => {
     const t = t0.id.startsWith('p-') || !t0.origin ? {
       ...t0,
@@ -10875,6 +10903,7 @@ function App({
   }, /*#__PURE__*/React.createElement(GlobePane, {
     canvas: canvas,
     labels: labels,
+    groups: groups,
     trip: view === 'trip' ? trip : null,
     day: day,
     goDay: goDay,
@@ -10915,10 +10944,6 @@ function App({
     done: tourDone,
     hide: agentOpen && narrowUI(),
     onSlow: () => {
-      setTourDone(d => ({
-        ...d,
-        slow: 1
-      }));
       if (narrowUI()) setTourOpenS(false);
       setView('trip');
       goDay(1);
@@ -10930,10 +10955,6 @@ function App({
       });
     },
     onBook: () => {
-      setTourDone(d => ({
-        ...d,
-        book: 1
-      }));
       if (narrowUI()) setTourOpenS(false);
       setAgentOpen(false);
       setView('trip');
@@ -10951,7 +10972,6 @@ function App({
       hist.current[f.id] = [];
       setHistN(n => n + 1);
       setStaySeed(null);
-      setTourDone({});
       setResetKey(r => r + 1);
       setAgentOpen(false);
       launch(f);

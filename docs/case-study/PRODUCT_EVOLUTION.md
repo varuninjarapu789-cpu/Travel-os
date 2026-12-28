@@ -13,5 +13,6 @@ For features, screenshots and measurements by version, see the [version history]
 | **Measure and fix** (Dec 20 to 22) | v21.3 | Live demo; scorecard rerun at 63%, seven causes fixed in code, then 90% | Use code for anything that must always be true |
 | **Launch** (Dec 22 to 27) | v21.4 | Hidden menus fixed, duplicate-safe bookings, keyless walkthrough, film | A passing test only proves what it checks |
 | **Signature Earth** (Dec 27) | v21.5 | Three globe designs built and measured in the working app; a blend of two was chosen | Building the options was more convincing than debating them |
+| **Polish** (Dec 28) | v21.6 | Nearby stops grouped, routes fade at the horizon, a finished walkthrough folds away | Check the extremes, not only the normal view |
 
 The pace was possible because Claude wrote the code. My time went into deciding what to build, trying it, and writing down what was wrong.

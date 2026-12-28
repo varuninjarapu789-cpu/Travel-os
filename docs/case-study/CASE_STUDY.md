@@ -1,6 +1,8 @@
 # Case study: Travel OS
 
-**My role:** product direction, requirements, prioritization, AI evaluation, testing and release decisions. **Built with:** Claude, which wrote the code, the automated tests and first drafts of the documents. **When:** commits for v2 to v21.3 are dated December 19 to 22, 2026, and v21.4 and v21.5 followed on December 27. The first build (v1) has no commit, so its date isn't recorded. **Status:** working product, no outside users tested yet.
+For one redesign from start to finish, read [Redesigning the globe](GLOBE_REDESIGN.md).
+
+**My role:** product direction, requirements, prioritization, AI evaluation, testing and release decisions. **Built with:** Claude, which wrote the code, the automated tests and first drafts of the documents. **When:** commits for v2 to v21.3 are dated December 19 to 22, 2026, and v21.4 and v21.5 followed on December 27, and v21.6 on December 28. The first build (v1) has no commit, so its date isn't recorded. **Status:** working product, no outside users tested yet.
 
 ## 1. The problem
 
@@ -58,7 +60,7 @@ The v21.3 result shaped how I think about AI products. The biggest gains came fr
 | Measured | Result |
 |---|---|
 | AI scorecard | 47% (v10) → 63% (v21.2) → 90% (v21.3) of 30 strict cases, one run each. Not repeated since v21.3 |
-| Automated checks | 565, all passing in one run ([test report](../testing/TEST_REPORT.md)) |
+| Automated checks | 579, all passing in one run ([test report](../testing/TEST_REPORT.md)) |
 | Time until usable | 0.9 s on a fast laptop |
 
 Not measured: adoption, satisfaction, or whether it saves anyone time. The [success metrics](../product/SUCCESS_METRICS.md) page sets out how I'd measure them.

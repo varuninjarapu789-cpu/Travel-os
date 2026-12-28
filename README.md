@@ -18,8 +18,8 @@ Free. No key, no sign-up, nothing saved.
 
 <!-- Inline player: edit this file on GitHub, drag in the .mp4 (under 10 MB), and replace the preview image above with the link GitHub creates. -->
 
-<a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.5"><img src="https://img.shields.io/badge/release-v21.5-E5A96D?style=flat-square" alt="Release v21.5"></a>
-<a href="docs/testing/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-565%20passing-34D399?style=flat-square" alt="565 checks passing"></a>
+<a href="https://github.com/varuninjarapu789-cpu/Travel-os/releases/tag/v21.6"><img src="https://img.shields.io/badge/release-v21.6-E5A96D?style=flat-square" alt="Release v21.6"></a>
+<a href="docs/testing/TEST_REPORT.md"><img src="https://img.shields.io/badge/checks-579%20passing-34D399?style=flat-square" alt="579 checks passing"></a>
 <a href="docs/engineering/SETUP.md"><img src="https://img.shields.io/badge/AI-Claude%20%7C%20GPT%20%7C%20Gemini-8B909B?style=flat-square" alt="Works with Claude, GPT and Gemini"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8B909B?style=flat-square" alt="MIT license"></a>
 
@@ -106,6 +106,7 @@ This repository documents the product, the decisions behind it, the mistakes I e
 | v20 to v21.3 | Claude, GPT or Gemini, public demo, scorecard fixes | Let more people try it, and measure the AI |
 | v21.4 | Keyless walkthrough, duplicate-safe bookings, phone fixes, launch film | Make it easy to understand and try |
 | v21.5 | New Earth, routes and camera, chosen from [three designs](docs/design/globe/README.md) | Show clearly where a trip goes, and make the place feel real |
+| v21.6 | One card for nearby stops, routes that fade at the horizon, a walkthrough that folds away ([case study](docs/case-study/GLOBE_REDESIGN.md)) | Fix what a review of v21.5 found |
 
 Three decisions shaped it most: [AI proposes and the traveler applies, code handles what must always be true, and the public demo is simulated](docs/product/DECISION_LOG.md). See **[the full version history with screenshots and measurements](docs/case-study/VERSION_HISTORY.md)**, [product evolution](docs/case-study/PRODUCT_EVOLUTION.md) and [lessons learned](docs/case-study/LESSONS_LEARNED.md).
 
@@ -113,7 +114,7 @@ Three decisions shaped it most: [AI proposes and the traveler applies, code hand
 
 | Measure | Result |
 |---|---|
-| Automated checks | 565 of 565 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
+| Automated checks | 579 of 579 in one run, in Chrome at desktop, tablet and phone sizes ([report](docs/testing/TEST_REPORT.md)) |
 | AI scorecard | 47% (v10) → 63% (v21.2) → **90% (v21.3)** of 30 strict cases, one run each, with Claude. Not repeated since v21.3 ([details](docs/ai/SCORECARD.md)) |
 | Time until usable | 0.9 s on a fast laptop, 2.4 s with the processor slowed 4× |
 | Demo AI requests | 0, checked at six screen widths |
@@ -155,7 +156,7 @@ Plans, not commitments. See the [roadmap](docs/product/ROADMAP.md) and [prioriti
 | Folder | What's inside |
 |---|---|
 | [`docs/product`](docs/product) | Vision, requirements, personas, roadmap, priorities, metrics, decisions |
-| [`docs/case-study`](docs/case-study) | Case study, evolution, lessons |
+| [`docs/case-study`](docs/case-study) | Case study, [globe redesign](docs/case-study/GLOBE_REDESIGN.md), evolution, lessons |
 | [`docs/design`](docs/design) | Design system, flows, accessibility, brand, UX copy, critique, handoff spec |
 | [`docs/research`](docs/research) | Research plan, test kit, findings so far |
 | [`docs/ai`](docs/ai) | AI design, guardrails, scorecard, token use |
