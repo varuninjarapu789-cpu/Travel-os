@@ -155,7 +155,7 @@ Plans, not commitments. See the [roadmap](docs/product/ROADMAP.md) and [prioriti
 | Folder | What's inside |
 |---|---|
 | [`docs/product`](docs/product) | Vision, requirements, personas, roadmap, priorities, metrics, decisions |
-| [`docs/case-study`](docs/case-study) | Case study, evolution, lessons |
+| [`docs/case-study`](docs/case-study) | Case study, [globe redesign](docs/case-study/GLOBE_REDESIGN.md), evolution, lessons |
 | [`docs/design`](docs/design) | Design system, flows, accessibility, brand, UX copy, critique, handoff spec |
 | [`docs/research`](docs/research) | Research plan, test kit, findings so far |
 | [`docs/ai`](docs/ai) | AI design, guardrails, scorecard, token use |
