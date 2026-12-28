@@ -168,7 +168,7 @@ Plans, not commitments. See the [roadmap](docs/product/ROADMAP.md) and [prioriti
 
 ## About the creator
 
-**Varun Injarapu** is a project manager in Boston moving toward product management. Connect on [LinkedIn](https://www.linkedin.com/in/varuninjarapu).
+**Varun Injarapu** is a project manager in Boston moving toward product management. Connect on [LinkedIn](https://www.linkedin.com/in/varun-injarapu/).
 
 Feedback is welcome through [issues](https://github.com/varuninjarapu789-cpu/Travel-os/issues). See [CONTRIBUTING.md](CONTRIBUTING.md), or [SECURITY.md](SECURITY.md) for private reports.
 
