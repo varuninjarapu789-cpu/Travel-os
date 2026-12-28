@@ -67,6 +67,18 @@ async def main():
         await pg.get_by_role('button',name='Reset demo').click();await pg.wait_for_timeout(1200)
         ok=await day2(pg)=='06:30' and not await pg.evaluate("document.querySelector('.dt-s.ok')")
         chk('Reset demo restores the original trip and clears the steps',ok)
+        # finishing both steps folds the card away; Undo takes a tick back
+        ticks=lambda:pg.evaluate("document.querySelectorAll('.dt-s.ok').length")
+        await pg.get_by_role('button',name='Try a slower morning').click();await pg.wait_for_timeout(1500);k0=await ticks();await pg.get_by_role('button',name='Apply all').click();await pg.wait_for_timeout(500);k1=await ticks()
+        chk('A step is ticked when its change is applied, not when it is opened',k0==0 and k1==1,f'{k0}, {k1}')
+        await pg.get_by_role('button',name='Try a sample booking').click();await pg.wait_for_timeout(1200);await pg.get_by_role('button',name='Read without AI').click();await pg.wait_for_timeout(500);still=await pg.locator('.dtour').count();await pg.get_by_role('button',name='Add 1 to trip').click();await pg.wait_for_timeout(2300)
+        chk('After both steps the card folds into a small "Demo complete" button by itself',still==1 and not await pg.locator('.dtour').count() and await pg.get_by_role('button',name='Demo complete').is_visible())
+        if os.environ.get('TOS_SHOT'): await pg.screenshot(path=os.environ['TOS_SHOT'])
+        await pg.get_by_role('button',name='Demo complete').click();await pg.wait_for_timeout(2300)
+        chk('Opening it again shows both ticks and stays open',await ticks()==2 and await pg.locator('.dtour').count()==1)
+        await pg.locator('.inbox').get_by_role('button',name='Undo').click();await pg.wait_for_timeout(500)
+        chk('Undoing the booking takes its tick back',await ticks()==1)
+        await pg.get_by_role('button',name='Reset demo').click();await pg.wait_for_timeout(1200)
         # skip
         await pg.get_by_role('button',name='Skip the walkthrough').click();await pg.wait_for_timeout(300)
         chk('Skip hides the card and leaves a small button to reopen it',await pg.get_by_role('button',name='Demo walkthrough').is_visible() and not await pg.locator('.dtour').count())

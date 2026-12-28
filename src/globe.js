@@ -24,14 +24,15 @@ void main(){vec3 L=normalize(vec3(-.45,.5,.75));vec3 t=pow(texture2D(uMap,vUv).r
 const AIR_FS=`uniform vec3 uAir;uniform float uAirOut;varying vec3 vN;varying vec3 vV;
 void main(){float d=-dot(vN,vV);float i=pow(smoothstep(0.,.235,d),3.6);float lit=.18+.82*smoothstep(-.45,.75,dot(vN,normalize(vec3(-.45,.5,.75))));float a=i*lit*uAirOut;gl_FragColor=vec4(uAir*a,a*.6);}`;
 /* routes keep one width on screen at any zoom: a fine line with a soft dark edge, so gold stays readable over bright land */
-const ROUTE_VS=`uniform float uPx,uR;attribute vec3 aDir;varying float vT;varying float vS;
-void main(){vT=uv.x;vec4 mv=modelViewMatrix*vec4(position-normal*uR,1.);vec3 q=position+normal*(uPx*3.2*max(-mv.z,.0004)-uR);
+/* seen whole, a route stays close to the Earth and fades out as the ground beneath it passes the horizon */
+const ROUTE_VS=`uniform float uPx,uR,uLift;attribute vec3 aDir;varying float vT;varying float vS;varying float vF;
+void main(){vT=uv.x;vec3 c=position-normal*uR,g=normalize(c);c=g*(1.001+(length(c)-1.001)*uLift);vec4 gv=modelViewMatrix*vec4(g,1.);vF=dot(normalize(normalMatrix*g),normalize(-gv.xyz));vec4 mv=modelViewMatrix*vec4(c,1.);vec3 q=c+normal*(uPx*3.2*max(-mv.z,.0004));
  vec4 p=modelViewMatrix*vec4(q,1.);vS=dot(normalize(normalMatrix*normal),normalize(cross(normalize(normalMatrix*aDir),normalize(-p.xyz))+1e-5));gl_Position=projectionMatrix*p;}`;
-const ROUTE_FS=`uniform float uHead,uOn,uDraw;uniform vec3 uC;varying float vT;varying float vS;
-void main(){if(vT>uDraw)discard;float s=abs(vS);float core=smoothstep(.56,.34,s);
+const ROUTE_FS=`uniform float uHead,uOn,uDraw,uLift;uniform vec3 uC;varying float vT;varying float vS;varying float vF;
+void main(){if(vT>uDraw)discard;float hz=smoothstep(.03,mix(.74,.22,uLift),vF);if(hz<=0.)discard;float s=abs(vS);float core=smoothstep(.56,.34,s);
  float x=vT-uHead,l=x<0.?exp(x*16.):0.;float tip=uDraw<1.?exp((vT-uDraw)*20.):0.;float g=clamp(l*uOn+tip,0.,1.);
  vec3 c=mix(uC,vec3(1.,.97,.90),g*.8);float a=core*mix(.62,1.,max(uOn,g)),edge=smoothstep(1.,.60,s)*mix(.38,.62,uOn)*(1.-a);
- gl_FragColor=vec4((c*a+vec3(.03,.04,.06)*edge)/max(a+edge,.001),a+edge);}`;
+ gl_FragColor=vec4((c*a+vec3(.03,.04,.06)*edge)/max(a+edge,.001),(a+edge)*hz);}`;
 function tex(size,draw){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearMipmapLinearFilter;return t}
 const disc=(x,c,r,f)=>{x.beginPath();x.arc(c,c,r,0,Math.PI*2);x.fillStyle=f;x.fill()};
 const markTex=(core,ring,home)=>tex(128,(x,s)=>{const c=s/2;x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=12;disc(x,c,34,'#0B0E14');x.shadowBlur=0;
@@ -49,7 +50,7 @@ class Globe{
   this.world=new THREE.Group();this.world.rotation.order='XYZ';this.scene.add(this.world);
   const C=h=>({value:new THREE.Color(h)});
   this.air=new THREE.Color(K.air);this.airT=this.air.clone();
-  this.u={uAir:{value:this.air},uAirIn:{value:K.airIn},uAirOut:{value:K.airOut},uSheen:{value:K.sheen},uSheenC:C(K.sheenC),uGain:{value:K.gain},uNight:{value:K.night},uPx:{value:.002}};
+  this.u={uAir:{value:this.air},uAirIn:{value:K.airIn},uAirOut:{value:K.airOut},uSheen:{value:K.sheen},uSheenC:C(K.sheenC),uGain:{value:K.gain},uNight:{value:K.night},uPx:{value:.002},uLift:{value:1}};
   this.surf=new THREE.Group();this.surf.rotation.y=-Math.PI/2;this.world.add(this.surf);
   this.earthMat=this.mat(null,1);this.earth=new THREE.Mesh(new THREE.SphereGeometry(1,192,192),this.earthMat);this.earth.visible=false;this.surf.add(this.earth);
   const b=opt.base,max=Math.min(16,r.capabilities.getMaxAnisotropy());this.times={start:performance.now()};
@@ -111,6 +112,8 @@ class Globe{
   const z=Math.abs(Math.log(to/c.alt));this.tween={t:0,dur:secs||clamp(.75+1.55*Math.sqrt(far)+.28*z,.8,3.6),a:{...c},b:{rx,ry,alt:to},lift:quick?0:Math.max(0,(far>.12?Math.min(1.7,far*1.15+.12):0)-Math.min(c.alt,to)*.35),arch:far>1?Math.max(0,.95-Math.max(c.rx,rx)):0}}
  fit(points,minAlt){if(!points.length)return;const c=new THREE.Vector3();points.forEach(p=>c.add(v3(p.lat,p.lon)));if(c.length()<1e-6)c.set(0,0,1);c.normalize();let m=0;points.forEach(p=>{m=Math.max(m,c.angleTo(v3(p.lat,p.lon)))});
   const alt=clamp(m*3.4+.08,minAlt||.2,2.7);this.fitAlt=alt;const ll=this.home=toLL(c);this.flyTo(ll.lat,ll.lon,false,alt);return ll}
+ /* zoom in until the stops of a group stand apart */
+ openGroup(el){const g=el&&el._g;if(!g||!this.trip)return;const h=this.home,a=this.fitAlt;this.fit(g.map(i=>this.trip.stops[i-1]).filter(Boolean),.24);this.home=h;this.fitAlt=a}
  clearRoute(){while(this.route.children.length){const o=this.route.children.pop();this.route.remove(o);if(!o.isSprite&&o.geometry)o.geometry.dispose();if(o.material){o.material.map=null;o.material.dispose()}}this.pins=[];this.legs=[]}
  setTrip(trip){
   this.clearRoute();this.drawT=0;this.trip=trip;const K=this.K,spr=(m,o)=>new THREE.Sprite(new THREE.SpriteMaterial(Object.assign({map:m,sizeAttenuation:false,depthWrite:false,depthTest:false,transparent:true},o||{})));
@@ -124,7 +127,7 @@ class Globe{
    const A=trip.fan?pts[0]:pts[i],a=v3(A.lat,A.lon).normalize(),b=v3(pts[i+1].lat,pts[i+1].lon).normalize(),ang=a.angleTo(b);if(ang<1e-5){this.pins[i+1].rev=1;continue}
    const N=clamp(Math.round(ang*110),32,260),h=ang*.14,P=[];
    for(let k=0;k<=N;k++){const t=k/N;P.push(a.clone().multiplyScalar(Math.sin((1-t)*ang)/Math.sin(ang)).add(b.clone().multiplyScalar(Math.sin(t*ang)/Math.sin(ang))).normalize().multiplyScalar(1.0010+h*Math.sin(Math.PI*t)))}
-   const rad=.0004,uni={uPx:this.u.uPx,uR:{value:rad},uHead:{value:-1},uOn:{value:0},uC:{value:new THREE.Color(K.route)},uDraw:{value:0}};
+   const rad=.0004,uni={uPx:this.u.uPx,uLift:this.u.uLift,uR:{value:rad},uHead:{value:-1},uOn:{value:0},uC:{value:new THREE.Color(K.route)},uDraw:{value:0}};
    const tg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),N,rad,12,false),dir=[];tg.tangents.forEach(t=>{for(let q=0;q<=12;q++)dir.push(t.x,t.y,t.z)});tg.setAttribute('aDir',new THREE.Float32BufferAttribute(dir,3));
    const tube=new THREE.Mesh(tg,new THREE.ShaderMaterial({uniforms:uni,transparent:true,depthWrite:false,vertexShader:ROUTE_VS,fragmentShader:ROUTE_FS}));tube.renderOrder=3;tube.frustumCulled=false;
    this.route.add(tube);const dur=clamp(1.7*Math.sqrt(ang),.5,2.6);this.legs.push({uni,ang,to:i+1,dur})}
@@ -146,14 +149,14 @@ class Globe{
   this.air.lerp(this.airT,1-Math.exp(-dt*1.4));const K=this.K,near=clamp((1.25-alt)/1.0,0,1);this.coastMat.opacity=mix(K.coastFar,K.coastNear,near);
   const close=alt<.95;if(close!==this._c){this._c=close;this.canvas.parentElement&&this.canvas.parentElement.classList.toggle('close',close)}
   this.needTiles();this.tiles.forEach(e=>{if(e.mesh){e.fade=Math.min(1,e.fade+dt*2);e.mesh.material.uniforms.uAlpha.value=e.fade*clamp((1.35-alt)/.35,0,1);e.mesh.visible=e.mesh.material.uniforms.uAlpha.value>0}});
-  const px=2*TAN/this.h;this.u.uPx.value=px*1.05;this.drawT=(this.drawT||0)+dt;this.actT=(this.actT||0)+dt;
+  const px=2*TAN/this.h;this.u.uPx.value=px*1.05;this.u.uLift.value=mix(1,.12,clamp((alt-.8)/1.6,0,1));this.drawT=(this.drawT||0)+dt;this.actT=(this.actT||0)+dt;
   const hold=w&&w.dur>2?w.dur*.86:0;
   this.legs.forEach((l,k)=>{const before=this.legs[k-1],start=this.trip.fan?this.drawT>.3+k*.12:before?before.p>=.94:this.drawT>.3;if(hold&&k===0)l.dur=Math.max(l.dur,hold);if(start)l.p=Math.min(1,(l.p||0)+dt/l.dur);const q=still?1:l.p||0;l.uni.uDraw.value=q>=1?1:ease(q);l.uni.uOn.value+=((l.on?1:0)-l.uni.uOn.value)*(still?1:1-Math.exp(-dt*5));
    const pin=this.pins[l.to];if(q>=.95)pin.rev=Math.min(1,pin.rev+dt*2.6);
    const span=clamp(2.2+l.ang*2,2.4,6);l.uni.uHead.value=still||!l.on||q<1?-1:((this.T/span)%1.6)*1.1});
   if(still)this.pins.forEach(p=>p.rev=1);
   const wq=this.world.getWorldQuaternion(this._wq||(this._wq=new THREE.Quaternion())),v=this._v||(this._v=new THREE.Vector3()),u=this._u||(this._u=new THREE.Vector3());
-  this.pins.forEach(p=>{v.copy(p.n).applyQuaternion(wq);u.copy(this.cam.position).sub(v).normalize();const face=clamp((v.dot(u)-.02)*9,0,1);p.pin.material.opacity=face;p.pin.visible=face>0;const e=easeOut(p.rev),m=(p.on?27:p.home?18:18)*px*2*(1/1)*.5*e;p.pin.scale.set(m*1.35,m*1.35,1);p.halo.scale.setScalar((p.on?74:0)*px*e);p.halo.material.opacity=p.on?.22*face:0;
+  this.pins.forEach(p=>{v.copy(p.n).applyQuaternion(wq);u.copy(this.cam.position).sub(v).normalize();const face=clamp((v.dot(u)-.02)*9,0,1);p.pin.material.opacity=face;p.pin.visible=face>0&&!p.tucked;const e=easeOut(p.rev),m=(p.on?27:p.home?18:18)*px*2*(1/1)*.5*e;p.pin.scale.set(m*1.35,m*1.35,1);p.halo.scale.setScalar((p.on?74:0)*px*e);p.halo.material.opacity=p.on?.22*face:0;
    p.ring.visible=p.on&&e>.2;const k=still?.5:Math.min(1,((this.actT)%3.4)/2.2);const R=46*px*Math.max(.02,this.cam.position.distanceTo(p.ring.getWorldPosition(this._v||(this._v=new THREE.Vector3()))));p.ring.scale.setScalar(R*(.25+easeOut(k)*.75));p.ring.material.opacity=still?.4:(1-k)*.55});
  }
  loop(now){
@@ -167,13 +170,25 @@ class Globe{
  }
  screen(){const q=this._q||(this._q=new THREE.Quaternion());this.world.getWorldQuaternion(q);const wp=new THREE.Vector3(),n=new THREE.Vector3(),dir=new THREE.Vector3();
   return this.pins.map(p=>{p.pin.getWorldPosition(wp);n.copy(p.n).applyQuaternion(q);const f=n.dot(dir.copy(this.cam.position).sub(wp).normalize());wp.project(this.cam);return{x:(wp.x*.5+.5)*this.w,y:(-wp.y*.5+.5)*this.h,f,z:wp.z}})}
+ /* from far away, stops only a few pixels apart become one group. A group forms at 34 px and splits at 46, so it never flickers */
+ groups(pos){
+  const was=this._gr||[],G=[];if(this.cur.alt>.8){const ids=this.pins.map((p,i)=>i).filter(i=>!this.pins[i].home&&this.pins[i].rev>.05&&pos[i].f>.08&&pos[i].z<1),seen=new Set();
+   ids.forEach(i=>{if(seen.has(i))return;const g=[i];seen.add(i);for(let k=0;k<g.length;k++)ids.forEach(j=>{if(seen.has(j))return;const lim=was.some(o=>o.includes(j)&&o.includes(g[k]))?46:34;if(Math.hypot(pos[j].x-pos[g[k]].x,pos[j].y-pos[g[k]].y)<lim){seen.add(j);g.push(j)}});if(g.length>1)G.push(g)})}
+  this.pins.forEach(p=>{p.tucked=false});G.forEach(g=>{g.lead=g.find(i=>this.pins[i].on);if(g.lead==null)g.lead=g[0];g.forEach(i=>{this.pins[i].tucked=i!==g.lead})});
+  if(JSON.stringify(G)!==JSON.stringify(was))this.dirty=1;return this._gr=G}
  placeLabels(){
   const W=this.w,H=this.h,m=6;
   const cr=this.canvas.getBoundingClientRect(),s=cr.width/W||1,avoid=[...document.querySelectorAll('.hud,.gctl,.eng-pill,.dtour,.dtour-min')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0).map(r=>({l:(r.left-cr.left)/s,t:(r.top-cr.top)/s,r:(r.right-cr.left)/s,b:(r.bottom-cr.top)/s}));
   const pos=this.screen();
-  const spots=pos.map((o,i)=>o.f>.05&&o.z<1?{l:o.x-9,t:o.y-9,r:o.x+9,b:o.y+9}:null).filter(Boolean);
-  const placed=[],order=this.pins.map((p,i)=>i).sort((a,b)=>(this.pins[b].on?1:0)-(this.pins[a].on?1:0));
-  order.forEach(i=>{const p=this.pins[i],el=this.labels[i];if(!el)return;const{x,y,f,z}=pos[i],ow=el.offsetWidth||180,oh=el.offsetHeight||48,g=p.on?17:13;
+  const groups=this.clusters&&this.clusters.length?this.groups(pos):[],taken=new Set();
+  groups.slice(0,this.clusters?this.clusters.length:0).forEach((g,k)=>{const el=this.clusters[k],t=this.trip,S=t.stops,all=g.length===this.pins.length-1&&t.region,first=(S[g.find(i=>S[i-1].kind!=='hub')-1]||S[g[0]-1]).name,name=all?t.region:first+' and '+(g.length-1)+' more',sub=g.length+(t.fan?' places':' stops')+' · Zoom in';
+   if(el._n!==name+sub){el._n=name+sub;el.querySelector('.lic').textContent=g.length;el.querySelector('b').textContent=name;el.querySelector('.sub').textContent=sub;el.setAttribute('aria-label','Zoom in to '+g.length+(t.fan?' places: ':' stops: ')+g.map(i=>S[i-1].name).join(', '))}
+   el._g=g;el.classList.toggle('on',g.some(i=>this.pins[i].on));g.forEach(i=>taken.add(i))});
+  (this.clusters||[]).forEach((el,k)=>{if(!el)return;if(!groups[k]){el.style.opacity=0;el.style.pointerEvents='none';el.tabIndex=-1;el.setAttribute('aria-hidden','true')}else{el.tabIndex=0;el.removeAttribute('aria-hidden')}});
+  this.labels.forEach((el,i)=>{if(el&&taken.has(i)){el.style.opacity=0;el.style.pointerEvents='none'}});
+  const spots=pos.map((o,i)=>o.f>.05&&o.z<1&&!this.pins[i].tucked?{l:o.x-9,t:o.y-9,r:o.x+9,b:o.y+9}:null).filter(Boolean);
+  const placed=[],order=groups.map((g,k)=>({i:g.lead,el:this.clusters[k],p:{on:true,rev:Math.max(...g.map(i=>this.pins[i].rev))}})).concat(this.pins.map((p,i)=>({i,p,el:this.labels[i]})).filter(o=>!taken.has(o.i)).sort((a,b)=>(b.p.on?1:0)-(a.p.on?1:0)));
+  order.forEach(({i,p,el})=>{if(!el)return;const{x,y,f,z}=pos[i],ow=el.offsetWidth||180,oh=el.offsetHeight||48,g=p.on?17:13;
    const fitIn=(a,b)=>[clamp(a,m,Math.max(m,W-ow-m)),clamp(b,m,Math.max(m,H-oh-m))];
    const hits=(q,list)=>list.reduce((t,o)=>t+Math.max(0,Math.min(q[0]+ow,o.r)-Math.max(q[0],o.l))*Math.max(0,Math.min(q[1]+oh,o.b)-Math.max(q[1],o.t)),0);
    const L=x-g-ow,R=x+g,U=y-oh-6,D=y+6,M=y-oh/2,C=x-ow/2,near=[[R,U],[L,U],[R,D],[L,D],[R,M],[L,M],[C,y-oh-g],[C,y+g]];
@@ -209,9 +224,9 @@ class FlatMap{
   const key=[c.rx,c.ry,c.alt.toFixed(4),this.w,this.h,this.active,this.labels.length].join();if(key===this._key&&!this.dirty)return;this._key=key;this.dirty=0;this.draw();if(this.labels.length)this.placeLabels()}
  draw(){const x=this.x,W=this.w,H=this.h,k=this.scale();x.setTransform(this.pr,0,0,this.pr,0,0);x.fillStyle='#0B1219';x.fillRect(0,0,W,H);if(this.map){const w=360*k,top=this.at(90,0)[1];let l=this.at(0,-180)[0];l=((l%w)+w)%w-w;for(;l<W;l+=w)x.drawImage(this.map,l,top,w,180*k);if(this.tileList&&k*45>700)this.tileList.forEach(t=>{const[i,j]=t.split('_').map(Number),s=45*k,y=this.at(90-j*45,0)[1];let u=this.at(0,-180+i*45)[0];if(u>W)u-=w;if(u+s<0)u+=w;if(u>W||u+s<0||y>H||y+s<0)return;const e=this.tiles.get(t);if(e){if(e.c)x.drawImage(e.c,11,11,2025,2025,u,y,s+.5,s+.5);return}if(this.tiles.size>6)this.tiles.clear();const n={};this.tiles.set(t,n);const im=new Image();im.onload=()=>{n.c=this.dark(im,2048);this.dirty=1};im.src=this.base+'t'+t+'.webp'})}
   x.lineJoin='round';this.legs.forEach(L=>{const on=L.to===this.active,path=()=>{x.beginPath();let px=null;L.P.forEach(q=>{const[a,b]=this.at(q.lat,q.lon);if(px==null||Math.abs(a-px)>W)x.moveTo(a,b);else x.lineTo(a,b);px=a});x.stroke()};x.lineWidth=5;x.strokeStyle='rgba(8,10,15,.55)';path();x.lineWidth=2;x.strokeStyle=on?LOOK.route:'rgba(242,206,150,.65)';path()});
-  this.pins.map((p,i)=>i).sort((a,b)=>(this.pins[a].on?1:0)-(this.pins[b].on?1:0)).forEach(i=>{const p=this.pins[i],[a,b]=this.at(p.lat,p.lon),r=p.on?8:5.5;x.beginPath();x.arc(a,b,r+1.5,0,7);x.fillStyle='#0B0E14';x.fill();x.lineWidth=2;x.strokeStyle=p.on?LOOK.route:'#A98F68';x.stroke();if(!p.home){x.beginPath();x.arc(a,b,r*.45,0,7);x.fillStyle=p.on?LOOK.mark:'#C6A574';x.fill()}})}
+  this.pins.map((p,i)=>i).filter(i=>!this.pins[i].tucked).sort((a,b)=>(this.pins[a].on?1:0)-(this.pins[b].on?1:0)).forEach(i=>{const p=this.pins[i],[a,b]=this.at(p.lat,p.lon),r=p.on?8:5.5;x.beginPath();x.arc(a,b,r+1.5,0,7);x.fillStyle='#0B0E14';x.fill();x.lineWidth=2;x.strokeStyle=p.on?LOOK.route:'#A98F68';x.stroke();if(!p.home){x.beginPath();x.arc(a,b,r*.45,0,7);x.fillStyle=p.on?LOOK.mark:'#C6A574';x.fill()}})}
 }
-['flyTo','fit','zoom','resetZoom','placeLabels'].forEach(k=>{FlatMap.prototype[k]=Globe.prototype[k]});
+['flyTo','fit','zoom','resetZoom','groups','openGroup','placeLabels'].forEach(k=>{FlatMap.prototype[k]=Globe.prototype[k]});
 
 /* 3D where the browser can draw it, the flat map where it can't */
 function Engine(canvas,opt){try{return new Globe(canvas,opt)}catch(e){console.warn('3D globe unavailable, showing the flat map.',e);return new FlatMap(canvas,opt)}}

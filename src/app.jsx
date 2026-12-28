@@ -1350,14 +1350,14 @@ function TripHud({trip,day,goDay}){
   {open&&<ul className="stopl">{trip.stops.map((s,i)=>{const dd=trip.itinerary.map((d,k)=>d.stop===i?k+1:0).filter(Boolean);const on=trip.itinerary[day]?.stop===i;return <li key={i}><button className={on?'on':''} onClick={()=>{const k=trip.itinerary.findIndex(d=>d.stop===i);if(k>=0)goDay(k)}}><span className="dot">{i+1}</span><span><span className="nm">{s.name}</span><span className="sub">{dd.length?'Day '+dd.join(', '):'Transit'}{s.code?' · '+s.code:''}</span></span></button></li>})}</ul>}
  </div>;
 }
-function GlobePane({canvas,labels,trip,day,goDay,globe,explore,places,home,sel}){
+function GlobePane({canvas,labels,groups,trip,day,goDay,globe,explore,places,home,sel}){
  const pts=explore?[home,...places]:trip?[trip.origin,...trip.stops]:[home];
  const km=trip&&!explore?routeKm(trip):0;const mi=FAHR;
  const stayFor=i=>{if(!trip)return null;const s=trip.stops[i];return trip.stays.find(x=>fold(x.area).includes(fold(s.name))||fold(x.name).includes(fold(s.name)))};
  return <section className="left" aria-label="3D globe">
   <canvas id="gl" ref={canvas} aria-label="3D globe showing the trip route"/>
   <div className="tiltfx" aria-hidden="true"/><div className="hazefx" aria-hidden="true"/>
-  <div className="lbls" aria-hidden={!trip&&!explore}>{pts.map((p,i)=>{if(i===0&&!explore&&trip)return <div key={'o'+i} ref={el=>labels.current[i]=el} className="lbl2 home"><span className="lic">{I.home}</span><div><b>{p.name}</b><span>Home · {p.code}</span></div></div>;
+  <div className="lbls" aria-hidden={!trip&&!explore}>{(trip||explore)&&[0,1,2,3].map(k=><button key={'g'+k} ref={el=>groups.current[k]=el} className="lbl2 grp" style={{opacity:0,pointerEvents:'none'}} tabIndex={-1} onClick={e=>globe.current&&globe.current.openGroup(e.currentTarget)}><span className="lic"/><div><b/><span className="sub"/></div></button>)}{pts.map((p,i)=>{if(i===0&&!explore&&trip)return <div key={'o'+i} ref={el=>labels.current[i]=el} className="lbl2 home"><span className="lic">{I.home}</span><div><b>{p.name}</b><span>Home · {p.code}</span></div></div>;
    if(i===0)return <div key={'h'+i} ref={el=>labels.current[i]=el} className="lbl2 home"><span className="lic">{I.home}</span><div><b>{p.name}</b><span>Home</span></div></div>;
    if(explore){const q=places[i-1];return <button key={'x'+i} ref={el=>labels.current[i]=el} className="lbl2" onClick={()=>sel&&sel(i-1)}><span className="lic" style={{'--a':(MOODS[q.mood]||MOODS.coastal).a1}}>{i}</span><div><b>{q.name}</b><span>{q.country}{q.estCost?' · ≈'+fmtMoney(q.estCost):''}</span></div></button>}
    const si=i-1,s=trip.stops[si];const st=stayFor(si);const dd=trip.itinerary.map((d,k)=>d.stop===si?k+1:0).filter(Boolean);const on=trip.itinerary[day]?.stop===si;
@@ -1557,9 +1557,10 @@ function StatusStrip({trip,day,onHealth}){
 const narrowUI=()=>window.matchMedia&&window.matchMedia('(max-width:980px)').matches;
 function DemoTour({open,setOpen,done,onSlow,onBook,onReset,hide}){
  if(hide)return null;
- if(!open)return <button className="dtour-min glass" onClick={()=>setOpen(true)}>Demo walkthrough</button>;
+ const all=done.slow&&done.book;
+ if(!open)return <button className={'dtour-min glass'+(all?' ok':'')} onClick={()=>setOpen(true)}>{all?<>{I.check}Demo complete</>:'Demo walkthrough'}</button>;
  return <aside className="dtour glass" aria-label="Demo walkthrough">
-  <div className="dt-h"><b>Try the story from the film</b><button className="dt-x" onClick={()=>setOpen(false)} aria-label="Skip the walkthrough">Skip</button></div>
+  <div className="dt-h"><b>{all?'You’ve seen both steps':'Try the story from the film'}</b><button className="dt-x" onClick={()=>setOpen(false)} aria-label={all?'Close the walkthrough':'Skip the walkthrough'}>{all?'Close':'Skip'}</button></div>
   <p className="note">Two short steps with sample data. No key, no sign-up, and nothing is saved.</p>
   <button className={'dt-s'+(done.slow?' ok':'')} onClick={onSlow}><span className="dt-n">{done.slow?I.check:'1'}</span><span><b>Try a slower morning</b><small>Day 2 starts at 6:30. Review a sample plan that starts at 10.</small></span></button>
   <button className={'dt-s'+(done.book?' ok':'')} onClick={onBook}><span className="dt-n">{done.book?I.check:'2'}</span><span><b>Try a sample booking</b><small>Read a sample hotel confirmation and turn the planned stay into a booked one.</small></span></button>
@@ -1668,7 +1669,7 @@ function App({boot}){
  useEffect(()=>{let mq=null;const set=()=>DESK.get().then(d=>{if(d&&d.app&&d.app.dock)iconUrl(!mq||mq.matches).then(u=>d.app.dock.setIcon(u)).catch(()=>{})});
   try{mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener('change',set)}catch(e){}set();return()=>{try{mq&&mq.removeEventListener('change',set)}catch(e){}}},[]);
  const[healthOpen,setHealthOpen]=useState(false);const tabsRef=useRef();const[agentAsk,setAgentAsk]=useState(null);
- const[tourOpen,setTourOpenS]=useState(()=>DEMO&&store.get('demoTour','')!=='off');const setTourOpen=v=>{setTourOpenS(v);store.set('demoTour',v?'':'off')};const[tourDone,setTourDone]=useState({});const[staySeed,setStaySeed]=useState(null);const[resetKey,setResetKey]=useState(0);
+ const[tourOpen,setTourOpenS]=useState(()=>DEMO&&store.get('demoTour','')!=='off');const setTourOpen=v=>{setTourOpenS(v);store.set('demoTour',v?'':'off')};const[staySeed,setStaySeed]=useState(null);const[resetKey,setResetKey]=useState(0);
  const[runs,setRunsS]=useState(()=>store.get('evals',[]));const setRuns=f=>setRunsS(R=>{const n=typeof f==='function'?f(R):f;store.set('evals',n);return n});
  const loadLib=()=>{const saved=store.get('library',null);const gone=store.get('deleted',[]);const L=PRESETS_N.filter(p=>!gone.includes(p.id));if(Array.isArray(saved))saved.forEach(x=>{try{const n=normalize(x);if(gone.includes(n.id))return;const i=L.findIndex(y=>y.id===n.id);if(i>=0)L[i]=n;else L.push(n)}catch(e){}});return L};
  const[library,setLibrary]=useState(()=>safe(()=>boot.library&&boot.library.length&&boot.library[0].chat?boot.library.map(normalize):loadLib(),PRESETS_N));
@@ -1681,7 +1682,7 @@ function App({boot}){
  const[rates,setRates]=useState(()=>store.get('rates',{EUR:0.86,INR:88,fetched:0,live:false}));const[ratesBusy,setRatesBusy]=useState(false);
  const curOpts=['USD','EUR','INR',...(trip&&!['USD','EUR','INR'].includes(trip.currencyLocal)?[trip.currencyLocal]:[])];const effCur=curOpts.includes(curCode)?curCode:'USD';
  CUR={code:effCur,rate:effCur==='USD'?1:(rates[effCur]||(trip&&effCur===trip.currencyLocal?trip.fx:1))};
- const canvas=useRef(),globe=useRef(),labels=useRef([]),st=useRef();
+ const canvas=useRef(),globe=useRef(),labels=useRef([]),groups=useRef([]),st=useRef();
  st.current={trip,library,view,tab2:tab,day,places,home};
  useEffect(()=>{window.claude?.hot?.snapshot?.(()=>st.current)},[]);
  useEffect(()=>{document.getElementById('boot')?.remove();try{globe.current=new GlobeEngine(canvas.current)}catch(e){console.error(e)}
@@ -1697,8 +1698,12 @@ function App({boot}){
   if(explore){g.setTrip({id:'explore',origin:home,stops:places.map(p=>({...p,kind:'stay'})),fan:true});g.setActive(-1);g.setMode('explore');g.fit([home,...places],.5)}
   else if(trip&&view==='trip'){g.setTrip(trip);g.setMode('trip');const loc=trip.stops.filter(s=>s.kind!=='hub');g.fit(loc.length?loc:trip.stops,.24);const k=Math.min(day,trip.days-1);g.setActive(trip.itinerary[k].stop+1)}
   else{g.setTrip({id:'home',origin:home,stops:[]});g.setActive(0);g.setMode('world');g.flyTo(home.lat,home.lon,false,3.05);g.home={lat:home.lat,lon:home.lon};g.fitAlt=3.05}
-  const n=explore?places.length+1:trip&&view==='trip'?trip.stops.length+1:1;g.labels=labels.current.slice(0,n)},[geoKey]);
+  const n=explore?places.length+1:trip&&view==='trip'?trip.stops.length+1:1;g.labels=labels.current.slice(0,n);g.clusters=groups.current.filter(Boolean)},[geoKey]);
  const goDay=useCallback(k=>{if(!trip)return;k=Math.max(0,Math.min(trip.days-1,k));setDay(k);setView('trip');setTab('itin');const si=trip.itinerary[k].stop,s=trip.stops[si];const g=globe.current;if(g){g.flyTo(s.lat,s.lon,false,Math.max(.2,g.fitAlt*.85));g.setActive(si+1)}},[trip]);
+ /* a walkthrough step counts when its change is in the trip, not when its button is pressed; Undo takes the tick back */
+ const tourDone=DEMO&&trip?{slow:trip.itinerary.some(d=>/Fushimi Inari/.test((d.blocks[0]||[])[3]||'')&&d.blocks[0][0]==='10:00'),book:trip.stays.some(x=>x.code==='KY7M24')}:{};
+ const tourAll=!!(tourDone.slow&&tourDone.book);
+ useEffect(()=>{if(!tourAll)return;const t=setTimeout(()=>setTourOpenS(false),1500);return()=>clearTimeout(t)},[tourAll]);
  const launch=t0=>{const t=t0.id.startsWith('p-')||!t0.origin?{...t0,origin:{name:home.name,code:home.code,lat:home.lat,lon:home.lon}}:t0;setLibrary(L=>L.some(x=>x.id===t.id)?L.map(x=>x.id===t.id?t:x):[...L,t]);setTrip(t);setDay(0);setView('trip');setTab('itin');say(`${t.title} is open.`)};
  const clear=()=>{setTrip(null);setView('discover')};
  const tripDoc=id=>'data/users/'+dbr.current.uid+'/trip_'+id.replace(/[^\w-]/g,'_');
@@ -1802,16 +1807,16 @@ function App({boot}){
   <div className="app2" inert={locked?'':undefined} aria-hidden={locked||undefined}>
    <Toolbar trip={trip} newTrip={newTrip} save={save} say={say} undo={undo} canUndo={canUndo} sync={sync} openSettings={()=>{setObFirst(false);setObOpen(true)}} openKeys={()=>setKeysOpen(true)} compare={openCompare} quality={owner?openQuality:null} view={view} install={install} home={home} setHome={setHome} ai={ai} trav={trav} setTrav={setTrav} library={library} launch={launch} creator={creator} clear={clear} delTrip={delTrip} restore={PRESETS_N.some(p=>!library.some(t=>t.id===p.id))?restore:null} cur={{code:effCur,setCode:setCurCode,opts:curOpts}}/>
    <main className="split">
-    <GlobePane canvas={canvas} labels={labels} trip={view==='trip'?trip:null} day={day} goDay={goDay} globe={globe} explore={explore} places={places} home={home}/>
+    <GlobePane canvas={canvas} labels={labels} groups={groups} trip={view==='trip'?trip:null} day={day} goDay={goDay} globe={globe} explore={explore} places={places} home={home}/>
     <section className={'right'+(agentOpen?' agopen':'')} aria-label="Trip panel">
      <div className="rtop">{view==='trip'&&trip&&<button className="backd" onClick={()=>setView('discover')}>{I.discover} Discover new places</button>}{view!=='trip'&&trip&&<button className="backd" onClick={()=>setView('trip')}>← Back to {trip.title}</button>}</div>
      {panel}
      {view==='trip'&&trip&&<StatusStrip trip={trip} day={day} onHealth={()=>setHealthOpen(true)}/>}
      {view==='trip'&&trip&&<Agent ai={ai} trip={view==='trip'?trip:null} update={update} open={agentOpen} setOpen={setAgentOpen} undo={undo} canUndo={canUndo} ask={agentAsk} clearAsk={()=>setAgentAsk(null)} onHealth={()=>setHealthOpen(true)} resetKey={resetKey}/>}
      {DEMO&&view==='trip'&&trip&&<DemoTour open={tourOpen} setOpen={setTourOpen} done={tourDone} hide={agentOpen&&narrowUI()}
-      onSlow={()=>{setTourDone(d=>({...d,slow:1}));if(narrowUI())setTourOpenS(false);setView('trip');goDay(1);setAgentOpen(true);setAgentAsk({id:Date.now(),text:DEMO_SLOW,label:DEMO_SLOW})}}
-      onBook={()=>{setTourDone(d=>({...d,book:1}));if(narrowUI())setTourOpenS(false);setAgentOpen(false);setView('trip');setTab('stay');setStaySeed({id:Date.now(),text:DEMO_MAIL,local:true,label:'Sample confirmation, made up for this demo. It matches the planned Kyoto stay. Choose Read without AI, review it, then add it.'})}}
-      onReset={()=>{const k=PRESETS_N.find(p=>/Kyoto/.test(p.title))||PRESETS_N[0];const f=normalize(demoCopy(k));hist.current[f.id]=[];setHistN(n=>n+1);setStaySeed(null);setTourDone({});setResetKey(r=>r+1);setAgentOpen(false);launch(f);say('Demo reset to the original sample trip.')}}/>}
+      onSlow={()=>{if(narrowUI())setTourOpenS(false);setView('trip');goDay(1);setAgentOpen(true);setAgentAsk({id:Date.now(),text:DEMO_SLOW,label:DEMO_SLOW})}}
+      onBook={()=>{if(narrowUI())setTourOpenS(false);setAgentOpen(false);setView('trip');setTab('stay');setStaySeed({id:Date.now(),text:DEMO_MAIL,local:true,label:'Sample confirmation, made up for this demo. It matches the planned Kyoto stay. Choose Read without AI, review it, then add it.'})}}
+      onReset={()=>{const k=PRESETS_N.find(p=>/Kyoto/.test(p.title))||PRESETS_N[0];const f=normalize(demoCopy(k));hist.current[f.id]=[];setHistN(n=>n+1);setStaySeed(null);setResetKey(r=>r+1);setAgentOpen(false);launch(f);say('Demo reset to the original sample trip.')}}/>}
     </section>
    </main>
   </div>
